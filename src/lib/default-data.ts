@@ -118,13 +118,24 @@ export type PageSection = {
   show_mobile: boolean;
 };
 
-/** Cấu hình bật/tắt từng khối cho máy tính và di động (sẽ quản lý ở /admin). */
+const mk = (page: string, entries: readonly [string, string][]): PageSection[] =>
+  entries.map(([key, label], i) => ({
+    key: `${page}_${key}`, page, label, sort_order: i + 1, show_desktop: true, show_mobile: true,
+  }));
+
+/** Cấu hình bật/tắt từng khối cho máy tính và di động (quản lý ở /admin). */
 export const DEFAULT_PAGE_SECTIONS: readonly PageSection[] = [
-  { key: "home_hero", page: "home", label: "Hero", sort_order: 1, show_desktop: true, show_mobile: true },
-  { key: "home_stats", page: "home", label: "3 chỉ số", sort_order: 2, show_desktop: true, show_mobile: true },
-  { key: "home_pricing", page: "home", label: "Chi phí minh bạch", sort_order: 3, show_desktop: true, show_mobile: true },
-  { key: "home_products", page: "home", label: "Trọn bộ hệ thống", sort_order: 4, show_desktop: true, show_mobile: true },
-  { key: "home_video", page: "home", label: "Video", sort_order: 5, show_desktop: true, show_mobile: true },
+  ...mk("home", [
+    ["hero", "Hero"], ["models", "Mô hình vận hành"], ["pricing", "Chi phí minh bạch"],
+    ["journey", "Hành trình triển khai"], ["stations", "Điểm vận hành"], ["cashless_chart", "Xu hướng thanh toán QR"],
+    ["cost_estimator", "Ước tính chi phí"], ["faq", "Câu hỏi thường gặp"], ["lead_form", "Form tư vấn"],
+  ]),
+  ...mk("product", [
+    ["hero", "Hero sản phẩm"], ["system_overview", "Tổng quan hệ thống"], ["configurator", "Chọn cấu hình"],
+    ["accessories", "Phụ kiện nổi bật"], ["why_choose", "Lý do chọn BlinkPay"], ["software", "Phần mềm quản lý"],
+    ["reviews", "Đánh giá khách hàng"], ["payment_terms", "Phương án thanh toán"], ["faq", "Câu hỏi thường gặp"],
+    ["quote_form", "Form báo giá"],
+  ]),
 ];
 
 export function getSection(key: string): PageSection | undefined {

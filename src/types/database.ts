@@ -35,6 +35,10 @@ export interface SiteSettings {
   hero_title: string | null;
   hero_subtitle: string | null;
   hero_stats: HeroStat[] | null;
+  hero_image_public_id?: string | null;
+  stats?: HeroStat[] | Record<string, string> | null;
+  pricing?: unknown;
+  full_payment_promo?: string | null;
   updated_at?: string;
 }
 
@@ -90,15 +94,9 @@ export interface PricingPackage {
 }
 
 export interface PricingAddon {
-  id: string;
-  name: string;
-  price: number | null;
-  price_label: string;
-  unit: string | null;
-  description: string | null;
-  is_active: boolean;
-  sort_order: number;
-  updated_at?: string;
+  id: string; name: string; category?: string | null; group?: string | null;
+  price: number | null; price_label: string; unit: string | null;
+  description: string | null; is_active: boolean; sort_order: number; updated_at?: string;
 }
 
 export interface Post {
