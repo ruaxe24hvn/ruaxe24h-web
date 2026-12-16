@@ -5,7 +5,8 @@ import { useActionState, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { submitLeadAction, type LeadActionState } from "@/app/actions/leads";
 
-export type LeadFormType = "consultation" | "quote" | "contact";
+export type LeadFormType = "consultation" | "quote" | "contact" | "order";
+export interface LeadSubmitMeta { fullName: string; phone: string; }
 
 export interface LeadFormProps {
   leadType: LeadFormType;
@@ -13,13 +14,16 @@ export interface LeadFormProps {
   prefillNote?: string;
   prefillProvince?: string;
   payload?: Record<string, unknown> | null;
+  departments?: readonly string[];
   submitLabel?: string;
+  onSuccess?: (meta: LeadSubmitMeta) => void;
 }
 
 const LEAD_META: Record<LeadFormType, { interest: string; button: string }> = {
   consultation: { interest: "Tư vấn lắp đặt hệ thống rửa xe", button: "Gửi yêu cầu tư vấn miễn phí" },
   quote: { interest: "Yêu cầu báo giá cấu hình BlinkPay", button: "Nhận báo giá chi tiết" },
   contact: { interest: "Liên hệ trực tiếp", button: "Gửi thông tin liên hệ" },
+  order: { interest: "Đặt hàng thiết bị cửa hàng", button: "Gửi đơn đặt hàng" },
 };
 
 const inputCls =
@@ -27,12 +31,8 @@ const inputCls =
 const labelCls = "mb-1.5 block text-sm font-semibold text-navy";
 
 export default function LeadForm({
-  leadType,
-  sourcePage = "/",
-  prefillNote = "",
-  prefillProvince = "",
-  payload = null,
-  submitLabel,
+  leadType, sourcePage = "/", prefillNote = "", prefillProvince = "",
+  payload = null, departments, submitLabel, onSuccess,
 }: LeadFormProps) {
   const [dismissedSuccess, setDismissedSuccess] = useState(false);
   const meta = LEAD_META[leadType];
@@ -40,30 +40,30 @@ export default function LeadForm({
   const [state, formAction, isPending] = useActionState<LeadActionState | null, FormData>(
     async (_prev, formData) => {
       setDismissedSuccess(false);
+      const fullName = String(formData.get("full_name") ?? "").trim();
+      const phone = String(formData.get("phone") ?? "").trim();
       if (payload) {
         const msg = String(formData.get("message") ?? "").trim();
-        const extra = `Cấu hình: ${JSON.stringify(payload)}`;
+        const extra = `${leadType === "order" ? "Đơn hàng" : "Cấu hình"}: ${JSON.stringify(payload)}`;
         formData.set("message", (msg ? `${msg}\n---\n${extra}` : extra).slice(0, 1990));
         if (typeof payload.budget === "string" && payload.budget.trim()) {
           formData.set("budget", payload.budget.slice(0, 80));
         }
       }
-      return submitLeadAction(formData);
+      const res = await submitLeadAction(formData);
+      if (res.ok && onSuccess) onSuccess({ fullName, phone });
+      return res;
     },
     null,
   );
 
-  if (state?.ok && !dismissedSuccess) {
+  if (state?.ok && !dismissedSuccess && !onSuccess) {
     return (
       <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
         <CheckCircle2 className="mx-auto size-10 text-emerald-700" aria-hidden="true" />
         <h3 className="mt-3 text-lg font-extrabold text-navy">Gửi yêu cầu thành công</h3>
         <p className="mt-2 text-sm leading-relaxed text-ink">{state.message}</p>
-        <button
-          type="button"
-          onClick={() => setDismissedSuccess(true)}
-          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-navy/20 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-surface-alt"
-        >
+        <button type="button" onClick={() => setDismissedSuccess(true)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border border-navy/20 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-surface-alt">
           Gửi thêm yêu cầu khác
         </button>
       </div>
@@ -71,6 +71,7 @@ export default function LeadForm({
   }
 
   const err = state?.fieldErrors;
+  const showDept = Boolean(departments && departments.length > 0);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -106,9 +107,18 @@ export default function LeadForm({
         </div>
       </div>
 
+      {showDept ? (
+        <div>
+          <label htmlFor={`dept-${leadType}`} className={labelCls}>Bộ phận cần liên hệ</label>
+          <select id={`dept-${leadType}`} name="department" defaultValue={departments?.[0] ?? ""} className={inputCls}>
+            {departments?.map((dept) => <option key={dept} value={dept}>{dept}</option>)}
+          </select>
+        </div>
+      ) : null}
+
       <div>
         <label htmlFor={`msg-${leadType}`} className={labelCls}>Ghi chú nhu cầu</label>
-        <textarea id={`msg-${leadType}`} name="message" rows={3} defaultValue={prefillNote} placeholder="Số lượng máy dự kiến, loại máy 1 pha/3 pha hoặc câu hỏi cần tư vấn..." className={`${inputCls} min-h-24 resize-y`} />
+        <textarea id={`msg-${leadType}`} name="message" rows={3} defaultValue={prefillNote} placeholder="Số lượng máy dự kiến, địa chỉ nhận hàng hoặc câu hỏi cần tư vấn..." className={`${inputCls} min-h-24 resize-y`} />
       </div>
 
       <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">

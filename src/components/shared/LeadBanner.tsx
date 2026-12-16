@@ -15,6 +15,7 @@ export interface LeadBannerProps {
   prefillNote?: string;
   prefillProvince?: string;
   payload?: Record<string, unknown> | null;
+  departments?: readonly string[];
   submitLabel?: string;
 }
 
@@ -32,6 +33,7 @@ export default function LeadBanner({
   prefillNote,
   prefillProvince,
   payload,
+  departments,
   submitLabel,
 }: LeadBannerProps) {
   const phoneHref = normalizePhoneHref(phoneDisplay);
@@ -87,6 +89,7 @@ export default function LeadBanner({
                 prefillNote={prefillNote}
                 prefillProvince={prefillProvince}
                 payload={payload}
+                departments={departments}
                 submitLabel={submitLabel}
               />
             </div>

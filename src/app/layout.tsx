@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
+import { Suspense } from "react";
 import FloatingActions from "@/components/layout/FloatingActions";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
+import { CartProvider } from "@/components/shop/CartContext";
+import CartDrawer from "@/components/shop/CartDrawer";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { getPageSectionsMap, getSiteSettings } from "@/lib/queries";
 import type { PageSectionRow, SiteSettings } from "@/types/database";
@@ -17,11 +20,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 
-export const viewport: Viewport = {
-  themeColor: "#08243E",
-  width: "device-width",
-  initialScale: 1,
-};
+export const viewport: Viewport = { themeColor: "#08243E", width: "device-width", initialScale: 1 };
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -53,53 +52,32 @@ function buildJsonLd(s: SiteSettings): string {
   const fullName = `${s.brand_name} ${s.brand_tagline}`.trim();
   const sameAs = [s.facebook_url, s.youtube_url, s.tiktok_url].filter((u): u is string => Boolean(u?.trim()));
   const postalAddress = {
-    "@type": "PostalAddress",
-    streetAddress: s.street,
-    addressLocality: s.ward,
-    addressRegion: s.city,
-    addressCountry: "VN",
+    "@type": "PostalAddress", streetAddress: s.street,
+    addressLocality: s.ward, addressRegion: s.city, addressCountry: "VN",
   };
-
   return JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
-        "@id": `${RESOLVED_SITE_URL}/#organization`,
-        name: s.legal_name,
-        alternateName: fullName,
-        url: RESOLVED_SITE_URL,
-        logo: `${RESOLVED_SITE_URL}${BRAND.logo}`,
-        taxID: s.tax_id,
-        email: s.email,
-        telephone: s.phone_e164,
-        address: postalAddress,
+        "@type": "Organization", "@id": `${RESOLVED_SITE_URL}/#organization`,
+        name: s.legal_name, alternateName: fullName, url: RESOLVED_SITE_URL,
+        logo: `${RESOLVED_SITE_URL}${BRAND.logo}`, taxID: s.tax_id,
+        email: s.email, telephone: s.phone_e164, address: postalAddress,
         ...(sameAs.length > 0 ? { sameAs } : {}),
         contactPoint: {
-          "@type": "ContactPoint",
-          telephone: s.phone_e164,
-          email: s.email,
-          contactType: "customer service",
-          areaServed: "VN",
-          availableLanguage: ["vi"],
+          "@type": "ContactPoint", telephone: s.phone_e164, email: s.email,
+          contactType: "customer service", areaServed: "VN", availableLanguage: ["vi"],
         },
       },
       {
-        "@type": "LocalBusiness",
-        "@id": `${RESOLVED_SITE_URL}/#localbusiness`,
-        name: fullName,
-        image: `${RESOLVED_SITE_URL}${BRAND.logo}`,
-        url: RESOLVED_SITE_URL,
-        telephone: s.phone_e164,
-        email: s.email,
-        address: postalAddress,
-        hasMap: s.maps_url,
+        "@type": "LocalBusiness", "@id": `${RESOLVED_SITE_URL}/#localbusiness`,
+        name: fullName, image: `${RESOLVED_SITE_URL}${BRAND.logo}`, url: RESOLVED_SITE_URL,
+        telephone: s.phone_e164, email: s.email, address: postalAddress, hasMap: s.maps_url,
         parentOrganization: { "@id": `${RESOLVED_SITE_URL}/#organization` },
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-          opens: "08:00",
-          closes: "17:30",
+          opens: "08:00", closes: "17:30",
         },
       },
     ],
@@ -124,6 +102,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const headerVis = sectionVisibility(globalSections.global_header);
   const footerVis = sectionVisibility(globalSections.global_footer);
   const floatingVis = sectionVisibility(globalSections.global_floating);
+  const headerNode = (
+    <Suspense fallback={<div className="h-16 bg-navy lg:h-20" />}>
+      <SiteHeader />
+    </Suspense>
+  );
 
   return (
     <html lang="vi" className={`${beVietnamPro.variable} h-full antialiased`}>
@@ -135,12 +118,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Bỏ qua đến nội dung chính
         </a>
-        {headerVis.hidden ? null : headerVis.cls ? <div className={headerVis.cls}><SiteHeader /></div> : <SiteHeader />}
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        {footerVis.hidden ? null : footerVis.cls ? <div className={footerVis.cls}><SiteFooter /></div> : <SiteFooter />}
-        {floatingVis.hidden ? null : floatingVis.cls ? <div className={floatingVis.cls}><FloatingActions /></div> : <FloatingActions />}
+        <CartProvider>
+          {headerVis.hidden ? null : headerVis.cls ? <div className={headerVis.cls}>{headerNode}</div> : headerNode}
+          <main id="main" className="flex-1">{children}</main>
+          {footerVis.hidden ? null : footerVis.cls ? <div className={footerVis.cls}><SiteFooter /></div> : <SiteFooter />}
+          {floatingVis.hidden ? null : floatingVis.cls ? <div className={floatingVis.cls}><FloatingActions /></div> : <FloatingActions />}
+          <CartDrawer />
+        </CartProvider>
       </body>
     </html>
   );
