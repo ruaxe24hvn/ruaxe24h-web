@@ -15,12 +15,15 @@ export async function middleware(request: NextRequest) {
     anonKey.length > 0 &&
     !anonKey.includes("YOUR_SUPABASE_ANON_KEY");
 
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
+
   if (!hasEnv) {
-    if (isLoginRoute) return NextResponse.next();
+    if (isLoginRoute) return NextResponse.next({ request: { headers: requestHeaders } });
     return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
   }
 
-  let response = NextResponse.next({ request });
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {
@@ -29,7 +32,7 @@ export async function middleware(request: NextRequest) {
       },
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = NextResponse.next({ request: { headers: requestHeaders } });
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options),
         );

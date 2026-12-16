@@ -35,6 +35,7 @@ export interface SiteSettings {
   logo_public_id: string | null; partner_logo_public_id: string | null;
   hero_badge: string | null; hero_title: string | null; hero_subtitle: string | null;
   hero_stats: HeroStat[] | null; hero_image_public_id?: string | null;
+  og_image_public_id?: string | null;
   stats?: HeroStat[] | Record<string, string> | null; pricing?: unknown;
   full_payment_promo?: string | null; updated_at?: string;
 }
@@ -50,7 +51,7 @@ export type PageSectionsMap = Record<string, PageSectionRow>;
 export interface Product {
   id: string; slug: string; sku?: string | null; name: string; category: string;
   short_desc: string | null; description: string | null;
-  price: number | null; price_label: string | null;
+  price: number | null; price_label: string | null; unit?: string | null;
   specs: Record<string, string | number | boolean> | null;
   image_public_id: string | null; gallery_public_ids: string[] | null;
   warranty_months: number | null; spare_parts_policy?: string | null;
@@ -65,9 +66,12 @@ export interface PricingPackage {
   is_popular: boolean; is_active: boolean; sort_order: number; updated_at?: string;
 }
 
+export type AddonPricingType = "per_machine" | "one_time" | "monthly";
+
 export interface PricingAddon {
   id: string; name: string; category?: string | null; group?: string | null;
   price: number | null; price_label: string; unit: string | null;
+  pricing_type?: AddonPricingType | null;
   description: string | null; is_active: boolean; sort_order: number; updated_at?: string;
 }
 
@@ -115,6 +119,7 @@ export interface Lead {
   id: string; full_name: string; phone: string; email: string | null;
   province: string | null; department: string | null; interest: string | null;
   budget: string | null; message: string | null; source_page: string | null;
+  payload?: Record<string, unknown> | null;
   status: string; created_at?: string;
 }
 

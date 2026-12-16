@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { Suspense } from "react";
 import FloatingActions from "@/components/layout/FloatingActions";
+import PublicChrome from "@/components/layout/PublicChrome";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { CartProvider } from "@/components/shop/CartContext";
@@ -104,7 +105,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const floatingVis = sectionVisibility(globalSections.global_floating);
   const headerNode = (
     <Suspense fallback={<div className="h-16 bg-navy lg:h-20" />}>
-      <SiteHeader />
+      <PublicChrome>
+        <SiteHeader />
+      </PublicChrome>
     </Suspense>
   );
 
@@ -121,9 +124,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <CartProvider>
           {headerVis.hidden ? null : headerVis.cls ? <div className={headerVis.cls}>{headerNode}</div> : headerNode}
           <main id="main" className="flex-1">{children}</main>
-          {footerVis.hidden ? null : footerVis.cls ? <div className={footerVis.cls}><SiteFooter /></div> : <SiteFooter />}
-          {floatingVis.hidden ? null : floatingVis.cls ? <div className={floatingVis.cls}><FloatingActions /></div> : <FloatingActions />}
-          <CartDrawer />
+          <Suspense fallback={null}>
+            <PublicChrome>
+              {footerVis.hidden ? null : footerVis.cls ? <div className={footerVis.cls}><SiteFooter /></div> : <SiteFooter />}
+              {floatingVis.hidden ? null : floatingVis.cls ? <div className={floatingVis.cls}><FloatingActions /></div> : <FloatingActions />}
+              <CartDrawer />
+            </PublicChrome>
+          </Suspense>
         </CartProvider>
       </body>
     </html>
