@@ -3,7 +3,9 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import FloatingActions from "@/components/layout/FloatingActions";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
-import { BRAND, NAP, SITE_URL } from "@/lib/default-data";
+import { BRAND, SITE_URL } from "@/lib/default-data";
+import { getPageSectionsMap, getSiteSettings } from "@/lib/queries";
+import type { PageSectionRow, SiteSettings } from "@/types/database";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -13,34 +15,7 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
-const title = `${BRAND.fullName} | Thiết bị rửa xe tự phục vụ thanh toán QR`;
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: title, template: `%s | ${BRAND.fullName}` },
-  description: BRAND.description,
-  applicationName: BRAND.fullName,
-  keywords: [
-    "rửa xe tự phục vụ",
-    "máy rửa xe thanh toán QR",
-    "BlinkPay",
-    "thiết bị rửa xe",
-    "EZ Wash",
-    "Rửa xe 24h",
-  ],
-  alternates: { canonical: "/" },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    url: SITE_URL,
-    siteName: BRAND.fullName,
-    title,
-    description: BRAND.description,
-    images: [{ url: BRAND.logo, width: 1200, height: 1200, alt: BRAND.fullName }],
-  },
-  icons: { icon: "/favicon.ico", apple: BRAND.logo },
-};
+const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 
 export const viewport: Viewport = {
   themeColor: "#08243E",
@@ -48,60 +23,108 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const postalAddress = {
-  "@type": "PostalAddress",
-  streetAddress: NAP.street,
-  addressLocality: NAP.ward,
-  addressRegion: NAP.city,
-  addressCountry: "VN",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim();
+  const title = `${fullName} | Thiết bị rửa xe tự phục vụ thanh toán QR`;
 
-// JSON-LD tĩnh, hoist ở cấp module.
-const jsonLd = JSON.stringify({
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: NAP.legalName,
-      alternateName: BRAND.fullName,
-      url: SITE_URL,
-      logo: `${SITE_URL}${BRAND.logo}`,
-      taxID: NAP.taxId,
-      email: NAP.email,
-      telephone: NAP.phoneE164,
-      address: postalAddress,
-      contactPoint: {
-        "@type": "ContactPoint",
-        telephone: NAP.phoneE164,
-        email: NAP.email,
-        contactType: "customer service",
-        areaServed: "VN",
-        availableLanguage: ["vi"],
-      },
+  return {
+    metadataBase: new URL(RESOLVED_SITE_URL),
+    title: { default: title, template: `%s | ${fullName}` },
+    description: settings.site_description,
+    applicationName: fullName,
+    keywords: ["rửa xe tự phục vụ", "máy rửa xe thanh toán QR", "BlinkPay", "thiết bị rửa xe", "EZ Wash", "Rửa xe 24h"],
+    alternates: { canonical: "/" },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      url: RESOLVED_SITE_URL,
+      siteName: fullName,
+      title,
+      description: settings.site_description,
+      images: [{ url: BRAND.logo, width: 1200, height: 1200, alt: fullName }],
     },
-    {
-      "@type": "LocalBusiness",
-      "@id": `${SITE_URL}/#localbusiness`,
-      name: BRAND.fullName,
-      image: `${SITE_URL}${BRAND.logo}`,
-      url: SITE_URL,
-      telephone: NAP.phoneE164,
-      email: NAP.email,
-      address: postalAddress,
-      hasMap: NAP.mapsUrl,
-      parentOrganization: { "@id": `${SITE_URL}/#organization` },
-      openingHoursSpecification: {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-        opens: "08:00",
-        closes: "17:30",
-      },
-    },
-  ],
-}).replace(/</g, "\\u003c");
+    icons: { icon: "/favicon.ico", apple: BRAND.logo },
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+function buildJsonLd(s: SiteSettings): string {
+  const fullName = `${s.brand_name} ${s.brand_tagline}`.trim();
+  const sameAs = [s.facebook_url, s.youtube_url, s.tiktok_url].filter((u): u is string => Boolean(u?.trim()));
+  const postalAddress = {
+    "@type": "PostalAddress",
+    streetAddress: s.street,
+    addressLocality: s.ward,
+    addressRegion: s.city,
+    addressCountry: "VN",
+  };
+
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${RESOLVED_SITE_URL}/#organization`,
+        name: s.legal_name,
+        alternateName: fullName,
+        url: RESOLVED_SITE_URL,
+        logo: `${RESOLVED_SITE_URL}${BRAND.logo}`,
+        taxID: s.tax_id,
+        email: s.email,
+        telephone: s.phone_e164,
+        address: postalAddress,
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: s.phone_e164,
+          email: s.email,
+          contactType: "customer service",
+          areaServed: "VN",
+          availableLanguage: ["vi"],
+        },
+      },
+      {
+        "@type": "LocalBusiness",
+        "@id": `${RESOLVED_SITE_URL}/#localbusiness`,
+        name: fullName,
+        image: `${RESOLVED_SITE_URL}${BRAND.logo}`,
+        url: RESOLVED_SITE_URL,
+        telephone: s.phone_e164,
+        email: s.email,
+        address: postalAddress,
+        hasMap: s.maps_url,
+        parentOrganization: { "@id": `${RESOLVED_SITE_URL}/#organization` },
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          opens: "08:00",
+          closes: "17:30",
+        },
+      },
+    ],
+  }).replace(/</g, "\\u003c");
+}
+
+function sectionVisibility(sec?: PageSectionRow): { hidden: boolean; cls: string } {
+  const showDesktop = sec?.show_desktop ?? true;
+  const showMobile = sec?.show_mobile ?? true;
+  if (!showDesktop && !showMobile) return { hidden: true, cls: "" };
+  const cls = showDesktop && showMobile ? "" : showDesktop ? "hidden lg:block" : "lg:hidden";
+  return { hidden: false, cls };
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [settings, globalSections] = await Promise.all([
+    getSiteSettings(),
+    getPageSectionsMap("global"),
+  ]);
+
+  const jsonLd = buildJsonLd(settings);
+  const headerVis = sectionVisibility(globalSections.global_header);
+  const footerVis = sectionVisibility(globalSections.global_footer);
+  const floatingVis = sectionVisibility(globalSections.global_floating);
+
   return (
     <html lang="vi" className={`${beVietnamPro.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-surface font-sans text-ink">
@@ -112,12 +135,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Bỏ qua đến nội dung chính
         </a>
-        <SiteHeader />
+        {headerVis.hidden ? null : headerVis.cls ? <div className={headerVis.cls}><SiteHeader /></div> : <SiteHeader />}
         <main id="main" className="flex-1">
           {children}
         </main>
-        <SiteFooter />
-        <FloatingActions />
+        {footerVis.hidden ? null : footerVis.cls ? <div className={footerVis.cls}><SiteFooter /></div> : <SiteFooter />}
+        {floatingVis.hidden ? null : floatingVis.cls ? <div className={floatingVis.cls}><FloatingActions /></div> : <FloatingActions />}
       </body>
     </html>
   );

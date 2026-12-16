@@ -1,11 +1,8 @@
 import Link from "next/link";
 import { BadgePercent, Banknote, CheckCircle2, Phone, QrCode, ShieldCheck, Truck, Wrench } from "lucide-react";
 import SectionGate from "@/components/layout/SectionGate";
-import { HERO_STATS, NAP, POLICIES, PRICING, getSection } from "@/lib/default-data";
-
-const hero = getSection("home_hero");
-const stats = getSection("home_stats");
-const pricing = getSection("home_pricing");
+import { HERO_STATS, POLICIES } from "@/lib/default-data";
+import { getPageSectionsMap, getPricingConfig, getSiteSettings } from "@/lib/queries";
 
 const PRICING_ICONS = [QrCode, Wrench, BadgePercent] as const;
 
@@ -15,7 +12,20 @@ const HERO_POINTS = [
   { icon: ShieldCheck, text: POLICIES.warranty },
 ] as const;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [settings, sections, { packages }] = await Promise.all([
+    getSiteSettings(),
+    getPageSectionsMap("home"),
+    getPricingConfig(),
+  ]);
+
+  const hero = sections.home_hero;
+  const stats = sections.home_stats;
+  const pricing = sections.home_pricing;
+
+  const phoneHref = `tel:${settings.phone_display.replace(/\D/g, "")}`;
+  const heroStats = settings.hero_stats?.length ? settings.hero_stats : HERO_STATS;
+
   return (
     <>
       <SectionGate
@@ -28,22 +38,28 @@ export default function HomePage() {
           <div className="space-y-6">
             <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3 py-1 text-sm font-semibold text-accent">
               <QrCode className="size-4" aria-hidden />
-              Thanh toán QR với thiết bị BlinkPay
+              {settings.hero_badge || "Thanh toán QR với thiết bị BlinkPay"}
             </p>
             <h1 className="text-3xl font-extrabold leading-tight md:text-5xl">
-              Trọn bộ hệ thống <span className="text-cta">rửa xe tự phục vụ</span> vận hành 24/7
+              {settings.hero_title ? (
+                settings.hero_title
+              ) : (
+                <>
+                  Trọn bộ hệ thống <span className="text-cta">rửa xe tự phục vụ</span> vận hành 24/7
+                </>
+              )}
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-slate-200 md:text-lg">
-              Khách tự quét QR, tự rửa xe. Chủ điểm nhận tiền ngay vào tài khoản ngân hàng, không cần
-              nhân viên thu ngân.
+              {settings.hero_subtitle ||
+                "Khách tự quét QR, tự rửa xe. Chủ điểm nhận tiền ngay vào tài khoản ngân hàng, không cần nhân viên thu ngân."}
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link href="/lien-he" className="btn-cta">
                 Nhận tư vấn miễn phí
               </Link>
-              <a href={NAP.phoneHref} className="btn-ghost">
+              <a href={phoneHref} className="btn-ghost">
                 <Phone className="size-5" aria-hidden />
-                Gọi {NAP.phoneDisplay}
+                Gọi {settings.phone_display}
               </a>
             </div>
           </div>
@@ -67,7 +83,7 @@ export default function HomePage() {
         <div className="container-site py-10 md:py-14">
           <h2 className="sr-only">Chỉ số vận hành</h2>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {HERO_STATS.map((s) => (
+            {heroStats.map((s) => (
               <li
                 key={s.label}
                 className="rounded-2xl border border-line bg-white p-6 text-center shadow-sm"
@@ -93,11 +109,11 @@ export default function HomePage() {
             <p className="mt-3 text-muted">Không phí ẩn. {POLICIES.payment}</p>
           </div>
           <ul className="mt-10 grid gap-5 md:grid-cols-3">
-            {PRICING.map((p, i) => {
-              const Icon = PRICING_ICONS[i];
+            {packages.map((p, i) => {
+              const Icon = PRICING_ICONS[i % PRICING_ICONS.length];
               return (
                 <li
-                  key={p.name}
+                  key={p.id}
                   className="flex flex-col rounded-2xl border border-line bg-surface-alt p-6 shadow-sm transition-shadow duration-200 hover:shadow-md"
                 >
                   <span className="flex size-12 items-center justify-center rounded-xl bg-accent-soft text-navy">
@@ -106,7 +122,7 @@ export default function HomePage() {
                   <h3 className="mt-4 text-lg font-bold text-navy">{p.name}</h3>
                   <p className="mt-2 text-muted">
                     {p.prefix ? <span className="mr-1 text-sm">{p.prefix}</span> : null}
-                    <span className="text-3xl font-extrabold text-navy">{p.price}</span>
+                    <span className="text-3xl font-extrabold text-navy">{p.price_label}</span>
                     <span className="ml-1 text-sm">{p.unit}</span>
                   </p>
                 </li>
