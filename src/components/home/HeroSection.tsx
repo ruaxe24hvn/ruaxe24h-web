@@ -52,11 +52,11 @@ export default function HeroSection({ settings }: HeroSectionProps) {
           </ul>
 
           <div className="border-t border-white/15 pt-5">
-            <dl className="grid grid-cols-3 gap-4">
+            <dl className="grid grid-cols-3 gap-3 sm:gap-4">
               {stats.slice(0, 3).map((item) => (
-                <div key={item.label}>
+                <div key={item.label} className="min-w-0">
                   <dt className="text-xs font-medium text-slate-300 md:text-sm">{item.label}</dt>
-                  <dd className="mt-0.5 text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+                  <dd className="mt-0.5 text-xl font-extrabold tracking-tight text-white sm:text-2xl md:text-3xl">
                     {item.value}
                   </dd>
                 </div>

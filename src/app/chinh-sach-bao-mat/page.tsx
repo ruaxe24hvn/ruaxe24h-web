@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { ChevronRight, ShieldCheck } from "lucide-react";
-import { SITE_URL } from "@/lib/default-data";
+import { BRAND, SITE_URL } from "@/lib/default-data";
 import { normalizePhoneHref, safeJsonLd } from "@/lib/page-helpers";
 import { getSiteSettings } from "@/lib/queries";
 
@@ -12,10 +12,21 @@ const PAGE_DESC =
   "Chính sách bảo mật và xử lý dữ liệu cá nhân của Công ty TNHH EZ Wash (Rửa xe 24h) tuân thủ Nghị định 13/2023/NĐ-CP.";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim();
   return {
     title: PAGE_TITLE,
     description: PAGE_DESC,
     alternates: { canonical: "/chinh-sach-bao-mat" },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      url: `${RESOLVED_SITE_URL}/chinh-sach-bao-mat`,
+      siteName: fullName,
+      title: `${PAGE_TITLE} | ${fullName}`,
+      description: PAGE_DESC,
+      images: [{ url: BRAND.logo, width: 1200, height: 1200, alt: PAGE_TITLE }],
+    },
   };
 }
 

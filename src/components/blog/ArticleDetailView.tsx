@@ -119,7 +119,12 @@ export default function ArticleDetailView({ post, related, settings }: ArticleDe
               {related.map((item) => (
                 <li key={item.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface-alt shadow-sm hover:shadow-md">
                   <Link href={`/bai-viet/${item.slug}`} className="block">
-                    <SmartImage publicId={item.cover_public_id} alt={item.title} aspectClass="aspect-[16/10]" sizes="33vw" />
+                    <SmartImage
+                      publicId={item.cover_public_id}
+                      alt={item.title}
+                      aspectClass="aspect-[16/10]"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                    />
                     <div className="p-5">
                       <p className="text-xs font-semibold text-muted">{getPostReadMinutes(item)} phút đọc</p>
                       <h3 className="mt-1.5 line-clamp-2 text-base font-extrabold text-navy">{item.title}</h3>

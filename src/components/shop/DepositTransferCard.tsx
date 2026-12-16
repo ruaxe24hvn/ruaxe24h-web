@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { Check, CheckCircle2, Copy, Landmark, QrCode } from "lucide-react";
 import { formatVnd } from "@/lib/page-helpers";
@@ -95,13 +96,12 @@ export default function DepositTransferCard({
             <QrCode className="size-4 text-accent" aria-hidden="true" />
             Quét mã VietQR
           </p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={qrUrl}
             alt={`Mã VietQR chuyển khoản đặt cọc 30% tới ${accountHolder} tại ${bankName}`}
             width={240}
             height={280}
-            loading="lazy"
+            unoptimized
             className="mt-3 h-auto w-full max-w-[230px] rounded-xl border border-line bg-white p-1.5"
           />
           <p className="mt-2 text-xs text-muted">Hỗ trợ mọi ứng dụng ngân hàng tại Việt Nam</p>

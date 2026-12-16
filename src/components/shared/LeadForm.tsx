@@ -27,7 +27,7 @@ const LEAD_META: Record<LeadFormType, { interest: string; button: string }> = {
 };
 
 const inputCls =
-  "min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition-colors duration-200 focus:border-accent focus:outline-none";
+  "min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 transition-colors duration-200 focus:border-accent focus:outline-none";
 const labelCls = "mb-1.5 block text-sm font-semibold text-navy";
 
 export default function LeadForm({

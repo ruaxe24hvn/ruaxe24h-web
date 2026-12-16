@@ -60,14 +60,14 @@ export default function ShopCatalog({
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Lọc theo tên hoặc SKU..."
                 aria-label="Tìm theo tên hoặc mã SKU"
-                className="min-h-11 w-full rounded-xl border border-line bg-white pl-10 pr-4 text-sm text-ink placeholder:text-slate-400 focus:border-accent focus:outline-none sm:w-64"
+                className="min-h-11 w-full rounded-xl border border-line bg-white pl-10 pr-4 text-sm text-ink placeholder:text-slate-500 focus:border-accent focus:outline-none sm:w-64"
               />
             </div>
 

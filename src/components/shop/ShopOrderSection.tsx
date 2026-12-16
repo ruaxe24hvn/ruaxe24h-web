@@ -93,7 +93,7 @@ export default function ShopOrderSection({
                   </ul>
                 )}
 
-                <div className="mt-4 flex items-baseline justify-between border-t border-white/10 pt-3 text-sm">
+                <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 border-t border-white/10 pt-3 text-sm">
                   <span className="text-slate-300">Tạm tính / Đặt cọc 30%</span>
                   <span className="font-extrabold text-cta">
                     {subtotal > 0 ? `${formatVnd(subtotal)} · Cọc ${formatVnd(depositAmount)}` : "Liên hệ báo giá"}

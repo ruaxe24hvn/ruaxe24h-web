@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { ChevronRight, ShieldCheck } from "lucide-react";
-import { SITE_URL } from "@/lib/default-data";
+import { BRAND, SITE_URL } from "@/lib/default-data";
 import { normalizePhoneHref, safeJsonLd } from "@/lib/page-helpers";
 import { getSiteSettings } from "@/lib/queries";
 
@@ -12,10 +12,21 @@ const PAGE_DESC =
   "Chính sách bảo hành BlinkPay 12 tháng, thiết bị khác 6 tháng, 1 đổi 1 lỗi kỹ thuật; giao lắp đặt 3–5 ngày toàn quốc và đặt cọc 30% của Công ty TNHH EZ Wash.";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim();
   return {
     title: "Chính sách bảo hành",
     description: PAGE_DESC,
     alternates: { canonical: "/chinh-sach-bao-hanh" },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      url: `${RESOLVED_SITE_URL}/chinh-sach-bao-hanh`,
+      siteName: fullName,
+      title: `${PAGE_TITLE} | ${fullName}`,
+      description: PAGE_DESC,
+      images: [{ url: BRAND.logo, width: 1200, height: 1200, alt: PAGE_TITLE }],
+    },
   };
 }
 

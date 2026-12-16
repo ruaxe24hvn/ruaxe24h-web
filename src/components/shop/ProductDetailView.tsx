@@ -63,7 +63,7 @@ export default function ProductDetailView({ product, related, settings }: Produc
                 <span className="font-mono font-semibold text-muted">SKU: {sku}</span>
               </div>
               <h1 className="mt-3 text-2xl font-extrabold text-navy md:text-4xl">{product.name}</h1>
-              <p className="mt-3 text-2xl font-extrabold text-cta-hover md:text-3xl">{formatProductPrice(product)}</p>
+              <p className="mt-3 text-2xl font-extrabold text-navy md:text-3xl">{formatProductPrice(product)}</p>
               {product.description || product.short_desc ? (
                 <p className="mt-4 text-base leading-relaxed text-muted">{product.description || product.short_desc}</p>
               ) : null}
@@ -100,7 +100,7 @@ export default function ProductDetailView({ product, related, settings }: Produc
         {specsEntries.length > 0 ? (
           <section className="mt-14">
             <h2 className="text-xl font-extrabold uppercase text-navy md:text-2xl">Thông số kỹ thuật</h2>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-line">
+            <div className="mt-4 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full text-left text-sm">
                 <tbody className="divide-y divide-line">
                   {specsEntries.map(([key, val]) => (
@@ -122,10 +122,15 @@ export default function ProductDetailView({ product, related, settings }: Produc
               {related.map((item) => (
                 <li key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface-alt shadow-sm hover:shadow-md">
                   <Link href={`/cua-hang/${item.slug}`} className="block">
-                    <SmartImage publicId={item.image_public_id} alt={item.name} aspectClass="aspect-[4/3]" sizes="25vw" />
+                    <SmartImage
+                      publicId={item.image_public_id}
+                      alt={item.name}
+                      aspectClass="aspect-[4/3]"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    />
                     <div className="p-4">
                       <h3 className="line-clamp-2 text-sm font-extrabold text-navy">{item.name}</h3>
-                      <p className="mt-2 text-sm font-extrabold text-cta-hover">{formatProductPrice(item)}</p>
+                      <p className="mt-2 text-sm font-extrabold text-navy">{formatProductPrice(item)}</p>
                     </div>
                   </Link>
                 </li>

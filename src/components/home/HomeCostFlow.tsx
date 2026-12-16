@@ -95,7 +95,7 @@ export default function HomeCostFlow({
                 value={provinceInput}
                 onChange={(e) => setProvinceInput(e.target.value)}
                 placeholder="Ví dụ: TP. Hồ Chí Minh, Hà Nội, Bình Dương, Đà Nẵng..."
-                className="mt-3 min-h-12 w-full rounded-xl border border-line bg-surface-alt px-4 py-3 text-sm text-ink placeholder:text-slate-400 focus:border-accent focus:bg-white focus:outline-none"
+                className="mt-3 min-h-12 w-full rounded-xl border border-line bg-surface-alt px-4 py-3 text-sm text-ink placeholder:text-slate-500 focus:border-accent focus:bg-white focus:outline-none"
               />
             </div>
 
