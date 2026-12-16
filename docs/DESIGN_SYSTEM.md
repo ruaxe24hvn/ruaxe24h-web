@@ -8,7 +8,7 @@ Nguồn: `ui-ux-pro-max` (style *Social Proof-Focused*, B2B, WCAG AA) + `vercel-
 | `navy` | #08243E | Header/Hero/Footer, chữ tiêu đề, chữ trên nút cam |
 | `navy-light` | #103457 | Thẻ trên nền navy, viền tối |
 | `cta` | #F27121 | Nút chính, điểm nhấn trên nền navy |
-| `cta-hover` | #D95D12 | Trạng thái hover của nút chính |
+| `cta-hover` | #E46719 | Trạng thái hover của nút chính (điều chỉnh từ #D95D12 để đạt AA) |
 | `accent` | #0095E8 | Icon, viền, gạch chân, chữ nhấn trên nền navy |
 | `accent-soft` | #E6F5FE | Nền nhạt cho badge/khối thông tin |
 | `surface` / `surface-alt` | #FFFFFF / #F8FAFC | Nền trang / nền khối xen kẽ |
@@ -20,7 +20,7 @@ Nguồn: `ui-ux-pro-max` (style *Social Proof-Focused*, B2B, WCAG AA) + `vercel-
 | Trắng trên navy | 15.8:1 | AAA |
 | Cam trên navy (chữ) | 5.4:1 | AA |
 | Navy trên cam (chữ nút) | 5.4:1 | AA — **chữ nút cam luôn màu navy** |
-| Navy trên cam hover | 4.1:1 | Đạt AA cho chữ lớn/đậm (nút dùng `font-bold`) |
+| Navy trên cam hover (#E46719) | 4.7:1 | AA cho cả chữ thường 16px |
 | Accent trên navy | 4.9:1 | AA |
 | Trắng trên cam | 2.9:1 | **Cấm** dùng |
 | Accent trên trắng (chữ) | 3.3:1 | **Cấm** cho chữ thân, chỉ dùng icon/viền |

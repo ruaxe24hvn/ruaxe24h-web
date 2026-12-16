@@ -22,7 +22,7 @@
 ## 4. Liên hệ (thống nhất toàn site)
 - Hotline & Zalo: **0818.050.721** — `tel:0818050721` · `https://zalo.me/0818050721`
 - Email: **info@ezwash.vn**
-- Giờ làm việc: Giờ hành chính (Thứ 2 – Thứ 7) · Hỗ trợ kỹ thuật 24/7
+- Giờ làm việc: Giờ hành chính 08:00 – 17:30 (Thứ 2 – Thứ 7) · Hỗ trợ kỹ thuật 24/7
 - **Không dùng bất kỳ số điện thoại / email cũ nào khác.**
 
 ### Trang Liên hệ (`/lien-he`)
@@ -34,7 +34,7 @@
 | Vai trò | Mã màu |
 |---|---|
 | Navy chủ đạo | `#08243E` (nhạt `#103457`) |
-| Cam CTA | `#F27121` (hover `#D95D12`) |
+| Cam CTA | `#F27121` (hover `#E46719`, chuẩn hóa WCAG AA từ `#D95D12`) |
 | Xanh dương nhấn phụ | `#0095E8` (nền nhạt `#E6F5FE`) |
 | Nền sáng | `#FFFFFF`, `#F8FAFC` |
 
