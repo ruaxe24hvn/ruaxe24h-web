@@ -1,4 +1,4 @@
-import { CheckCircle2, CreditCard, Landmark, Sparkles } from "lucide-react";
+import { CheckCircle2, CreditCard, Sparkles } from "lucide-react";
 import type { SiteSettings } from "@/types/database";
 
 export interface PaymentTermsSectionProps {
@@ -19,7 +19,7 @@ export default function PaymentTermsSection({ settings }: PaymentTermsSectionPro
             Thanh toán linh hoạt
           </p>
           <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
-            PHƯƠNG ÁN THANH TOÁN & CHUYỂN KHOẢN
+            PHƯƠNG ÁN THANH TOÁN
           </h2>
           <p className="mt-3 text-base leading-relaxed text-muted">
             Chọn phương án thanh toán phù hợp tiến độ triển khai của bạn. Hóa đơn và hợp đồng đầy đủ theo pháp nhân Công ty TNHH EZ Wash.
@@ -55,34 +55,6 @@ export default function PaymentTermsSection({ settings }: PaymentTermsSectionPro
               Áp dụng cho đơn hàng đặt trực tiếp qua Công ty TNHH EZ Wash — xuất đầy đủ chứng từ và bảo hành 12 tháng.
             </p>
           </article>
-        </div>
-
-        <div className="mt-6 rounded-3xl bg-navy p-6 text-white shadow-md md:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-navy-light text-accent">
-                <Landmark className="size-6" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-accent">Thông tin chuyển khoản chính thức</p>
-                <h3 className="mt-1 text-lg font-extrabold uppercase md:text-xl">{settings.bank_account_holder}</h3>
-                <p className="mt-1 text-xs text-slate-300">MST: {settings.tax_id}</p>
-              </div>
-            </div>
-
-            <dl className="grid gap-4 sm:grid-cols-2 lg:gap-8">
-              <div className="rounded-2xl border border-white/10 bg-navy-light/70 px-5 py-3.5">
-                <dt className="text-xs font-semibold uppercase tracking-wider text-slate-300">Ngân hàng</dt>
-                <dd className="mt-1 text-lg font-extrabold text-white">{settings.bank_name}</dd>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-navy-light/70 px-5 py-3.5">
-                <dt className="text-xs font-semibold uppercase tracking-wider text-slate-300">Số tài khoản</dt>
-                <dd className="mt-1 font-mono text-lg font-extrabold tracking-wide text-cta">
-                  {settings.bank_account_number}
-                </dd>
-              </div>
-            </dl>
-          </div>
         </div>
       </div>
     </div>

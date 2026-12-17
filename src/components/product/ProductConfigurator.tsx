@@ -1,24 +1,20 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowDownRight, Minus, Plus, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Minus, Plus, SlidersHorizontal } from "lucide-react";
 import ConfiguratorAddons from "@/components/product/ConfiguratorAddons";
 import ConfiguratorPackages from "@/components/product/ConfiguratorPackages";
-import { formatVnd, type AddonGroup } from "@/lib/page-helpers";
+import { formatVnd, QUOTE_PREFILL_KEY, type AddonGroup } from "@/lib/page-helpers";
 import type { PricingAddon, PricingPackage } from "@/types/database";
-
-export interface SelectedQuoteConfig {
-  note: string;
-  payload: Record<string, unknown>;
-}
 
 export interface ProductConfiguratorProps {
   packages: readonly PricingPackage[];
   addons: readonly PricingAddon[];
-  onApplyConfig: (config: SelectedQuoteConfig) => void;
 }
 
-export default function ProductConfigurator({ packages, addons, onApplyConfig }: ProductConfiguratorProps) {
+export default function ProductConfigurator({ packages, addons }: ProductConfiguratorProps) {
+  const router = useRouter();
   const defaultPkg = packages.find((p) => p.is_popular) ?? packages[0] ?? null;
   const [selectedPkgId, setSelectedPkgId] = useState<string>(defaultPkg?.id ?? "");
   const [selectedAddonIds, setSelectedAddonIds] = useState<Set<string>>(() => new Set());
@@ -63,18 +59,22 @@ export default function ProductConfigurator({ packages, addons, onApplyConfig }:
       `Tạm tính: ${estimateText}`,
     ].join(" | ");
 
-    onApplyConfig({
-      note,
-      payload: {
-        source: "product_configurator",
-        package: selectedPkg ? { id: selectedPkg.id, name: selectedPkg.name, price: selectedPkg.price } : null,
-        quantity,
-        addons: selectedAddons.map((a) => ({ id: a.id, name: a.name, price: a.price, unit: a.unit })),
-        pricedTotal,
-        hasCustomQuote,
-        budget: estimateText,
-      },
-    });
+    const payload = {
+      source: "product_configurator",
+      package: selectedPkg ? { id: selectedPkg.id, name: selectedPkg.name, price: selectedPkg.price } : null,
+      quantity,
+      addons: selectedAddons.map((a) => ({ id: a.id, name: a.name, price: a.price, unit: a.unit })),
+      pricedTotal,
+      hasCustomQuote,
+      budget: estimateText,
+    };
+
+    try {
+      sessionStorage.setItem(QUOTE_PREFILL_KEY, JSON.stringify({ note, payload }));
+    } catch {
+      // Bỏ qua khi trình duyệt chặn sessionStorage.
+    }
+    router.push("/lien-he#form-lien-he");
   }
 
   return (
@@ -127,7 +127,7 @@ export default function ProductConfigurator({ packages, addons, onApplyConfig }:
 
           <button type="button" onClick={handleRequestQuote} className="btn-cta shrink-0">
             Nhận báo giá chi tiết
-            <ArrowDownRight className="size-5" aria-hidden="true" />
+            <ArrowRight className="size-5" aria-hidden="true" />
           </button>
         </div>
       </div>

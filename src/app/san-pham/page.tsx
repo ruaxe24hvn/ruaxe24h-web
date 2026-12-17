@@ -3,16 +3,15 @@ import { cacheLife } from "next/cache";
 import SectionGate from "@/components/layout/SectionGate";
 import AccessoriesSection from "@/components/product/AccessoriesSection";
 import PaymentTermsSection from "@/components/product/PaymentTermsSection";
+import ProductConfigurator from "@/components/product/ProductConfigurator";
 import ProductHeroSection from "@/components/product/ProductHeroSection";
-import ProductQuoteFlow from "@/components/product/ProductQuoteFlow";
-import ProductReviewsSection from "@/components/product/ProductReviewsSection";
 import SoftwareSection from "@/components/product/SoftwareSection";
 import SystemOverviewSection from "@/components/product/SystemOverviewSection";
 import WhyChooseSection from "@/components/product/WhyChooseSection";
 import FaqSection from "@/components/shared/FaqSection";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { pickSection, safeJsonLd } from "@/lib/page-helpers";
-import { getFaqs, getPageSectionsMap, getPricingConfig, getProducts, getReviews, getSiteSettings } from "@/lib/queries";
+import { getFaqs, getPageSectionsMap, getPricingConfig, getProducts, getSiteSettings } from "@/lib/queries";
 
 const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 const PAGE_TITLE = "Bộ điều khiển thanh toán QR BlinkPay cho máy rửa xe tự phục vụ";
@@ -43,22 +42,21 @@ export default async function SanPhamPage() {
   "use cache";
   cacheLife("hours");
 
-  const [settings, sections, pricing, products, reviews, faqs] = await Promise.all([
+  const [settings, sections, pricing, products, faqs] = await Promise.all([
     getSiteSettings(),
     getPageSectionsMap("product"),
     getPricingConfig(),
     getProducts({ limit: 3 }),
-    getReviews(),
     getFaqs("product"),
   ]);
 
   const sec = (name: string) => pickSection(sections, "product", name);
   const heroSec = sec("hero");
   const overviewSec = sec("system_overview");
+  const configSec = sec("configurator");
   const accessoriesSec = sec("accessories");
   const whySec = sec("why_choose");
   const softwareSec = sec("software");
-  const reviewsSec = sec("reviews");
   const paymentSec = sec("payment_terms");
   const faqSec = sec("faq");
 
@@ -102,38 +100,29 @@ export default async function SanPhamPage() {
         <SystemOverviewSection />
       </SectionGate>
 
-      <ProductQuoteFlow
-        configuratorSection={sec("configurator")}
-        quoteFormSection={sec("quote_form")}
-        packages={pricing.packages}
-        addons={pricing.addons}
-        phoneDisplay={settings.phone_display}
-        email={settings.email}
-        officeHours={settings.office_hours}
-        supportHours={settings.support_hours}
-        middleSlot={
-          <>
-            <SectionGate id="phu-kien" showDesktop={accessoriesSec?.show_desktop} showMobile={accessoriesSec?.show_mobile}>
-              <AccessoriesSection products={products} />
-            </SectionGate>
-            <SectionGate id="ly-do" showDesktop={whySec?.show_desktop} showMobile={whySec?.show_mobile}>
-              <WhyChooseSection />
-            </SectionGate>
-            <SectionGate id="phan-mem" showDesktop={softwareSec?.show_desktop} showMobile={softwareSec?.show_mobile}>
-              <SoftwareSection />
-            </SectionGate>
-            <SectionGate id="danh-gia" showDesktop={reviewsSec?.show_desktop} showMobile={reviewsSec?.show_mobile}>
-              <ProductReviewsSection reviews={reviews} />
-            </SectionGate>
-            <SectionGate id="thanh-toan" showDesktop={paymentSec?.show_desktop} showMobile={paymentSec?.show_mobile}>
-              <PaymentTermsSection settings={settings} />
-            </SectionGate>
-            <SectionGate id="hoi-dap-san-pham" showDesktop={faqSec?.show_desktop} showMobile={faqSec?.show_mobile}>
-              <FaqSection faqs={faqs} eyebrow="Câu hỏi về sản phẩm" title="CÂU HỎI THƯỜNG GẶP VỀ BLINKPAY" />
-            </SectionGate>
-          </>
-        }
-      />
+      <SectionGate id="cau-hinh" showDesktop={configSec?.show_desktop} showMobile={configSec?.show_mobile}>
+        <ProductConfigurator packages={pricing.packages} addons={pricing.addons} />
+      </SectionGate>
+
+      <SectionGate id="phu-kien" showDesktop={accessoriesSec?.show_desktop} showMobile={accessoriesSec?.show_mobile}>
+        <AccessoriesSection products={products} />
+      </SectionGate>
+
+      <SectionGate id="ly-do" showDesktop={whySec?.show_desktop} showMobile={whySec?.show_mobile}>
+        <WhyChooseSection />
+      </SectionGate>
+
+      <SectionGate id="phan-mem" showDesktop={softwareSec?.show_desktop} showMobile={softwareSec?.show_mobile}>
+        <SoftwareSection />
+      </SectionGate>
+
+      <SectionGate id="thanh-toan" showDesktop={paymentSec?.show_desktop} showMobile={paymentSec?.show_mobile}>
+        <PaymentTermsSection settings={settings} />
+      </SectionGate>
+
+      <SectionGate id="hoi-dap-san-pham" showDesktop={faqSec?.show_desktop} showMobile={faqSec?.show_mobile}>
+        <FaqSection faqs={faqs} eyebrow="Câu hỏi về sản phẩm" title="CÂU HỎI THƯỜNG GẶP VỀ BLINKPAY" />
+      </SectionGate>
     </>
   );
 }

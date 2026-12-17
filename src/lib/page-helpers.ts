@@ -10,6 +10,7 @@ export interface PricingCardItem {
 
 export const ADDON_GROUPS = ["Tất cả", "Thanh toán", "Phần mềm", "Lắp đặt", "Thiết bị"] as const;
 export type AddonGroup = (typeof ADDON_GROUPS)[number];
+export const QUOTE_PREFILL_KEY = "ruaxe24h_quote_prefill";
 
 /** Tìm cấu hình SectionGate theo nhiều quy ước key (`home_hero`, `hero`, `home/hero`). */
 export function pickSection(

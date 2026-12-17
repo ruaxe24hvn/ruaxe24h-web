@@ -43,10 +43,10 @@ export default function ProductHeroSection({ settings }: ProductHeroSectionProps
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <a href="#bao-gia" className="btn-cta">
+            <Link href="/lien-he#form-lien-he" className="btn-cta">
               Nhận báo giá
               <ArrowRight className="size-5" aria-hidden="true" />
-            </a>
+            </Link>
             <a href="#cau-hinh" className="btn-ghost">
               <SlidersHorizontal className="size-5" aria-hidden="true" />
               Chọn cấu hình

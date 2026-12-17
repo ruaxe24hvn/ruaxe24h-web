@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { submitLeadAction, type LeadActionState } from "@/app/actions/leads";
+import { QUOTE_PREFILL_KEY } from "@/lib/page-helpers";
 
 export type LeadFormType = "consultation" | "quote" | "contact" | "order";
 export interface LeadSubmitMeta { fullName: string; phone: string; }
@@ -35,27 +36,35 @@ export default function LeadForm({
   payload = null, departments, submitLabel, onSuccess,
 }: LeadFormProps) {
   const [dismissedSuccess, setDismissedSuccess] = useState(false);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const storedPayloadRef = useRef<Record<string, unknown> | null>(null);
   const meta = LEAD_META[leadType];
 
-  const [state, formAction, isPending] = useActionState<LeadActionState | null, FormData>(
-    async (_prev, formData) => {
-      setDismissedSuccess(false);
-      const fullName = String(formData.get("full_name") ?? "").trim();
-      const phone = String(formData.get("phone") ?? "").trim();
-      if (payload) {
-        const msg = String(formData.get("message") ?? "").trim();
-        const extra = `${leadType === "order" ? "Đơn hàng" : "Cấu hình"}: ${JSON.stringify(payload)}`;
-        formData.set("message", (msg ? `${msg}\n---\n${extra}` : extra).slice(0, 1990));
-        if (typeof payload.budget === "string" && payload.budget.trim()) {
-          formData.set("budget", payload.budget.slice(0, 80));
-        }
-      }
-      const res = await submitLeadAction(formData);
-      if (res.ok && onSuccess) onSuccess({ fullName, phone });
-      return res;
-    },
-    null,
-  );
+  useEffect(() => {
+    if (sourcePage !== "/lien-he" || prefillNote) return;
+    try {
+      const raw = sessionStorage.getItem(QUOTE_PREFILL_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(QUOTE_PREFILL_KEY);
+      const { note, payload: saved } = JSON.parse(raw) as { note?: string; payload?: Record<string, unknown> };
+      if (note && noteRef.current) noteRef.current.value = note;
+      if (saved) storedPayloadRef.current = saved;
+    } catch { /* ignore storage errors */ }
+  }, [sourcePage, prefillNote]);
+
+  const [state, formAction, isPending] = useActionState<LeadActionState | null, FormData>(async (_prev, formData) => {
+    setDismissedSuccess(false);
+    const activePayload = payload ?? storedPayloadRef.current;
+    if (activePayload) {
+      const msg = String(formData.get("message") ?? "").trim();
+      const extra = `${leadType === "order" ? "Đơn hàng" : "Cấu hình"}: ${JSON.stringify(activePayload)}`;
+      formData.set("message", (msg ? `${msg}\n---\n${extra}` : extra).slice(0, 1990));
+      if (typeof activePayload.budget === "string" && activePayload.budget.trim()) formData.set("budget", activePayload.budget.slice(0, 80));
+    }
+    const res = await submitLeadAction(formData);
+    if (res.ok && onSuccess) onSuccess({ fullName: String(formData.get("full_name") ?? "").trim(), phone: String(formData.get("phone") ?? "").trim() });
+    return res;
+  }, null);
 
   if (state?.ok && !dismissedSuccess && !onSuccess) {
     return (
@@ -81,7 +90,6 @@ export default function LeadForm({
         <label htmlFor={`website-${leadType}`}>Website</label>
         <input id={`website-${leadType}`} name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`name-${leadType}`} className={labelCls}>Họ và tên <span className="text-red-700">*</span></label>
@@ -94,7 +102,6 @@ export default function LeadForm({
           {err?.phone ? <p role="alert" className="mt-1 text-xs font-medium text-red-700">{err.phone}</p> : null}
         </div>
       </div>
-
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`email-${leadType}`} className={labelCls}>Email (tùy chọn)</label>
@@ -106,7 +113,6 @@ export default function LeadForm({
           <input id={`province-${leadType}`} name="province" type="text" defaultValue={prefillProvince} placeholder="TP. Hồ Chí Minh, Hà Nội..." className={inputCls} />
         </div>
       </div>
-
       {showDept ? (
         <div>
           <label htmlFor={`dept-${leadType}`} className={labelCls}>Bộ phận cần liên hệ</label>
@@ -115,12 +121,10 @@ export default function LeadForm({
           </select>
         </div>
       ) : null}
-
       <div>
         <label htmlFor={`msg-${leadType}`} className={labelCls}>Ghi chú nhu cầu</label>
-        <textarea id={`msg-${leadType}`} name="message" rows={3} defaultValue={prefillNote} placeholder="Số lượng máy dự kiến, địa chỉ nhận hàng hoặc câu hỏi cần tư vấn..." className={`${inputCls} min-h-24 resize-y`} />
+        <textarea ref={noteRef} id={`msg-${leadType}`} name="message" rows={3} defaultValue={prefillNote} placeholder="Số lượng máy dự kiến, địa chỉ nhận hàng hoặc câu hỏi cần tư vấn..." className={`${inputCls} min-h-24 resize-y`} />
       </div>
-
       <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">
         <input type="checkbox" name="consent" required className="mt-0.5 size-4 shrink-0 rounded border-line accent-navy" />
         <span>
@@ -128,14 +132,12 @@ export default function LeadForm({
           <Link href="/chinh-sach-bao-mat" className="font-semibold text-navy underline hover:text-cta-hover">Chính sách bảo mật</Link>.
         </span>
       </label>
-
       {state && !state.ok ? (
         <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{state.message}</span>
         </div>
       ) : null}
-
       <button type="submit" disabled={isPending} className="btn-cta w-full disabled:cursor-not-allowed disabled:opacity-70">
         {isPending ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Send className="size-5" aria-hidden="true" />}
         {isPending ? "Đang gửi thông tin..." : (submitLabel ?? meta.button)}
