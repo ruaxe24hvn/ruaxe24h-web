@@ -6,19 +6,17 @@ import ShopCatalog, { type ShopSortMode } from "@/components/shop/ShopCatalog";
 import ShopCategories from "@/components/shop/ShopCategories";
 import ShopHero from "@/components/shop/ShopHero";
 import ShopNewArrivals from "@/components/shop/ShopNewArrivals";
-import ShopOrderSection from "@/components/shop/ShopOrderSection";
 import ShopOrderSteps from "@/components/shop/ShopOrderSteps";
 import { pickSection } from "@/lib/page-helpers";
-import type { PageSectionsMap, Product, SiteSettings } from "@/types/database";
+import type { PageSectionsMap, Product } from "@/types/database";
 
 export interface ShopPageClientProps {
   products: readonly Product[];
   sections: PageSectionsMap;
-  settings: SiteSettings;
   faqSlot: ReactNode;
 }
 
-export default function ShopPageClient({ products, sections, settings, faqSlot }: ShopPageClientProps) {
+export default function ShopPageClient({ products, sections, faqSlot }: ShopPageClientProps) {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortMode, setSortMode] = useState<ShopSortMode>("newest");
@@ -29,7 +27,6 @@ export default function ShopPageClient({ products, sections, settings, faqSlot }
   const newSec = sec("new_arrivals");
   const stepsSec = sec("order_steps");
   const catalogSec = sec("catalog");
-  const orderSec = sec("order_form");
 
   function scrollToCatalog() {
     document.getElementById("danh-muc-san-pham")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -79,15 +76,6 @@ export default function ShopPageClient({ products, sections, settings, faqSlot }
       </SectionGate>
 
       {faqSlot}
-
-      <SectionGate id="dat-hang" showDesktop={orderSec?.show_desktop} showMobile={orderSec?.show_mobile}>
-        <ShopOrderSection
-          phoneDisplay={settings.phone_display}
-          bankName={settings.bank_name}
-          bankAccountNumber={settings.bank_account_number}
-          bankAccountHolder={settings.bank_account_holder}
-        />
-      </SectionGate>
     </>
   );
 }

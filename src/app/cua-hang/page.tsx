@@ -35,8 +35,7 @@ export default async function CuaHangPage() {
   "use cache";
   cacheLife("hours");
 
-  const [settings, sections, products, faqs] = await Promise.all([
-    getSiteSettings(),
+  const [sections, products, faqs] = await Promise.all([
     getPageSectionsMap("shop"),
     getProducts(),
     getFaqs("shop"),
@@ -58,7 +57,6 @@ export default async function CuaHangPage() {
       <ShopPageClient
         products={products}
         sections={sections}
-        settings={settings}
         faqSlot={
           <SectionGate id="hoi-dap-cua-hang" showDesktop={faqSec?.show_desktop} showMobile={faqSec?.show_mobile}>
             <FaqSection

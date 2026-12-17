@@ -108,8 +108,8 @@ export default function CartDrawer() {
                 Chưa gồm các món &ldquo;Liên hệ báo giá&rdquo; — đội ngũ sẽ báo giá trọn gói sau khi nhận đơn.
               </p>
             ) : null}
-            <Link href="/cua-hang#dat-hang" onClick={closeCart} className="btn-cta mt-4 w-full">
-              Đặt hàng & nhận mã cọc 30%
+            <Link href="/lien-he#form-lien-he" onClick={closeCart} className="btn-cta mt-4 w-full">
+              Liên hệ đặt hàng & báo giá
               <ArrowRight className="size-5" aria-hidden="true" />
             </Link>
           </div>
