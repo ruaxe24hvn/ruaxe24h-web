@@ -69,7 +69,11 @@ export default function ProductDetailView({ product, related, settings }: Produc
               ) : null}
             </div>
 
-            <ProductDetailActions product={product} phoneDisplay={settings.phone_display} />
+            <ProductDetailActions
+              product={product}
+              phoneDisplay={settings.phone_display}
+              zaloUrl={settings.zalo_url}
+            />
 
             <dl className="grid gap-3 rounded-2xl border border-line bg-surface-alt p-5 text-sm">
               <div className="flex items-start gap-3">

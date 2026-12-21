@@ -60,7 +60,7 @@ export default function LeadPayloadModal({ lead, onClose }: { lead: Lead | null;
           <div className="mt-4 space-y-3 rounded-2xl border border-accent/40 bg-accent-soft/30 p-4">
             <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase text-navy">
               {skus.length > 0 ? <Package className="size-4 text-accent" aria-hidden="true" /> : <SlidersHorizontal className="size-4 text-accent" aria-hidden="true" />}
-              Chi tiết cấu hình / Giỏ hàng đính kèm
+              Chi tiết cấu hình & thiết bị đính kèm
             </p>
             {pkg ? (
               <div className="rounded-xl bg-white p-3 text-sm">

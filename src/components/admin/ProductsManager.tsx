@@ -7,7 +7,15 @@ import { AdminFeedback, type FeedbackState } from "@/components/admin/AdminFeedb
 import ProductForm from "@/components/admin/ProductForm";
 import { ADMIN_CARD, ADMIN_INPUT } from "@/lib/admin-helpers";
 import {
-  SHOP_CATEGORIES, formatProductPrice, getProductSku, getShopCategoryLabel, getWarrantyMonths, resolveShopCategory,
+  SHOP_CATEGORIES,
+  buildProductSearchText,
+  formatProductPrice,
+  getProductSku,
+  getShopCategoryLabel,
+  getWarrantyMonths,
+  matchesProductQuery,
+  normalizeViSearch,
+  resolveShopCategory,
 } from "@/lib/shop-helpers";
 import type { Product } from "@/types/database";
 
@@ -37,10 +45,10 @@ export default function ProductsManager({ initialProducts }: { initialProducts: 
     );
   }
 
-  const q = query.trim().toLowerCase();
+  const normQ = normalizeViSearch(query);
   const visible = products.filter((p) => {
     const matchCat = categoryFilter === "all" || resolveShopCategory(p) === categoryFilter;
-    const matchQ = !q || p.name.toLowerCase().includes(q) || (p.sku ?? "").toLowerCase().includes(q);
+    const matchQ = matchesProductQuery(buildProductSearchText(p), normQ);
     return matchCat && matchQ;
   });
 

@@ -52,7 +52,7 @@ export function inferPricingType(unit?: string | null, explicit?: AddonPricingTy
   return "one_time";
 }
 
-/** Tách ghi chú văn bản và JSON payload (cấu hình máy / giỏ hàng SKU) của Lead. */
+/** Tách ghi chú văn bản và JSON payload (cấu hình máy / danh sách thiết bị) của Lead. */
 export function parseLeadDetails(lead: Pick<Lead, "message" | "payload">): {
   cleanNote: string;
   payload: Record<string, unknown> | null;

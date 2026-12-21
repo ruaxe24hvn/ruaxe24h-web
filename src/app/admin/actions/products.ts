@@ -14,6 +14,7 @@ const productSchema = z.object({
   sku: z.string().trim().max(80).default(""),
   category: z.string().trim().min(1, "Vui lòng chọn danh mục.").max(80),
   price: z.number().min(0, "Giá không được âm."),
+  price_label: z.string().trim().max(120).default(""),
   unit: z.string().trim().max(40).default("bộ"),
   warranty_months: z.number().int().min(0).max(120),
   spare_parts_policy: z.string().trim().max(400).default(""),
@@ -21,6 +22,7 @@ const productSchema = z.object({
   description: z.string().trim().max(4000).default(""),
   specs: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).default({}),
   image_public_id: z.string().trim().max(240).default(""),
+  gallery_public_ids: z.array(z.string().trim().max(240)).max(8).default([]),
   is_new: z.boolean().default(false),
   is_featured: z.boolean().default(false),
   is_active: z.boolean().default(true),
@@ -54,10 +56,17 @@ export async function saveProductAction(raw: ProductInput): Promise<ActionResult
   if (!slug) return { ok: false, message: "Không thể tạo đường dẫn (slug) từ tên sản phẩm." };
 
   const cleanUnit = d.unit.trim();
-  const priceLabel = d.price > 0 ? `${formatVnd(d.price)}${cleanUnit ? ` / ${cleanUnit}` : ""}` : "Liên hệ";
+  const customPriceLabel = d.price_label.trim();
+  const priceLabel =
+    customPriceLabel ||
+    (d.price > 0 ? `${formatVnd(d.price)}${cleanUnit ? ` / ${cleanUnit}` : ""}` : "Liên hệ báo giá");
+
   const cleanSpecs = Object.fromEntries(
     Object.entries(d.specs).filter(([k, v]) => k.trim() !== "" && String(v).trim() !== ""),
   );
+  const cleanGallery = Array.from(
+    new Set(d.gallery_public_ids.map((id) => id.trim()).filter(Boolean)),
+  ).slice(0, 8);
 
   const payload: Record<string, unknown> = {
     name: d.name,
@@ -73,6 +82,7 @@ export async function saveProductAction(raw: ProductInput): Promise<ActionResult
     description: nullIfBlank(d.description),
     specs: Object.keys(cleanSpecs).length > 0 ? cleanSpecs : null,
     image_public_id: nullIfBlank(d.image_public_id),
+    gallery_public_ids: cleanGallery.length > 0 ? cleanGallery : null,
     is_new: d.is_new,
     is_featured: d.is_featured,
     is_active: d.is_active,

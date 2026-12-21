@@ -33,11 +33,33 @@ const DEFAULT_PRICING: PricingPackage[] = PRICING.map((p, i) => ({
   is_popular: i === 0, is_active: true, sort_order: i + 1,
 }));
 
+const DEFAULT_CATEGORY_IDS = [
+  "bo-quet-qr",
+  "may-rua-xe-cao-ap",
+  "bo-tao-bot-tuyet",
+  "may-nen-khi",
+  "may-hut-bui",
+  "phu-kien-linh-kien",
+] as const;
+
 const DEFAULT_PRODUCTS: Product[] = PRODUCT_GROUPS.map((g, i) => ({
-  id: `default-product-${i + 1}`, slug: `nhom-thiet-bi-${i + 1}`, name: g.name, category: "he-thong",
-  short_desc: g.detail || null, description: g.detail || null, price: null, price_label: "Liên hệ",
-  specs: null, image_public_id: null, gallery_public_ids: null, warranty_months: i === 0 ? 12 : 6,
-  is_featured: true, is_active: true, sort_order: i + 1,
+  id: `default-product-${i + 1}`,
+  slug: `nhom-thiet-bi-${i + 1}`,
+  sku: `EZ-G0${i + 1}`,
+  name: g.name,
+  category: DEFAULT_CATEGORY_IDS[i] ?? "phu-kien-linh-kien",
+  short_desc: g.detail || null,
+  description: g.detail || null,
+  price: i === 0 ? 5000000 : null,
+  price_label: i === 0 ? "Từ 5.000.000 đ / máy" : "Liên hệ báo giá",
+  unit: i === 5 ? "bộ" : "máy",
+  specs: null,
+  image_public_id: null,
+  gallery_public_ids: null,
+  warranty_months: i === 0 ? 12 : 6,
+  is_featured: true,
+  is_active: true,
+  sort_order: i + 1,
 }));
 
 const toSectionMap = (rows: readonly PageSectionRow[]): PageSectionsMap =>

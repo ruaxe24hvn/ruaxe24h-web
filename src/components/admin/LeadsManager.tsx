@@ -102,7 +102,7 @@ export default function LeadsManager({ initialLeads }: { initialLeads: readonly 
                       <td className="px-4 py-3.5 align-top">
                         <p className="font-semibold text-ink">{lead.interest || "Tư vấn chung"}</p>
                         <p className="mt-0.5 text-xs text-muted">{lead.budget ? `Ngân sách: ${lead.budget}` : lead.source_page || "/"}</p>
-                        {payload ? <span className="mt-1 inline-block rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-navy">Có cấu hình / Giỏ SKU</span> : null}
+                        {payload ? <span className="mt-1 inline-block rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-navy">Có cấu hình / SKU</span> : null}
                       </td>
                       <td className="px-4 py-3.5 align-top">
                         <div className="flex flex-wrap gap-1.5">

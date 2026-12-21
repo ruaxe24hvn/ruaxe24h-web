@@ -5,8 +5,6 @@ import FloatingActions from "@/components/layout/FloatingActions";
 import PublicChrome from "@/components/layout/PublicChrome";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
-import { CartProvider } from "@/components/shop/CartContext";
-import CartDrawer from "@/components/shop/CartDrawer";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { getPageSectionsMap, getSiteSettings } from "@/lib/queries";
 import type { PageSectionRow, SiteSettings } from "@/types/database";
@@ -122,17 +120,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Bỏ qua đến nội dung chính
         </a>
-        <CartProvider>
-          {headerVis.hidden ? null : headerVis.cls ? <div className={headerVis.cls}>{headerNode}</div> : headerNode}
-          <main id="main" className="flex-1">{children}</main>
-          <Suspense fallback={null}>
-            <PublicChrome>
-              {footerVis.hidden ? null : footerVis.cls ? <div className={footerVis.cls}><SiteFooter /></div> : <SiteFooter />}
-              {floatingVis.hidden ? null : floatingVis.cls ? <div className={floatingVis.cls}><FloatingActions /></div> : <FloatingActions />}
-              <CartDrawer />
-            </PublicChrome>
-          </Suspense>
-        </CartProvider>
+        {headerVis.hidden ? null : headerVis.cls ? <div className={headerVis.cls}>{headerNode}</div> : headerNode}
+        <main id="main" className="flex-1">{children}</main>
+        <Suspense fallback={null}>
+          <PublicChrome>
+            {footerVis.hidden ? null : footerVis.cls ? <div className={footerVis.cls}><SiteFooter /></div> : <SiteFooter />}
+            {floatingVis.hidden ? null : floatingVis.cls ? <div className={floatingVis.cls}><FloatingActions /></div> : <FloatingActions />}
+          </PublicChrome>
+        </Suspense>
       </body>
     </html>
   );

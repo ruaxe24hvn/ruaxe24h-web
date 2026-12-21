@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { ADMIN_BTN_SECONDARY, ADMIN_INPUT, ADMIN_LABEL } from "@/lib/admin-helpers";
 
 export interface SpecRow {
@@ -10,36 +10,60 @@ export interface SpecRow {
 
 export default function SpecsEditor({
   rows,
+  suggestedKeys = [],
   onChange,
 }: {
   rows: readonly SpecRow[];
+  suggestedKeys?: readonly string[];
   onChange: (next: SpecRow[]) => void;
 }) {
   function updateRow(idx: number, field: "key" | "value", value: string) {
     onChange(rows.map((r, i) => (i === idx ? { ...r, [field]: value } : r)));
   }
 
-  function addRow() {
-    onChange([...rows, { key: "", value: "" }]);
+  function addRow(key = "") {
+    onChange([...rows, { key, value: "" }]);
+  }
+
+  function applySuggestions() {
+    const existingKeys = new Set(rows.map((r) => r.key.trim().toLowerCase()).filter(Boolean));
+    const additions = suggestedKeys
+      .filter((k) => !existingKeys.has(k.toLowerCase()))
+      .map((k) => ({ key: k, value: "" }));
+    if (additions.length > 0) {
+      onChange([...rows, ...additions]);
+    }
   }
 
   function removeRow(idx: number) {
     onChange(rows.filter((_, i) => i !== idx));
   }
 
+  const missingSuggestions = suggestedKeys.filter(
+    (k) => !rows.some((r) => r.key.trim().toLowerCase() === k.toLowerCase()),
+  );
+
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={ADMIN_LABEL.replace("mb-1.5 ", "")}>Bảng thông số kỹ thuật (specs)</span>
-        <button type="button" onClick={addRow} className={ADMIN_BTN_SECONDARY}>
-          <Plus className="size-4 text-accent" aria-hidden="true" />
-          Thêm dòng thông số
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {missingSuggestions.length > 0 ? (
+            <button type="button" onClick={applySuggestions} className={ADMIN_BTN_SECONDARY}>
+              <Sparkles className="size-4 text-cta" aria-hidden="true" />
+              Chèn mẫu theo nhóm ({missingSuggestions.length})
+            </button>
+          ) : null}
+          <button type="button" onClick={() => addRow()} className={ADMIN_BTN_SECONDARY}>
+            <Plus className="size-4 text-accent" aria-hidden="true" />
+            Thêm dòng thông số
+          </button>
+        </div>
       </div>
 
       {rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line p-3 text-xs text-muted">
-          Chưa có thông số nào. Nhấn &ldquo;Thêm dòng thông số&rdquo; để nhập (ví dụ: Nguồn điện → 220V / 380V).
+          Chưa có thông số nào. Nhấn &ldquo;Chèn mẫu theo nhóm&rdquo; để tạo nhanh khung thông số chuẩn hoặc tự thêm từng dòng.
         </p>
       ) : (
         <div className="space-y-2">

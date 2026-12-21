@@ -5,7 +5,7 @@ const STEPS = [
     step: "Bước 01",
     icon: ShoppingBag,
     title: "Chọn sản phẩm phù hợp",
-    desc: "Thêm bộ quét mã QR, thiết bị trạm rửa hoặc phụ kiện lắp đặt vào giỏ hàng để xem tạm tính minh bạch.",
+    desc: "Tra cứu theo nhóm thiết bị hoặc mã SKU, xem thông số kỹ thuật và gửi yêu cầu đặt mua / nhận báo giá trực tiếp.",
   },
   {
     step: "Bước 02",
