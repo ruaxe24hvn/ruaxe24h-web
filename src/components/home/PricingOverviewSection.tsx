@@ -21,18 +21,18 @@ export default function PricingOverviewSection({ settings }: PricingOverviewSect
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
+          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-navy">
             Chi phí minh bạch
           </p>
-          <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+          <h2 className="mt-4 font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal text-navy md:text-4xl md:leading-[1.3]">
             BIẾT TRƯỚC MỌI KHOẢN CHI PHÍ
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted">
+          <p className="mt-4 text-base leading-[1.7] text-muted">
             Không phí ẩn, không giữ tiền doanh thu. Tiền khách quét QR về trực tiếp tài khoản ngân hàng chủ điểm rửa xe.
           </p>
         </div>
 
-        <ul className="mt-10 grid gap-5 md:grid-cols-3">
+        <ul className="mt-10 grid gap-6 md:mt-12 md:grid-cols-3">
           {cards.map((item, idx) => {
             const Icon = CARD_ICONS[idx % CARD_ICONS.length];
             const isFeatured = idx === 0;
@@ -43,15 +43,19 @@ export default function PricingOverviewSection({ settings }: PricingOverviewSect
                   isFeatured ? "border-accent/50 bg-accent-soft/35" : "border-line bg-surface-alt"
                 }`}
               >
-                <span className="flex size-12 items-center justify-center rounded-xl bg-navy text-white">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
                   <Icon className="size-6 text-accent" aria-hidden="true" />
                 </span>
-                <h3 className="mt-5 text-base font-bold uppercase tracking-wide text-navy">{item.label}</h3>
+                <h3 className="mt-5 font-display text-base font-bold uppercase leading-snug tracking-[0.02em] text-navy">
+                  {item.label}
+                </h3>
                 <p className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                  <span className="text-2xl font-extrabold text-navy md:text-3xl">{item.value}</span>
+                  <span className="font-display text-2xl font-extrabold leading-tight text-navy md:text-3xl">
+                    {item.value}
+                  </span>
                   {item.unit ? <span className="text-sm font-medium text-muted">{item.unit}</span> : null}
                 </p>
-                {item.note ? <p className="mt-3 text-sm leading-relaxed text-muted">{item.note}</p> : null}
+                {item.note ? <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{item.note}</p> : null}
               </li>
             );
           })}

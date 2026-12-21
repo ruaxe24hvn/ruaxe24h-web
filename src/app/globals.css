@@ -15,11 +15,13 @@
   --color-line: #e2e8f0;
 
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-bottom: 5rem;
     -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
   }
@@ -67,6 +69,17 @@
 
   .tap-target {
     @apply inline-flex min-h-11 min-w-11 items-center justify-center;
+  }
+
+  /* Hiệu ứng kính nước (liquid glass) tách biệt Header với nội dung bên dưới */
+  .header-glass {
+    background: linear-gradient(180deg, rgba(8, 36, 62, 0.92) 0%, rgba(12, 48, 82, 0.8) 100%);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(0, 149, 232, 0.35),
+      0 10px 28px -8px rgba(4, 18, 34, 0.52);
   }
 }
 

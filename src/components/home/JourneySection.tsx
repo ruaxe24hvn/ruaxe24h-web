@@ -61,18 +61,18 @@ export default function JourneySection({ settings }: JourneySectionProps) {
     <div className="bg-navy py-14 text-white md:py-20">
       <div className="container-site">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-accent">
+          <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-accent">
             Quy trình khép kín
           </p>
-          <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight md:text-4xl">
+          <h2 className="mt-4 font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal md:text-4xl md:leading-[1.3]">
             HÀNH TRÌNH TRIỂN KHAI TỪ A ĐẾN Z
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-slate-200">
+          <p className="mt-4 text-base leading-[1.7] text-slate-200">
             Mọi khâu từ thiết bị, lắp đặt, kết nối ngân hàng đến vận hành từ xa đều được chuẩn hóa đồng bộ.
           </p>
         </div>
 
-        <ol className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-10 grid gap-5 md:mt-12 md:grid-cols-2 lg:grid-cols-3">
           {steps.map(({ num, icon: Icon, title, desc }) => (
             <li
               key={num}
@@ -80,44 +80,48 @@ export default function JourneySection({ settings }: JourneySectionProps) {
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="font-mono text-xs font-bold tracking-widest text-accent">{num}</span>
-                <span className="flex size-10 items-center justify-center rounded-xl bg-navy text-cta">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy text-cta">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
               </div>
-              <h3 className="mt-4 text-lg font-bold text-white">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-200">{desc}</p>
+              <h3 className="mt-4 font-display text-lg font-bold leading-snug text-white">{title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-200">{desc}</p>
             </li>
           ))}
         </ol>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
           <div className="flex flex-col justify-between rounded-3xl bg-cta p-6 text-navy shadow-md md:p-8">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-navy/80">Bắt đầu triển khai</p>
-              <h3 className="mt-2 text-2xl font-extrabold uppercase">NHẬN BÁO GIÁ LẮP ĐẶT</h3>
-              <p className="mt-2 text-sm leading-relaxed text-navy/90 md:text-base">
+              <p className="text-xs font-extrabold uppercase tracking-[0.06em] text-navy/80">Bắt đầu triển khai</p>
+              <h3 className="mt-2 font-display text-2xl font-extrabold uppercase leading-snug tracking-[-0.01em]">
+                NHẬN BÁO GIÁ LẮP ĐẶT
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-navy/90 md:text-base">
                 Gửi thông tin số lượng máy và khu vực để nhận phương án thiết bị cùng chi phí trọn gói trong ngày.
               </p>
             </div>
             <a
               href="#tu-van"
-              className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-bold text-white transition-colors duration-200 hover:bg-navy-light"
+              className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-bold text-white transition-colors duration-200 hover:bg-navy-light sm:w-fit"
             >
               Nhận báo giá lắp đặt
-              <ArrowRight className="size-4" aria-hidden="true" />
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </a>
           </div>
 
           <div className="flex flex-col justify-between rounded-3xl bg-white p-6 text-navy shadow-md md:p-8">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-muted">Tư vấn trực tiếp</p>
-              <h3 className="mt-2 text-2xl font-extrabold uppercase">MUỐN TRAO ĐỔI NGAY?</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted md:text-base">
+              <p className="text-xs font-extrabold uppercase tracking-[0.06em] text-muted">Tư vấn trực tiếp</p>
+              <h3 className="mt-2 font-display text-2xl font-extrabold uppercase leading-snug tracking-[-0.01em]">
+                MUỐN TRAO ĐỔI NGAY?
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted md:text-base">
                 Gọi trực tiếp đội ngũ kỹ thuật và kinh doanh EZ Wash để được giải đáp nhanh về máy 1 pha/3 pha và mặt bằng.
               </p>
             </div>
-            <a href={phoneHref} className="btn-cta mt-6 w-fit">
-              <Phone className="size-5" aria-hidden="true" />
+            <a href={phoneHref} className="btn-cta mt-6 w-full sm:w-fit">
+              <Phone className="size-5 shrink-0" aria-hidden="true" />
               Gọi {settings.phone_display}
             </a>
           </div>

@@ -41,17 +41,17 @@ export default function FaqSection({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <div className="container-site py-14 md:py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
-            <HelpCircle className="size-4 text-accent" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-navy">
+            <HelpCircle className="size-4 shrink-0 text-accent" aria-hidden="true" />
             {eyebrow}
           </p>
-          <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+          <h2 className="mt-4 font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal text-navy md:text-4xl md:leading-[1.3]">
             {title}
           </h2>
-          {description ? <p className="mt-3 text-base leading-relaxed text-muted">{description}</p> : null}
+          {description ? <p className="mt-4 text-base leading-[1.7] text-muted">{description}</p> : null}
         </div>
 
-        <div className="mx-auto mt-10 max-w-3xl divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+        <div className="mx-auto mt-10 max-w-3xl divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm md:mt-12">
           {faqs.map((item, idx) => (
             <details key={item.id} open={idx === 0} className="group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-bold text-navy transition-colors duration-200 hover:bg-surface-alt [&::-webkit-details-marker]:hidden md:px-6">

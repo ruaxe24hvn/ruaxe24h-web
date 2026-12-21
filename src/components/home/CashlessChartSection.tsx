@@ -32,22 +32,22 @@ export default function CashlessChartSection() {
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
         <div className="max-w-2xl">
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
-            <TrendingUp className="size-4 text-accent" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-navy">
+            <TrendingUp className="size-4 shrink-0 text-accent" aria-hidden="true" />
             Xu hướng thanh toán không tiền mặt
           </p>
-          <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+          <h2 className="mt-4 font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal text-navy md:text-4xl md:leading-[1.3]">
             KHÁCH HÀNG ĐÃ SẴN SÀNG QUÉT QR MỖI NGÀY
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted">
+          <p className="mt-4 text-base leading-[1.7] text-muted">
             Thanh toán bằng mã QR đang trở thành thói quen mặc định tại các dịch vụ tự phục vụ, giúp chủ điểm tối ưu vận hành và doanh thu.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.85fr_1fr] lg:items-stretch">
-          <div className="flex flex-col justify-between rounded-3xl border border-accent/20 bg-accent-soft/60 p-6 md:p-8">
+        <div className="mt-10 grid gap-6 md:mt-12 lg:grid-cols-[1.85fr_1fr] lg:items-stretch">
+          <div className="flex flex-col justify-between rounded-3xl border border-accent/20 bg-accent-soft/60 p-5 sm:p-6 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-extrabold uppercase text-navy md:text-lg">
+              <h3 className="font-display text-base font-extrabold uppercase leading-snug text-navy md:text-lg">
                 Đà tăng trưởng giao dịch QR tại Việt Nam (2021 – 2026)
               </h3>
               <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy">
@@ -55,10 +55,10 @@ export default function CashlessChartSection() {
               </span>
             </div>
 
-            <div className="mt-8 grid h-64 grid-cols-6 items-end gap-3 border-b border-navy/15 pb-3 sm:gap-5">
+            <div className="mt-8 grid h-64 grid-cols-6 items-end gap-2 border-b border-navy/15 pb-3 sm:gap-5">
               {CHART_BARS.map((bar) => (
-                <div key={bar.year} className="flex h-full flex-col items-center justify-end gap-2">
-                  <span className="text-xs font-bold text-navy">{bar.label}</span>
+                <div key={bar.year} className="flex h-full min-w-0 flex-col items-center justify-end gap-2">
+                  <span className="text-[11px] font-bold text-navy sm:text-xs">{bar.label}</span>
                   <div
                     style={{ height: `${bar.index}%` }}
                     className={`w-full max-w-16 rounded-t-xl transition-colors duration-200 ${
@@ -70,11 +70,11 @@ export default function CashlessChartSection() {
               ))}
             </div>
 
-            <div className="mt-3 grid grid-cols-6 gap-3 text-center sm:gap-5">
+            <div className="mt-3 grid grid-cols-6 gap-2 text-center sm:gap-5">
               {CHART_BARS.map((bar) => (
                 <span
                   key={bar.year}
-                  className={`text-xs font-bold sm:text-sm ${bar.highlight ? "text-navy" : "text-muted"}`}
+                  className={`text-[11px] font-bold sm:text-sm ${bar.highlight ? "text-navy" : "text-muted"}`}
                 >
                   {bar.year}
                 </span>

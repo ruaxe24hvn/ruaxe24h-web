@@ -48,19 +48,21 @@ export default function SmartImage({
       <div
         role="img"
         aria-label={alt}
-        className={`relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-line bg-navy/[0.04] p-6 text-center ${
+        className={`relative flex flex-col items-center justify-center gap-2.5 overflow-hidden rounded-2xl border border-line bg-surface-alt p-6 text-center ${
           fill ? "h-full w-full" : aspectClass
         } ${className}`.trim()}
       >
-        <Image
-          src={BRAND.logo}
-          alt=""
-          aria-hidden="true"
-          width={56}
-          height={56}
-          className="size-14 rounded-xl opacity-90 shadow-sm"
-        />
-        <span className="text-xs font-semibold tracking-wide text-navy/80">{BRAND.fullName}</span>
+        <span className="flex size-16 items-center justify-center rounded-2xl bg-white p-2 shadow-sm">
+          <Image
+            src={BRAND.logo}
+            alt=""
+            aria-hidden="true"
+            width={56}
+            height={56}
+            className="h-full w-full rounded-lg object-contain"
+          />
+        </span>
+        <span className="text-xs font-semibold tracking-wide text-navy">{BRAND.fullName}</span>
       </div>
     );
   }

@@ -21,19 +21,19 @@ export default function StationsSection({ stations }: StationsSectionProps) {
       <div className="container-site">
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
-              <MapPin className="size-4 text-accent" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-navy">
+              <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
               Mạng lưới thực tế toàn quốc
             </p>
-            <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal text-navy md:text-4xl md:leading-[1.3]">
               60+ ĐIỂM RỬA XE ĐANG VẬN HÀNH ỔN ĐỊNH
             </h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
+            <p className="mt-4 max-w-xl text-base leading-[1.7] text-muted">
               Hệ thống thanh toán QR BlinkPay đã được lắp đặt và vận hành xuyên suốt từ Bắc vào Nam, đáp ứng tốt điều kiện ngoài trời và lưu lượng cao.
             </p>
-            <ul className="mt-6 grid grid-cols-2 gap-3 text-sm font-semibold text-navy">
+            <ul className="mt-6 grid grid-cols-1 gap-2.5 text-sm font-semibold text-navy sm:grid-cols-2 sm:gap-3">
               {REGIONS.map((r) => (
-                <li key={r.id} className="flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2.5">
+                <li key={r.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2.5">
                   <span className="size-2.5 shrink-0 rounded-full bg-cta" aria-hidden="true" />
                   <span>{r.label}</span>
                 </li>

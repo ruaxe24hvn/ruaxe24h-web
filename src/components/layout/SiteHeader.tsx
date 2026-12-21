@@ -30,29 +30,31 @@ export default function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 bg-navy text-white shadow-md">
+    <header className="header-glass sticky top-0 z-40 text-white">
       <div className="container-site flex h-16 items-center justify-between gap-4 lg:h-20">
-        <Link href="/" className="flex min-h-11 items-center gap-3" aria-label={`${BRAND.fullName} - Trang chủ`}>
-          <Image
-            src={BRAND.logo}
-            alt={`Logo ${BRAND.name}`}
-            width={48}
-            height={48}
-            priority
-            className="size-11 rounded-lg lg:size-12"
-          />
-          <span className="flex flex-col leading-tight">
-            <span className="text-lg font-extrabold tracking-tight lg:text-xl">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-3" aria-label={`${BRAND.fullName} - Trang chủ`}>
+          <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/85 bg-navy shadow-xs lg:size-11">
+            <Image
+              src={BRAND.logo}
+              alt={`Logo ${BRAND.name}`}
+              width={44}
+              height={44}
+              priority
+              className="h-full w-full object-cover"
+            />
+          </span>
+          <span className="flex flex-col gap-1">
+            <span className="pr-0.5 font-display text-lg font-extrabold italic leading-[1.15] tracking-normal lg:text-xl">
               Rửa xe <span className="text-cta">24h</span>
             </span>
-            <span className="w-fit rounded bg-accent-soft px-1.5 text-[11px] font-semibold uppercase tracking-wide text-navy">
+            <span className="w-fit rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-[0.08em] text-navy">
               {BRAND.tagline}
             </span>
           </span>
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-1.5">
             {NAV_ITEMS.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -60,8 +62,8 @@ export default function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-semibold transition-colors duration-200 ${
-                      active ? "bg-navy-light text-cta" : "text-white hover:bg-navy-light hover:text-cta"
+                    className={`inline-flex min-h-11 items-center rounded-lg px-3.5 text-[15px] font-semibold leading-none transition-colors duration-200 ${
+                      active ? "bg-white/12 text-cta" : "text-white hover:bg-white/10 hover:text-cta"
                     }`}
                   >
                     {item.label}
@@ -95,6 +97,10 @@ export default function SiteHeader() {
           </button>
         </div>
       </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none h-px w-full bg-gradient-to-r from-white/10 via-accent/70 to-white/10"
+      />
 
       {open ? (
         <div className="fixed inset-0 top-16 z-40 lg:hidden">

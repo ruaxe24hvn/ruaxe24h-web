@@ -39,19 +39,19 @@ export default function LeadBanner({
   const phoneHref = normalizePhoneHref(phoneDisplay);
 
   return (
-    <div className="bg-surface-alt py-14 md:py-20">
+    <div className="bg-surface-alt pb-24 pt-14 md:pt-20 lg:pb-20">
       <div className="container-site">
-        <div className="overflow-hidden rounded-3xl bg-navy p-6 text-white shadow-lg md:p-10 lg:p-12">
-          <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-            <div className="space-y-6">
-              <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-accent">
-                <ShieldCheck className="size-4" aria-hidden="true" />
+        <div className="overflow-hidden rounded-3xl bg-navy p-5 text-white shadow-lg sm:p-6 md:p-10 lg:p-12">
+          <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-10">
+            <div className="space-y-5">
+              <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-accent">
+                <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
                 {eyebrow}
               </p>
-              <h2 className="text-2xl font-extrabold uppercase leading-tight tracking-tight md:text-4xl">
+              <h2 className="font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal md:text-4xl md:leading-[1.3]">
                 {title}
               </h2>
-              <p className="text-base leading-relaxed text-slate-200">{description}</p>
+              <p className="text-base leading-[1.7] text-slate-200">{description}</p>
 
               <div className="rounded-2xl border border-white/10 bg-navy-light/70 p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-accent">

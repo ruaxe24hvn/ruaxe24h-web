@@ -26,7 +26,7 @@ export default function SectionGate({
   const visibility =
     showDesktop && showMobile ? "" : showDesktop ? "hidden lg:block" : "lg:hidden";
 
-  const anchorOffset = id ? "scroll-mt-16 lg:scroll-mt-20" : "";
+  const anchorOffset = id ? "scroll-mt-20 lg:scroll-mt-24" : "";
 
   return (
     <section id={id} className={`${visibility} ${anchorOffset} ${className}`.trim()}>

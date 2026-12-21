@@ -32,10 +32,14 @@ export default function SiteFooter() {
       <div className="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <Link href="/" className="flex items-center gap-3">
-            <Image src={BRAND.logo} alt={`Logo ${BRAND.name}`} width={56} height={56} className="size-14 rounded-xl" />
-            <span className="text-xl font-extrabold text-white">
-              Rửa xe <span className="text-cta">24h</span>
-              <span className="block text-xs font-semibold uppercase tracking-wide text-accent">{BRAND.tagline}</span>
+            <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/80 bg-navy shadow-xs">
+              <Image src={BRAND.logo} alt={`Logo ${BRAND.name}`} width={48} height={48} className="h-full w-full object-cover" />
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="pr-0.5 font-display text-xl font-extrabold italic leading-tight text-white">
+                Rửa xe <span className="text-cta">24h</span>
+              </span>
+              <span className="block text-xs font-semibold uppercase leading-none tracking-wide text-accent">{BRAND.tagline}</span>
             </span>
           </Link>
           <p className="text-sm leading-relaxed">{BRAND.description}</p>
@@ -121,7 +125,7 @@ export default function SiteFooter() {
       </div>
 
       <div className="border-t border-navy-light">
-        <div className="container-site flex flex-col gap-2 py-5 pb-24 text-xs text-slate-300 md:flex-row md:items-center md:justify-between lg:pb-5">
+        <div className="container-site flex flex-col gap-2 py-5 pb-24 text-xs text-slate-300 md:flex-row md:items-center md:justify-between lg:pb-5 lg:pr-20">
           <p>© {NAP.legalName}. Bảo lưu mọi quyền.</p>
           <p>Thiết bị thanh toán QR: {BRAND.paymentPartner}</p>
         </div>
