@@ -25,18 +25,18 @@ export default function ReviewsHero({ settings, reviews, stationsCount }: Review
   const count = settings.google_review_count ?? reviews.length;
 
   return (
-    <div className="bg-navy text-white">
-      <div className="container-site py-14 md:py-20">
+    <div className="hero-surface">
+      <div className="container-site pb-14 pt-12 md:pb-20 md:pt-16">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
           <div className="space-y-5">
-            <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-navy-light px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-accent">
-              <Award className="size-4" aria-hidden="true" />
+            <p className="eyebrow-pill border border-accent/35 bg-navy-light/90 text-accent">
+              <Award className="size-4 shrink-0" aria-hidden="true" />
               Phản hồi thực tế từ chủ điểm rửa xe
             </p>
-            <h1 className="text-3xl font-extrabold uppercase leading-[1.15] tracking-tight md:text-5xl">
+            <h1 className="heading-hero">
               ĐÁNH GIÁ KHÁCH HÀNG & ĐIỂM VẬN HÀNH THỰC TẾ
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-slate-200 md:text-lg">
+            <p className="max-w-xl text-base leading-[1.7] text-slate-200 md:text-lg">
               Trải nghiệm thực tế từ các chủ điểm rửa xe tự phục vụ đã triển khai hệ thống thanh toán QR BlinkPay cùng {settings.brand_name}.
             </p>
           </div>

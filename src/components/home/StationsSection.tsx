@@ -21,11 +21,11 @@ export default function StationsSection({ stations }: StationsSectionProps) {
       <div className="container-site">
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-navy">
+            <p className="eyebrow-pill bg-accent-soft text-navy">
               <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
               Mạng lưới thực tế toàn quốc
             </p>
-            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal text-navy md:text-4xl md:leading-[1.3]">
+            <h2 className="heading-section mt-4 text-navy">
               60+ ĐIỂM RỬA XE ĐANG VẬN HÀNH ỔN ĐỊNH
             </h2>
             <p className="mt-4 max-w-xl text-base leading-[1.7] text-muted">

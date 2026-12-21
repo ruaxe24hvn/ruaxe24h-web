@@ -61,10 +61,10 @@ export default function JourneySection({ settings }: JourneySectionProps) {
     <div className="bg-navy py-14 text-white md:py-20">
       <div className="container-site">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-accent">
+          <p className="eyebrow-pill bg-navy-light text-accent">
             Quy trình khép kín
           </p>
-          <h2 className="mt-4 font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal md:text-4xl md:leading-[1.3]">
+          <h2 className="heading-section mt-4">
             HÀNH TRÌNH TRIỂN KHAI TỪ A ĐẾN Z
           </h2>
           <p className="mt-4 text-base leading-[1.7] text-slate-200">

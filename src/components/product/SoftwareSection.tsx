@@ -34,14 +34,14 @@ export default function SoftwareSection() {
     <div className="bg-surface-alt py-14 md:py-20">
       <div className="container-site">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
+          <p className="eyebrow-pill bg-accent-soft text-navy">
             <UserCheck className="size-4 text-accent" aria-hidden="true" />
             Phần mềm vận hành đồng bộ
           </p>
-          <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+          <h2 className="heading-section mt-4 text-navy">
             TỐI ƯU CHO CẢ KHÁCH RỬA XE LẪN CHỦ ĐIỂM
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted">
+          <p className="mt-4 text-base leading-[1.7] text-muted">
             Khách hàng thao tác đơn giản trong vài giây, còn chủ đầu tư kiểm soát toàn bộ điểm rửa xe từ xa.
           </p>
         </div>

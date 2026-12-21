@@ -21,17 +21,17 @@ export default function HeroSection({ settings }: HeroSectionProps) {
   const heroPublicId = settings.hero_image_public_id?.trim() || DEFAULT_HERO_IMAGE;
 
   return (
-    <div className="bg-gradient-to-b from-[#061b30] via-navy to-navy text-white">
+    <div className="hero-surface">
       <div className="container-site grid gap-10 pb-14 pt-12 md:pb-20 md:pt-16 lg:grid-cols-[1.12fr_0.88fr] lg:items-center lg:gap-12">
         <div className="space-y-6">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent/35 bg-navy-light/90 px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-accent">
+          <p className="eyebrow-pill border border-accent/35 bg-navy-light/90 text-accent">
             <QrCode className="size-4 shrink-0" aria-hidden="true" />
             {settings.hero_badge || "EZ WASH × BLINKPAY"}
           </p>
 
-          <h1 className="font-display text-[1.75rem] font-extrabold uppercase leading-[1.34] tracking-normal sm:text-4xl sm:leading-[1.3] lg:text-[2.65rem] lg:leading-[1.28]">
+          <h1 className="heading-hero">
             <span className="block text-white">HỆ THỐNG QUẢN LÝ RỬA XE TỰ PHỤC VỤ</span>
-            <span className="mt-3 block text-cta">VẬN HÀNH ĐỘC LẬP THEO DÕI TỪ XA</span>
+            <span className="mt-3.5 block text-cta">VẬN HÀNH ĐỘC LẬP THEO DÕI TỪ XA</span>
           </h1>
 
           <p className="max-w-xl text-base leading-[1.7] text-slate-200 md:text-lg">

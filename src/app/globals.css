@@ -81,6 +81,26 @@
       inset 0 -1px 0 rgba(0, 149, 232, 0.35),
       0 10px 28px -8px rgba(4, 18, 34, 0.52);
   }
+
+  /* Nền Hero chuyển sâu nhẹ ngay dưới Header kính nước */
+  .hero-surface {
+    @apply bg-gradient-to-b from-[#061b30] via-navy to-navy text-white;
+  }
+
+  /* Tiêu đề Hero IN HOA tiếng Việt: độ thoáng dòng cao tránh chạm dấu (HỆ / RỬA) */
+  .heading-hero {
+    @apply font-display text-[1.75rem] font-extrabold uppercase leading-[1.45] tracking-normal sm:text-4xl sm:leading-[1.42] lg:text-[2.65rem] lg:leading-[1.42];
+  }
+
+  /* Tiêu đề khối H2 IN HOA tiếng Việt đồng bộ toàn site */
+  .heading-section {
+    @apply font-display text-2xl font-extrabold uppercase leading-[1.42] tracking-normal md:text-4xl md:leading-[1.38];
+  }
+
+  /* Nhãn eyebrow chuẩn hóa toàn site */
+  .eyebrow-pill {
+    @apply inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em];
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

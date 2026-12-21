@@ -19,15 +19,15 @@ export default function ShopHero({ searchQuery, onSearchChange, onQuickSearchSub
   const { totalCount, openCart } = useCart();
 
   return (
-    <div className="bg-navy text-white">
-      <div className="container-site py-14 md:py-20">
+    <div className="hero-surface">
+      <div className="container-site pb-14 pt-12 md:pb-20 md:pt-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-5">
-            <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-navy-light px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-accent">
-              <Verified className="size-4" aria-hidden="true" />
+            <p className="eyebrow-pill border border-accent/35 bg-navy-light/90 text-accent">
+              <Verified className="size-4 shrink-0" aria-hidden="true" />
               Cửa hàng chính hãng · Rửa xe 24h by EZ Wash
             </p>
-            <h1 className="text-3xl font-extrabold uppercase leading-[1.15] tracking-tight md:text-5xl">
+            <h1 className="heading-hero">
               THIẾT BỊ VÀ PHỤ KIỆN CHO ĐIỂM RỬA XE
             </h1>
             <ul className="grid gap-3 pt-1 sm:grid-cols-3">

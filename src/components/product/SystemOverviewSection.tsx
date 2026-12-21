@@ -51,11 +51,11 @@ export default function SystemOverviewSection() {
       <div className="container-site">
         <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
+            <p className="eyebrow-pill bg-accent-soft text-navy">
               <PackageCheck className="size-4 text-accent" aria-hidden="true" />
               Trọn bộ 6 thiết bị hệ thống
             </p>
-            <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+            <h2 className="heading-section mt-4 text-navy">
               HỆ THỐNG RỬA XE TỰ PHỤC VỤ ĐỒNG BỘ
             </h2>
           </div>

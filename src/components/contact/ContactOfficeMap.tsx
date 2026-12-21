@@ -10,11 +10,11 @@ export default function ContactOfficeMap({ settings }: { settings: SiteSettings 
       <div className="container-site">
         <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div className="space-y-5">
-            <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
+            <p className="eyebrow-pill bg-accent-soft text-navy">
               <MapPin className="size-4 text-accent" aria-hidden="true" />
               Văn phòng chính thức
             </p>
-            <h2 className="text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+            <h2 className="heading-section text-navy">
               BẢN ĐỒ VĂN PHÒNG {settings.legal_name.toUpperCase()}
             </h2>
             <dl className="space-y-3 rounded-2xl border border-line bg-surface-alt p-5 text-sm">

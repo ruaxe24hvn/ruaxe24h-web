@@ -42,7 +42,7 @@ export default function ArticleDetailView({ post, related, settings }: ArticleDe
               <span className="inline-flex items-center gap-1.5"><User className="size-4 text-accent" aria-hidden="true" />{post.author}</span>
             ) : null}
           </div>
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-navy md:text-5xl">{post.title}</h1>
+          <h1 className="font-display text-3xl font-extrabold leading-[1.35] tracking-normal text-navy md:text-5xl md:leading-[1.28]">{post.title}</h1>
           {post.excerpt ? <p className="text-base leading-relaxed text-muted md:text-lg">{post.excerpt}</p> : null}
         </header>
 
@@ -74,7 +74,7 @@ export default function ArticleDetailView({ post, related, settings }: ArticleDe
 
             <aside className="mt-12 rounded-3xl bg-navy p-6 text-white shadow-md md:p-8">
               <p className="text-xs font-bold uppercase tracking-wider text-accent">Tư vấn triển khai thực tế</p>
-              <h2 className="mt-2 text-xl font-extrabold uppercase md:text-2xl">
+              <h2 className="mt-2 font-display text-xl font-extrabold uppercase leading-[1.38] tracking-normal md:text-2xl">
                 BẠN ĐANG CÂN NHẮC MỞ ĐIỂM RỬA XE TỰ PHỤC VỤ?
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-200 md:text-base">
@@ -114,7 +114,7 @@ export default function ArticleDetailView({ post, related, settings }: ArticleDe
 
         {related.length > 0 ? (
           <section className="mt-14 border-t border-line pt-12">
-            <h2 className="text-xl font-extrabold uppercase text-navy md:text-2xl">Bài viết liên quan</h2>
+            <h2 className="font-display text-xl font-extrabold uppercase leading-[1.38] tracking-normal text-navy md:text-2xl">Bài viết liên quan</h2>
             <ul className="mt-6 grid gap-6 md:grid-cols-3">
               {related.map((item) => (
                 <li key={item.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface-alt shadow-sm hover:shadow-md">

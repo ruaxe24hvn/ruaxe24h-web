@@ -44,11 +44,11 @@ export default function LeadBanner({
         <div className="overflow-hidden rounded-3xl bg-navy p-5 text-white shadow-lg sm:p-6 md:p-10 lg:p-12">
           <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-10">
             <div className="space-y-5">
-              <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-accent">
+              <p className="eyebrow-pill bg-navy-light text-accent">
                 <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
                 {eyebrow}
               </p>
-              <h2 className="font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal md:text-4xl md:leading-[1.3]">
+              <h2 className="heading-section">
                 {title}
               </h2>
               <p className="text-base leading-[1.7] text-slate-200">{description}</p>

@@ -89,11 +89,11 @@ export default async function ChinhSachBaoHanhPage() {
         </nav>
 
         <header className="rounded-3xl bg-navy p-8 text-white md:p-10">
-          <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-accent">
+          <p className="eyebrow-pill bg-navy-light text-accent">
             <ShieldCheck className="size-4" aria-hidden="true" />
             Cam kết chất lượng & hậu mãi
           </p>
-          <h1 className="mt-3 text-3xl font-extrabold uppercase tracking-tight md:text-4xl">{PAGE_TITLE}</h1>
+          <h1 className="heading-section mt-4">{PAGE_TITLE}</h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-200 md:text-base">
             Chính sách thống nhất áp dụng cho toàn bộ bộ điều khiển QR BlinkPay, thiết bị trạm rửa và phụ kiện do {settings.legal_name} cung cấp.
           </p>

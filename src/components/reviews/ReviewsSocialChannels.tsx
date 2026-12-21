@@ -37,11 +37,11 @@ export default function ReviewsSocialChannels({ settings }: { settings: SiteSett
       <div className="container-site">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
+            <p className="eyebrow-pill bg-accent-soft text-navy">
               <Share2 className="size-4 text-accent" aria-hidden="true" />
               Kênh kết nối chính thức
             </p>
-            <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-3xl">
+            <h2 className="heading-section mt-4 text-navy md:text-3xl">
               THEO DÕI & TRAO ĐỔI CÙNG {settings.brand_name.toUpperCase()}
             </h2>
           </div>

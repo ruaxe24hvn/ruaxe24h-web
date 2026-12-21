@@ -6,11 +6,11 @@ export default function ReviewsListSection({ reviews }: { reviews: readonly Revi
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
         <div className="max-w-2xl">
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
+          <p className="eyebrow-pill bg-accent-soft text-navy">
             <MessageSquareQuote className="size-4 text-accent" aria-hidden="true" />
             Nhận xét khách hàng ({reviews.length})
           </p>
-          <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+          <h2 className="heading-section mt-4 text-navy">
             TẤT CẢ ĐÁNH GIÁ TỪ CHỦ ĐIỂM RỬA XE
           </h2>
         </div>

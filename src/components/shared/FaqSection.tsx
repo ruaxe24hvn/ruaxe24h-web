@@ -41,11 +41,11 @@ export default function FaqSection({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <div className="container-site py-14 md:py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1.5 text-xs font-bold uppercase leading-snug tracking-[0.06em] text-navy">
+          <p className="eyebrow-pill bg-accent-soft text-navy">
             <HelpCircle className="size-4 shrink-0 text-accent" aria-hidden="true" />
             {eyebrow}
           </p>
-          <h2 className="mt-4 font-display text-2xl font-extrabold uppercase leading-[1.35] tracking-normal text-navy md:text-4xl md:leading-[1.3]">
+          <h2 className="heading-section mt-4 text-navy">
             {title}
           </h2>
           {description ? <p className="mt-4 text-base leading-[1.7] text-muted">{description}</p> : null}

@@ -12,11 +12,11 @@ export default function ReviewsGoogleMapsCta({ settings }: { settings: SiteSetti
         <div className="rounded-3xl bg-navy p-8 text-white shadow-lg md:p-12">
           <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div className="space-y-4">
-              <p className="inline-flex items-center gap-2 rounded-full bg-navy-light px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-accent">
+              <p className="eyebrow-pill bg-navy-light text-accent">
                 <MapPin className="size-4" aria-hidden="true" />
                 Xác thực vị trí & đánh giá trên Google Maps
               </p>
-              <h2 className="text-2xl font-extrabold uppercase leading-tight tracking-tight md:text-4xl">
+              <h2 className="heading-section">
                 GHÉ THĂM VĂN PHÒNG HOẶC TRẢI NGHIỆM TRẠM MẪU THỰC TẾ
               </h2>
               <p className="text-base leading-relaxed text-slate-200">

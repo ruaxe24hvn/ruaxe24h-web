@@ -13,8 +13,8 @@ export default function NotFound() {
     <section className="bg-surface-alt py-16 md:py-24">
       <div className="container-site max-w-3xl">
         <div className="overflow-hidden rounded-3xl bg-navy p-8 text-center text-white shadow-xl md:p-12">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-navy-light px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-accent">
-            <Compass className="size-4" aria-hidden="true" />
+          <p className="eyebrow-pill border border-accent/35 bg-navy-light text-accent">
+            <Compass className="size-4 shrink-0" aria-hidden="true" />
             Lỗi 404 · Không tìm thấy nội dung
           </p>
 
@@ -22,11 +22,11 @@ export default function NotFound() {
             404
           </p>
 
-          <h1 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-white md:text-4xl">
+          <h1 className="heading-section mt-3 text-white">
             TRANG BẠN TÌM KHÔNG TỒN TẠI
           </h1>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-200 md:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-[1.7] text-slate-200 md:text-base">
             Đường dẫn có thể đã thay đổi, bị gỡ bỏ hoặc nhập sai địa chỉ. Quý khách vui lòng quay về Trang chủ, khám phá thiết bị tại Cửa hàng hoặc liên hệ trực tiếp với đội ngũ {BRAND.fullName}.
           </p>
 

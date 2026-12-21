@@ -62,7 +62,7 @@ export default function ProductDetailView({ product, related, settings }: Produc
                 <span className="rounded-full bg-accent-soft px-3 py-1 font-bold text-navy">{catLabel}</span>
                 <span className="font-mono font-semibold text-muted">SKU: {sku}</span>
               </div>
-              <h1 className="mt-3 text-2xl font-extrabold text-navy md:text-4xl">{product.name}</h1>
+              <h1 className="mt-3 font-display text-2xl font-extrabold leading-[1.35] tracking-normal text-navy md:text-4xl md:leading-[1.3]">{product.name}</h1>
               <p className="mt-3 text-2xl font-extrabold text-navy md:text-3xl">{formatProductPrice(product)}</p>
               {product.description || product.short_desc ? (
                 <p className="mt-4 text-base leading-relaxed text-muted">{product.description || product.short_desc}</p>
@@ -99,7 +99,7 @@ export default function ProductDetailView({ product, related, settings }: Produc
 
         {specsEntries.length > 0 ? (
           <section className="mt-14">
-            <h2 className="text-xl font-extrabold uppercase text-navy md:text-2xl">Thông số kỹ thuật</h2>
+            <h2 className="font-display text-xl font-extrabold uppercase leading-[1.38] tracking-normal text-navy md:text-2xl">Thông số kỹ thuật</h2>
             <div className="mt-4 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full text-left text-sm">
                 <tbody className="divide-y divide-line">
@@ -117,7 +117,7 @@ export default function ProductDetailView({ product, related, settings }: Produc
 
         {related.length > 0 ? (
           <section className="mt-14 border-t border-line pt-12">
-            <h2 className="text-xl font-extrabold uppercase text-navy md:text-2xl">Sản phẩm liên quan</h2>
+            <h2 className="font-display text-xl font-extrabold uppercase leading-[1.38] tracking-normal text-navy md:text-2xl">Sản phẩm liên quan</h2>
             <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((item) => (
                 <li key={item.id} className="overflow-hidden rounded-2xl border border-line bg-surface-alt shadow-sm hover:shadow-md">

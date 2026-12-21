@@ -6,17 +6,17 @@ export default function ContactInfoCards({ settings }: { settings: SiteSettings 
   const phoneHref = normalizePhoneHref(settings.phone_display);
 
   return (
-    <div className="bg-navy text-white">
-      <div className="container-site py-14 md:py-20">
-        <div className="max-w-3xl space-y-4">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-navy-light px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-accent">
-            <Headset className="size-4" aria-hidden="true" />
+    <div className="hero-surface">
+      <div className="container-site pb-14 pt-12 md:pb-20 md:pt-16">
+        <div className="max-w-3xl space-y-5">
+          <p className="eyebrow-pill border border-accent/35 bg-navy-light/90 text-accent">
+            <Headset className="size-4 shrink-0" aria-hidden="true" />
             Kết nối trực tiếp cùng {settings.legal_name}
           </p>
-          <h1 className="text-3xl font-extrabold uppercase leading-[1.15] tracking-tight md:text-5xl">
+          <h1 className="heading-hero">
             LIÊN HỆ TƯ VẤN & LẮP ĐẶT HỆ THỐNG RỬA XE 24H
           </h1>
-          <p className="text-base leading-relaxed text-slate-200 md:text-lg">
+          <p className="text-base leading-[1.7] text-slate-200 md:text-lg">
             Đội ngũ kinh doanh và kỹ thuật luôn sẵn sàng hỗ trợ dự toán chi phí, khảo sát mặt bằng và tư vấn lắp đặt thiết bị QR BlinkPay trên toàn quốc.
           </p>
         </div>

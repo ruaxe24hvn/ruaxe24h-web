@@ -81,11 +81,11 @@ export default function ProductConfigurator({ packages, addons }: ProductConfigu
     <div className="bg-surface-alt py-14 md:py-20">
       <div className="container-site">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy">
+          <p className="eyebrow-pill bg-accent-soft text-navy">
             <SlidersHorizontal className="size-4 text-accent" aria-hidden="true" />
             Tự chọn cấu hình theo nhu cầu
           </p>
-          <h2 className="mt-3 text-2xl font-extrabold uppercase tracking-tight text-navy md:text-4xl">
+          <h2 className="heading-section mt-4 text-navy">
             CẤU HÌNH BỘ ĐIỀU KHIỂN & TÙY CHỌN THÊM
           </h2>
         </div>
