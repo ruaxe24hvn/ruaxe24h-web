@@ -125,7 +125,7 @@ const mk = (page: string, entries: readonly [string, string][]): PageSection[] =
 
 /** Cấu hình bật/tắt từng khối cho máy tính và di động (quản lý ở /admin). */
 export const DEFAULT_PAGE_SECTIONS: readonly PageSection[] = [
-  ...mk("home", [["hero", "Hero"], ["models", "Mô hình vận hành"], ["pricing", "Chi phí minh bạch"], ["journey", "Hành trình triển khai"], ["stations", "Điểm vận hành"], ["cashless_chart", "Xu hướng thanh toán QR"], ["cost_estimator", "Ước tính chi phí"], ["faq", "Câu hỏi thường gặp"], ["lead_form", "Form tư vấn"]]),
+  ...mk("home", [["hero", "Hero"], ["models", "Mô hình vận hành"], ["pricing", "Chi phí minh bạch"], ["journey", "Hành trình triển khai"], ["stations", "Điểm vận hành"], ["cashless_chart", "Xu hướng thanh toán QR"], ["faq", "Câu hỏi thường gặp"], ["lead_form", "Form tư vấn"]]),
   ...mk("product", [["hero", "Hero sản phẩm"], ["system_overview", "Tổng quan hệ thống"], ["configurator", "Chọn cấu hình"], ["accessories", "Phụ kiện nổi bật"], ["why_choose", "Lý do chọn BlinkPay"], ["software", "Phần mềm quản lý"], ["payment_terms", "Phương án thanh toán"], ["faq", "Câu hỏi thường gặp"]]),
   ...mk("shop", [["hero", "Hero cửa hàng"], ["categories", "Nhóm sản phẩm"], ["new_arrivals", "Sản phẩm mới"], ["order_steps", "Quy trình đặt hàng"], ["catalog", "Danh mục thiết bị"], ["faq", "Hỏi đáp mua hàng"]]),
   ...mk("blog", [["hero", "Hero bài viết"], ["topics", "Chủ đề nổi bật"], ["roadmap", "Lộ trình đọc"], ["latest_posts", "Bài viết mới nhất"]]),

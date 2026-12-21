@@ -67,7 +67,7 @@ export default function HeroSection({ settings }: HeroSectionProps) {
           </div>
 
           <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <a href="#tinh-chi-phi" className="btn-cta w-full sm:w-auto">
+            <a href="#tu-van" className="btn-cta w-full sm:w-auto">
               Tính chi phí cho điểm rửa xe của tôi
               <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
             </a>

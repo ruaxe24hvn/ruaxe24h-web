@@ -1,13 +1,13 @@
 import { cacheLife } from "next/cache";
 import CashlessChartSection from "@/components/home/CashlessChartSection";
 import HeroSection from "@/components/home/HeroSection";
-import HomeCostFlow from "@/components/home/HomeCostFlow";
 import JourneySection from "@/components/home/JourneySection";
 import ModelsSection from "@/components/home/ModelsSection";
 import PricingOverviewSection from "@/components/home/PricingOverviewSection";
 import StationsSection from "@/components/home/StationsSection";
 import SectionGate from "@/components/layout/SectionGate";
 import FaqSection from "@/components/shared/FaqSection";
+import LeadBanner from "@/components/shared/LeadBanner";
 import { pickSection } from "@/lib/page-helpers";
 import { getFaqs, getPageSectionsMap, getSiteSettings, getStations } from "@/lib/queries";
 
@@ -28,7 +28,6 @@ export default async function HomePage() {
   const journeySec = pickSection(sections, "home", "journey");
   const stationsSec = pickSection(sections, "home", "stations");
   const chartSec = pickSection(sections, "home", "cashless_chart");
-  const costSec = pickSection(sections, "home", "cost_estimator");
   const faqSec = pickSection(sections, "home", "faq");
   const leadSec = pickSection(sections, "home", "lead_form");
 
@@ -58,23 +57,27 @@ export default async function HomePage() {
         <CashlessChartSection />
       </SectionGate>
 
-      <HomeCostFlow
-        costSection={costSec}
-        leadSection={leadSec}
-        phoneDisplay={settings.phone_display}
-        email={settings.email}
-        officeHours={settings.office_hours}
-        supportHours={settings.support_hours}
-        faqSlot={
-          <SectionGate id="hoi-dap" showDesktop={faqSec?.show_desktop} showMobile={faqSec?.show_mobile}>
-            <FaqSection
-              faqs={faqs}
-              eyebrow="Câu hỏi thường gặp"
-              title="GIẢI ĐÁP THẮC MẮC PHỔ BIẾN"
-            />
-          </SectionGate>
-        }
-      />
+      <SectionGate id="hoi-dap" showDesktop={faqSec?.show_desktop} showMobile={faqSec?.show_mobile}>
+        <FaqSection
+          faqs={faqs}
+          eyebrow="Câu hỏi thường gặp"
+          title="GIẢI ĐÁP THẮC MẮC PHỔ BIẾN"
+        />
+      </SectionGate>
+
+      <SectionGate id="tu-van" showDesktop={leadSec?.show_desktop} showMobile={leadSec?.show_mobile}>
+        <LeadBanner
+          eyebrow="Tư vấn & khảo sát miễn phí"
+          title="NHẬN PHƯƠNG ÁN LẮP ĐẶT CHO ĐIỂM RỬA XE CỦA BẠN"
+          description="Để lại thông tin, đội ngũ kỹ thuật Rửa xe 24h by EZ Wash sẽ liên hệ tư vấn cấu hình phù hợp nhất với mặt bằng và số lượng máy của bạn."
+          leadType="consultation"
+          sourcePage="/"
+          phoneDisplay={settings.phone_display}
+          email={settings.email}
+          officeHours={settings.office_hours}
+          supportHours={settings.support_hours}
+        />
+      </SectionGate>
     </>
   );
 }
