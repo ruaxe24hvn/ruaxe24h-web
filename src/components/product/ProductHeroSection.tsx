@@ -1,19 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, QrCode, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, QrCode, SlidersHorizontal } from "lucide-react";
 import SmartImage from "@/components/media/SmartImage";
 import type { SiteSettings } from "@/types/database";
 
 export interface ProductHeroSectionProps {
   settings: SiteSettings;
 }
-
-const ANCHOR_ITEMS = [
-  { label: "Thiết bị", href: "#thiet-bi", external: false },
-  { label: "Cấu hình", href: "#cau-hinh", external: false },
-  { label: "Phụ kiện", href: "#phu-kien", external: false },
-  { label: "Phần mềm", href: "#phan-mem", external: false },
-  { label: "Đánh giá", href: "/danh-gia", external: true },
-] as const;
 
 const DEFAULT_HERO_IMAGE = "/images/hero-he-thong-rua-xe.jpg";
 
@@ -68,31 +60,6 @@ export default function ProductHeroSection({ settings }: ProductHeroSectionProps
           />
         </div>
       </div>
-
-      <nav aria-label="Điều hướng nhanh trang sản phẩm" className="border-t border-white/10 bg-navy-light/70">
-        <ul className="container-site flex flex-wrap items-center gap-2 py-3">
-          {ANCHOR_ITEMS.map((item) => (
-            <li key={item.label}>
-              {item.external ? (
-                <Link
-                  href={item.href}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-xl px-4 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:bg-navy hover:text-cta"
-                >
-                  {item.label}
-                  <ArrowUpRight className="size-4 text-accent" aria-hidden="true" />
-                </Link>
-              ) : (
-                <a
-                  href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-slate-100 transition-colors duration-200 hover:bg-navy hover:text-cta"
-                >
-                  {item.label}
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
   );
 }

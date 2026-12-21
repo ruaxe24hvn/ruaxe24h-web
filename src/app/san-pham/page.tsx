@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 import SectionGate from "@/components/layout/SectionGate";
 import AccessoriesSection from "@/components/product/AccessoriesSection";
 import PaymentTermsSection from "@/components/product/PaymentTermsSection";
-import ProductConfigurator from "@/components/product/ProductConfigurator";
+import ProductConfigurator, { type ConfiguratorProduct } from "@/components/product/ProductConfigurator";
 import ProductHeroSection from "@/components/product/ProductHeroSection";
 import SoftwareSection from "@/components/product/SoftwareSection";
 import SystemOverviewSection from "@/components/product/SystemOverviewSection";
@@ -11,7 +11,7 @@ import WhyChooseSection from "@/components/product/WhyChooseSection";
 import FaqSection from "@/components/shared/FaqSection";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { pickSection, safeJsonLd } from "@/lib/page-helpers";
-import { getFaqs, getPageSectionsMap, getPricingConfig, getProducts, getSiteSettings } from "@/lib/queries";
+import { getFaqs, getPageSectionsMap, getProducts, getSiteSettings } from "@/lib/queries";
 
 const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 const PAGE_TITLE = "Bộ điều khiển thanh toán QR BlinkPay cho máy rửa xe tự phục vụ";
@@ -42,13 +42,27 @@ export default async function SanPhamPage() {
   "use cache";
   cacheLife("hours");
 
-  const [settings, sections, pricing, products, faqs] = await Promise.all([
+  const [settings, sections, products, faqs] = await Promise.all([
     getSiteSettings(),
     getPageSectionsMap("product"),
-    getPricingConfig(),
-    getProducts({ limit: 3 }),
+    getProducts(),
     getFaqs("product"),
   ]);
+
+  const configuratorProducts: ConfiguratorProduct[] = products.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    sku: p.sku ?? null,
+    name: p.name,
+    category: p.category,
+    short_desc: p.short_desc,
+    price: p.price,
+    price_label: p.price_label,
+    unit: p.unit ?? null,
+    image_public_id: p.image_public_id,
+    warranty_months: p.warranty_months,
+    sort_order: p.sort_order,
+  }));
 
   const sec = (name: string) => pickSection(sections, "product", name);
   const heroSec = sec("hero");
@@ -100,12 +114,12 @@ export default async function SanPhamPage() {
         <SystemOverviewSection />
       </SectionGate>
 
-      <SectionGate id="cau-hinh" showDesktop={configSec?.show_desktop} showMobile={configSec?.show_mobile}>
-        <ProductConfigurator packages={pricing.packages} addons={pricing.addons} />
+      <SectionGate id="cau-hinh" className="scroll-mt-20" showDesktop={configSec?.show_desktop} showMobile={configSec?.show_mobile}>
+        <ProductConfigurator products={configuratorProducts} />
       </SectionGate>
 
       <SectionGate id="phu-kien" showDesktop={accessoriesSec?.show_desktop} showMobile={accessoriesSec?.show_mobile}>
-        <AccessoriesSection products={products} />
+        <AccessoriesSection products={products.slice(0, 3)} />
       </SectionGate>
 
       <SectionGate id="ly-do" showDesktop={whySec?.show_desktop} showMobile={whySec?.show_mobile}>
