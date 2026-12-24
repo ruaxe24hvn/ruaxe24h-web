@@ -1,16 +1,19 @@
 import { ExternalLink, MapPin, Wrench } from "lucide-react";
 import SmartImage from "@/components/media/SmartImage";
+import { STATIONS_MAP_EMBED_URL } from "@/lib/default-data";
 import type { Station } from "@/types/database";
 
 export interface StationsSectionProps {
   stations: readonly Station[];
 }
 
+const VIETNAM_MAP_URL = "https://www.google.com/maps?q=Vietnam&z=5&hl=vi&output=embed";
+
 const REGIONS = [
-  { id: "bac", label: "Miền Bắc · Hà Nội", x: 112, y: 54 },
-  { id: "trung", label: "Miền Trung · Đà Nẵng", x: 146, y: 132 },
-  { id: "dongnam", label: "TP.HCM & Đông Nam Bộ", x: 124, y: 214 },
-  { id: "taynam", label: "Miền Tây · Cần Thơ", x: 98, y: 244 },
+  { id: "bac", label: "Miền Bắc · Hà Nội" },
+  { id: "trung", label: "Miền Trung · Đà Nẵng" },
+  { id: "dongnam", label: "TP.HCM & Đông Nam Bộ" },
+  { id: "taynam", label: "Miền Tây · Cần Thơ" },
 ] as const;
 
 export default function StationsSection({ stations }: StationsSectionProps) {
@@ -41,36 +44,15 @@ export default function StationsSection({ stations }: StationsSectionProps) {
             </ul>
           </div>
 
-          <div className="flex items-center justify-center rounded-3xl border border-line bg-white p-6 shadow-sm">
-            <svg
-              viewBox="0 0 260 290"
-              className="h-64 w-full max-w-[260px]"
-              role="img"
-              aria-label="Bản đồ Việt Nam đánh dấu 4 khu vực triển khai điểm rửa xe tự phục vụ"
-            >
-              <path
-                d="M102 20 L132 32 L144 58 L128 84 L138 106 L160 134 L168 168 L156 202 L134 226 L112 246 L94 268 L80 250 L88 228 L114 210 L128 182 L126 144 L112 114 L96 86 L84 62 L90 36 Z"
-                fill="#E6F5FE"
-                stroke="#0095E8"
-                strokeWidth="2.5"
-                strokeLinejoin="round"
-              />
-              {REGIONS.map((r) => (
-                <g key={r.id}>
-                  <circle cx={r.x} cy={r.y} r="10" fill="#F27121" fillOpacity="0.22" />
-                  <circle cx={r.x} cy={r.y} r="5" fill="#F27121" stroke="#08243E" strokeWidth="2" />
-                  <text
-                    x={r.x + 14}
-                    y={r.y + 4}
-                    fill="#08243E"
-                    fontSize="10"
-                    fontWeight="700"
-                  >
-                    {r.label.split(" · ")[1] ?? r.label}
-                  </text>
-                </g>
-              ))}
-            </svg>
+          <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
+            <iframe
+              title="Bản đồ các điểm rửa xe tự phục vụ tại Việt Nam"
+              src={STATIONS_MAP_EMBED_URL || VIETNAM_MAP_URL}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="block h-96 w-full border-0 md:h-[480px]"
+            />
           </div>
         </div>
 

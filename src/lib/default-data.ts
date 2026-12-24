@@ -42,6 +42,12 @@ export const BANK = {
   accountHolder: "Công ty TNHH EZ Wash",
 } as const;
 
+/**
+ * Link nhúng Google My Maps chứa các điểm rửa xe (lấy trong `src` của mã nhúng),
+ * dạng "https://www.google.com/maps/d/embed?mid=...". Để trống = bản đồ Việt Nam chưa ghim điểm.
+ */
+export const STATIONS_MAP_EMBED_URL: string = "";
+
 /** Link MXH: để trống = tự ẩn icon ở Footer. */
 export const SOCIAL_LINKS = {
   facebook: "",
