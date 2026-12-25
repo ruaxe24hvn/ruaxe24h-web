@@ -1,0 +1,4 @@
+# Địa chỉ web thật, dùng cho canonical, sitemap và robots khi build bản production.
+# Giá trị ở đây được ưu tiên hơn biến cùng tên nhập trên giao diện Netlify.
+[context.production.environment]
+  NEXT_PUBLIC_SITE_URL = "https://www.ruaxe24h.vn"

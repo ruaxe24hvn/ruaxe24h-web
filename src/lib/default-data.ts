@@ -3,7 +3,7 @@
  * Từ Chặng 2, dữ liệu sẽ được nạp từ Supabase và dùng tệp này làm dự phòng.
  */
 
-export const SITE_URL = "https://ruaxe24h.vn";
+export const SITE_URL = "https://www.ruaxe24h.vn";
 
 export const BRAND = {
   name: "Rửa xe 24h",
