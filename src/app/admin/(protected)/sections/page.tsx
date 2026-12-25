@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
 import SectionsManager from "@/components/admin/SectionsManager";
 import { DEFAULT_PAGE_SECTIONS } from "@/lib/default-data";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseAdmin } from "@/lib/admin-auth";
 import type { PageSectionRow } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ async function SectionsContent() {
   const baseRows: PageSectionRow[] = [...DEFAULT_GLOBAL_SECTIONS, ...DEFAULT_PAGE_SECTIONS];
   const mergedMap = new Map<string, PageSectionRow>(baseRows.map((row) => [row.key, row]));
 
-  const supabase = await createSupabaseServer();
+  const supabase = await createSupabaseAdmin();
   if (supabase) {
     const { data } = await supabase.from("page_sections").select("*").order("sort_order", { ascending: true });
     for (const row of (data as PageSectionRow[] | null) ?? []) {

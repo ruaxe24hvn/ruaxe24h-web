@@ -12,7 +12,7 @@ import {
   resolveSiteTitle,
   resolveSiteTitleTemplate,
 } from "@/lib/site-meta";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseAdmin } from "@/lib/admin-auth";
 import type {
   FaqItem,
   PageSectionRow,
@@ -45,7 +45,7 @@ async function PagesEditorContent({
   const [params, fallbackSettings, supabase] = await Promise.all([
     searchParams,
     getSiteSettings(),
-    createSupabaseServer(),
+    createSupabaseAdmin(),
   ]);
 
   const rawTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;

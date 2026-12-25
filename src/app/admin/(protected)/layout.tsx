@@ -2,22 +2,11 @@ import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
 import AdminShell from "@/components/admin/AdminShell";
-import { createSupabaseServer } from "@/lib/supabase/server";
 
-async function AdminAuthGate({ children }: { children: ReactNode }) {
+async function DirectAdminShell({ children }: { children: ReactNode }) {
   // Đảm bảo luôn render động theo từng request thực tế với cacheComponents: true.
   await connection();
-
-  let userEmail = "";
-  const supabase = await createSupabaseServer();
-  if (supabase) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    userEmail = user?.email ?? "";
-  }
-
-  return <AdminShell userEmail={userEmail}>{children}</AdminShell>;
+  return <AdminShell userEmail="">{children}</AdminShell>;
 }
 
 export default function ProtectedAdminLayout({ children }: { children: ReactNode }) {
@@ -31,7 +20,7 @@ export default function ProtectedAdminLayout({ children }: { children: ReactNode
         </div>
       }
     >
-      <AdminAuthGate>{children}</AdminAuthGate>
+      <DirectAdminShell>{children}</DirectAdminShell>
     </Suspense>
   );
 }

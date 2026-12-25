@@ -11,7 +11,7 @@ import {
   resolveSiteTitle,
   resolveSiteTitleTemplate,
 } from "@/lib/site-meta";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseAdmin } from "@/lib/admin-auth";
 import type { SiteSettings } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ async function SettingsContent() {
   const fallback = await getSiteSettings();
   let live: SiteSettings = fallback;
 
-  const supabase = await createSupabaseServer();
+  const supabase = await createSupabaseAdmin();
   if (supabase) {
     const { data } = await supabase.from("site_settings").select("*").limit(1).maybeSingle();
     if (data) live = { ...fallback, ...(data as Partial<SiteSettings>) };

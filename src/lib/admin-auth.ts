@@ -1,4 +1,5 @@
 import { createClient, type PostgrestError } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 import { getSupabaseEnvConfig } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -25,24 +26,27 @@ function getServiceRoleClient(): AdminSupabase | null {
   }) as unknown as AdminSupabase;
 }
 
+/**
+ * Tạo Supabase client dùng riêng cho khu vực `/admin` (truy cập trực tiếp không qua đăng nhập).
+ * Luôn `await cookies()` trước để đảm bảo render động theo request với `cacheComponents: true`.
+ * Ưu tiên `SUPABASE_SERVICE_ROLE_KEY` phía máy chủ để đọc/ghi trọn vẹn cả `leads`, bài nháp và mục ẩn.
+ */
+export async function createSupabaseAdmin(): Promise<AdminSupabase | null> {
+  await cookies();
+  const serviceClient = getServiceRoleClient();
+  if (serviceClient) return serviceClient;
+  return createSupabaseServer();
+}
+
 export async function requireAdmin(): Promise<
   { ok: true; supabase: AdminSupabase; userId: string } | { ok: false; message: string }
 > {
-  const serviceClient = getServiceRoleClient();
-  if (serviceClient) {
-    return { ok: true, supabase: serviceClient, userId: "admin-service-role" };
-  }
-
-  const supabase = await createSupabaseServer();
+  const supabase = await createSupabaseAdmin();
   if (!supabase) {
     return { ok: false, message: "Chưa cấu hình kết nối Supabase trên máy chủ." };
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  return { ok: true, supabase, userId: user?.id ?? "admin-direct" };
+  return { ok: true, supabase, userId: "admin-direct" };
 }
 
 export function formatDbError(error: PostgrestError | null, fallback: string): string {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
 import ContentManager from "@/components/admin/ContentManager";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseAdmin } from "@/lib/admin-auth";
 import type { FaqItem, Review, Station, VideoItem } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ async function ContentLoader() {
   let videos: VideoItem[] = [];
   let faqs: FaqItem[] = [];
 
-  const supabase = await createSupabaseServer();
+  const supabase = await createSupabaseAdmin();
   if (supabase) {
     const [stRes, rvRes, vdRes, fqRes] = await Promise.all([
       supabase.from("stations").select("*").order("sort_order", { ascending: true }),

@@ -16,7 +16,7 @@ import {
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
 import LeadsManager from "@/components/admin/LeadsManager";
 import { ADMIN_CARD } from "@/lib/admin-helpers";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseAdmin } from "@/lib/admin-auth";
 import type { Lead } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ const QUICK_PAGE_LINKS = [
 ] as const;
 
 async function DashboardContent() {
-  const supabase = await createSupabaseServer();
+  const supabase = await createSupabaseAdmin();
   let leads: Lead[] = [];
   let newLeadsCount = 0;
   let productsCount = 0;

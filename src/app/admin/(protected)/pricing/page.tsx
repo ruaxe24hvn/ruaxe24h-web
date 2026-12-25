@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
 import PricingManager from "@/components/admin/PricingManager";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseAdmin } from "@/lib/admin-auth";
 import type { PricingAddon, PricingPackage } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 async function PricingContent() {
   let packages: PricingPackage[] = [];
   let addons: PricingAddon[] = [];
-  const supabase = await createSupabaseServer();
+  const supabase = await createSupabaseAdmin();
   if (supabase) {
     const [pkgRes, addonRes] = await Promise.all([
       supabase.from("pricing_packages").select("*").order("sort_order", { ascending: true }),

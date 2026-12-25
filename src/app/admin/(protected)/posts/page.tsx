@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
 import PostsManager from "@/components/admin/PostsManager";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { createSupabaseAdmin } from "@/lib/admin-auth";
 import type { Post } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 async function PostsContent() {
   let posts: Post[] = [];
-  const supabase = await createSupabaseServer();
+  const supabase = await createSupabaseAdmin();
   if (supabase) {
     const { data } = await supabase.from("posts").select("*").order("created_at", { ascending: false });
     posts = (data as Post[] | null) ?? [];
