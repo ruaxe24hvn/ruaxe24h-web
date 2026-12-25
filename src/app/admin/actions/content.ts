@@ -28,6 +28,7 @@ function revalidateContent(table: "stations" | "reviews" | "videos" | "faqs", sc
   revalidatePath("/lien-he");
   revalidatePath("/sitemap.xml");
   revalidatePath("/admin/content");
+  revalidatePath("/admin/pages");
 }
 
 export async function saveStationAction(raw: StationInput): Promise<ActionResult<Station>> {

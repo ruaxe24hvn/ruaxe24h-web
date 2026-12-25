@@ -1,67 +1,83 @@
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { resolveSafeAdminNext } from "@/lib/admin-helpers";
+import { getSupabaseEnvConfig } from "@/lib/supabase/env";
 
 const LOGIN_PATH = "/admin/login";
+const PRIVATE_CACHE_CONTROL = "private, no-cache, no-store, must-revalidate";
 
 export async function middleware(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const isLoginRoute = pathname === LOGIN_PATH || pathname.startsWith(`${LOGIN_PATH}/`);
+  const { pathname } = request.nextUrl;
+  const isLoginRoute =
+    pathname === LOGIN_PATH || pathname.startsWith(`${LOGIN_PATH}/`);
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "";
-  const hasEnv =
-    url.startsWith("http") &&
-    !url.includes("YOUR_PROJECT_ID") &&
-    anonKey.length > 0 &&
-    !anonKey.includes("YOUR_SUPABASE_ANON_KEY");
+  const pendingCookies = new Map<
+    string,
+    { name: string; value: string; options: CookieOptions }
+  >();
+  const pendingHeaders = new Map<string, string>();
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-pathname", pathname);
-
-  if (!hasEnv) {
-    if (isLoginRoute) return NextResponse.next({ request: { headers: requestHeaders } });
-    return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
+  function applyResponseMeta(target: NextResponse): NextResponse {
+    pendingCookies.forEach(({ name, value, options }) => {
+      target.cookies.set(name, value, options);
+    });
+    pendingHeaders.forEach((value, key) => {
+      target.headers.set(key, value);
+    });
+    const hasSupabaseCacheControl = Array.from(pendingHeaders.keys()).some(
+      (key) => key.toLowerCase() === "cache-control",
+    );
+    if (!hasSupabaseCacheControl) {
+      target.headers.set("Cache-Control", PRIVATE_CACHE_CONTROL);
+    }
+    return target;
   }
 
-  let response = NextResponse.next({ request: { headers: requestHeaders } });
+  // Bỏ qua bước nhập tài khoản/mật khẩu: nếu truy cập /admin/login thì đưa thẳng vào trang quản trị.
+  if (isLoginRoute) {
+    const safeNext = resolveSafeAdminNext(
+      request.nextUrl.searchParams.get("next"),
+    );
+    return applyResponseMeta(
+      NextResponse.redirect(new URL(safeNext, request.url)),
+    );
+  }
 
-  const supabase = createServerClient(url, anonKey, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet, headers) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request: { headers: requestHeaders } });
-        cookiesToSet.forEach(({ name, value, options }) =>
-          response.cookies.set(name, value, options),
-        );
-        Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+  const supabaseConfig = getSupabaseEnvConfig();
+  if (!supabaseConfig) {
+    return applyResponseMeta(NextResponse.next({ request }));
+  }
+
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    supabaseConfig.url,
+    supabaseConfig.anonKey,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            request.cookies.set(name, value);
+            pendingCookies.set(name, { name, value, options });
+          });
+          Object.entries(headers).forEach(([key, value]) => {
+            pendingHeaders.set(key, value);
+          });
+          response = applyResponseMeta(NextResponse.next({ request }));
+        },
       },
     },
-  });
+  );
 
-  // Xác thực trực tiếp với Supabase Auth server (không chỉ tin cookie cục bộ).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Đồng bộ cookie phiên nếu có sẵn (không chặn truy cập khi chưa đăng nhập).
+  await supabase.auth.getUser();
 
-  if (!user && !isLoginRoute) {
-    const loginUrl = new URL(LOGIN_PATH, request.url);
-    const nextPath = `${pathname}${search}`;
-    if (nextPath && nextPath !== "/admin") {
-      loginUrl.searchParams.set("next", nextPath);
-    }
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (user && isLoginRoute) {
-    return NextResponse.redirect(new URL("/admin", request.url));
-  }
-
-  return response;
+  return applyResponseMeta(response);
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*"],
 };

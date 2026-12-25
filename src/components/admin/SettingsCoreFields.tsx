@@ -1,6 +1,7 @@
 "use client";
 
 import type { SiteSettingsInput } from "@/app/admin/actions/settings";
+import BrowserBrandingPreview from "@/components/admin/BrowserBrandingPreview";
 import { ADMIN_CARD, ADMIN_INPUT, ADMIN_LABEL } from "@/lib/admin-helpers";
 
 interface Props {
@@ -16,6 +17,80 @@ export default function SettingsCoreFields({ form, onChange }: Props) {
 
   return (
     <div className="space-y-5">
+      <section className={ADMIN_CARD}>
+        <h2 className="text-base font-extrabold text-navy">Tiêu đề trang, Thương hiệu & SEO</h2>
+        <p className="mt-1 text-xs text-muted">
+          Tùy chỉnh dòng tiêu đề hiển thị trên tab trình duyệt, mẫu tiêu đề cho các trang con và mô tả tìm kiếm Google.
+        </p>
+
+        <div className="mt-4">
+          <BrowserBrandingPreview
+            brandName={form.brand_name}
+            brandTagline={form.brand_tagline}
+            siteTitle={form.site_title}
+            siteTitleTemplate={form.site_title_template}
+            siteDescription={form.site_description}
+            faviconPublicId={form.favicon_public_id}
+          />
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label htmlFor="s-site-title" className={ADMIN_LABEL}>
+              Tiêu đề trang chủ mặc định (thẻ title)
+            </label>
+            <input
+              id="s-site-title"
+              value={form.site_title}
+              onChange={(e) => onChange("site_title", e.target.value)}
+              placeholder="Rửa xe 24h by EZ Wash | Thiết bị rửa xe tự phục vụ thanh toán QR"
+              className={ADMIN_INPUT}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="s-site-title-tpl" className={ADMIN_LABEL}>
+              Mẫu tiêu đề các trang con (giữ ký hiệu %s)
+            </label>
+            <input
+              id="s-site-title-tpl"
+              value={form.site_title_template}
+              onChange={(e) => onChange("site_title_template", e.target.value)}
+              placeholder="%s | Rửa xe 24h by EZ Wash"
+              className={ADMIN_INPUT}
+            />
+          </div>
+          <div>
+            <label htmlFor="s-brand-name" className={ADMIN_LABEL}>Tên thương hiệu</label>
+            <input
+              id="s-brand-name"
+              value={form.brand_name}
+              onChange={(e) => onChange("brand_name", e.target.value)}
+              className={ADMIN_INPUT}
+            />
+          </div>
+          <div>
+            <label htmlFor="s-brand-tagline" className={ADMIN_LABEL}>Phụ đề thương hiệu</label>
+            <input
+              id="s-brand-tagline"
+              value={form.brand_tagline}
+              onChange={(e) => onChange("brand_tagline", e.target.value)}
+              placeholder="by EZ Wash"
+              className={ADMIN_INPUT}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="s-site-desc" className={ADMIN_LABEL}>Mô tả SEO mặc định (meta description)</label>
+            <textarea
+              id="s-site-desc"
+              rows={2}
+              value={form.site_description}
+              onChange={(e) => onChange("site_description", e.target.value)}
+              className={ADMIN_INPUT}
+            />
+          </div>
+        </div>
+      </section>
+
       <section className={ADMIN_CARD}>
         <h2 className="text-base font-extrabold text-navy">Thông tin liên hệ & Pháp nhân</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">

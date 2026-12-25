@@ -5,15 +5,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import {
-  Calculator, ExternalLink, FileText, Inbox, LayoutGrid, LogOut, Menu, Package, Settings, SlidersHorizontal, X,
+  Calculator, ExternalLink, FileText, Inbox, Layers, LayoutGrid, LogOut, Menu, Package, Settings, SlidersHorizontal, X,
 } from "lucide-react";
 import { signOutAction } from "@/app/admin/actions/auth";
 import { BRAND } from "@/lib/default-data";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Khách hàng & Đơn hàng", icon: Inbox, exact: true },
+  { href: "/admin/pages", label: "Chỉnh sửa từng trang", icon: Layers, exact: false },
   { href: "/admin/sections", label: "Bật/Tắt khối Desktop & Mobile", icon: SlidersHorizontal, exact: false },
-  { href: "/admin/settings", label: "Cấu hình chung", icon: Settings, exact: false },
+  { href: "/admin/settings", label: "Cấu hình chung & Favicon", icon: Settings, exact: false },
   { href: "/admin/products", label: "Sản phẩm & Cửa hàng", icon: Package, exact: false },
   { href: "/admin/pricing", label: "Gói & Tuỳ chọn tính giá", icon: Calculator, exact: false },
   { href: "/admin/posts", label: "Bài viết", icon: FileText, exact: false },
@@ -77,15 +78,17 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
           <ExternalLink className="size-4" aria-hidden="true" />
           Xem trang web
         </a>
-        <button
-          type="button"
-          disabled={signingOut}
-          onClick={() => startSignOut(() => signOutAction())}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-400/40 bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-100 transition-colors duration-200 hover:bg-red-500/30 disabled:opacity-60"
-        >
-          <LogOut className="size-4" aria-hidden="true" />
-          {signingOut ? "Đang đăng xuất..." : "Đăng xuất"}
-        </button>
+        {userEmail ? (
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={() => startSignOut(() => signOutAction())}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-400/40 bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-100 transition-colors duration-200 hover:bg-red-500/30 disabled:opacity-60"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            {signingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+          </button>
+        ) : null}
       </div>
     </div>
   );

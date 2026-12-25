@@ -35,6 +35,7 @@ function revalidatePosts(slug?: string) {
   if (slug) revalidatePath(`/bai-viet/${slug}`);
   revalidatePath("/sitemap.xml");
   revalidatePath("/admin/posts");
+  revalidatePath("/admin/pages");
 }
 
 export async function savePostAction(raw: PostInput): Promise<ActionResult<Post>> {

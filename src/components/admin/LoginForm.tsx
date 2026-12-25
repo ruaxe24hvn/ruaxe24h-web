@@ -2,37 +2,99 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { AlertCircle, ArrowLeft, Loader2, Lock, Mail } from "lucide-react";
-import { ADMIN_INPUT, ADMIN_LABEL } from "@/lib/admin-helpers";
+import { ADMIN_INPUT, ADMIN_LABEL, resolveSafeAdminNext } from "@/lib/admin-helpers";
 import { BRAND } from "@/lib/default-data";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
+import { validateSupabaseEnv } from "@/lib/supabase/env";
 
-function translateAuthError(message: string): string {
+interface AuthErrorLike {
+  message?: string;
+  code?: string;
+  status?: number;
+}
+
+function formatRawErrorDetail(err: AuthErrorLike): string {
+  const rawMsg = err.message?.trim() ?? "";
+  const rawCode = err.code?.trim() ?? "";
+  if (rawCode && rawMsg && !rawMsg.toLowerCase().includes(rawCode.toLowerCase())) {
+    return `${rawCode}: ${rawMsg}`;
+  }
+  return rawMsg || rawCode;
+}
+
+function translateAuthError(input: AuthErrorLike | string): string {
+  const err: AuthErrorLike =
+    typeof input === "string" ? { message: input } : input;
+  const message = err.message?.trim() ?? "";
   const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return "Email hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại.";
-  if (m.includes("email not confirmed")) return "Tài khoản chưa được xác nhận email trên hệ thống Supabase.";
-  if (m.includes("too many requests") || m.includes("rate limit")) {
-    return "Bạn thử đăng nhập quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.";
+  const code = err.code?.toLowerCase() ?? "";
+  const detail = formatRawErrorDetail(err);
+  const isDev = process.env.NODE_ENV !== "production";
+
+  if (
+    m.includes("next_public_supabase_url") ||
+    m.includes("next_public_supabase_anon_key") ||
+    m.includes("thiếu cấu hình") ||
+    m.includes("thiếu hoặc sai cấu hình")
+  ) {
+    return (
+      message ||
+      "Thiếu cấu hình biến môi trường NEXT_PUBLIC_SUPABASE_URL hoặc NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    );
   }
-  if (m.includes("thiếu cấu hình")) return message;
-  if (m.includes("failed to fetch") || m.includes("network")) {
-    return "Không thể kết nối máy chủ xác thực. Vui lòng kiểm tra kết nối mạng.";
+
+  let friendly: string | null = null;
+
+  if (
+    code === "invalid_credentials" ||
+    m.includes("invalid login credentials")
+  ) {
+    friendly = "Email hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại.";
+  } else if (
+    code === "email_not_confirmed" ||
+    m.includes("email not confirmed")
+  ) {
+    friendly = "Tài khoản chưa được xác nhận email trên hệ thống Supabase.";
+  } else if (
+    code === "over_request_rate_limit" ||
+    m.includes("too many requests") ||
+    m.includes("rate limit")
+  ) {
+    friendly =
+      "Bạn thử đăng nhập quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.";
+  } else if (
+    m.includes("failed to fetch") ||
+    m.includes("networkerror") ||
+    m.includes("load failed") ||
+    m.includes("network")
+  ) {
+    friendly =
+      "Không thể kết nối máy chủ xác thực Supabase. Vui lòng kiểm tra kết nối mạng hoặc NEXT_PUBLIC_SUPABASE_URL.";
   }
-  return "Đăng nhập không thành công. Vui lòng thử lại sau.";
+
+  if (friendly) {
+    return isDev && detail ? `${friendly} (Chi tiết: ${detail})` : friendly;
+  }
+
+  return detail
+    ? `Đăng nhập không thành công (Chi tiết: ${detail})`
+    : "Đăng nhập không thành công. Vui lòng kiểm tra cấu hình Supabase và thử lại.";
 }
 
 export default function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isPending) return;
+
     setError("");
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
@@ -40,27 +102,50 @@ export default function LoginForm() {
       return;
     }
 
-    startTransition(async () => {
-      try {
-        const supabase = createSupabaseBrowser();
-        const { error: authError } = await supabase.auth.signInWithPassword({
-          email: trimmedEmail,
-          password,
-        });
-        if (authError) {
-          setError(translateAuthError(authError.message));
-          return;
-        }
-        const nextParam = searchParams.get("next") ?? "";
-        const safeNext =
-          nextParam.startsWith("/admin") && !nextParam.startsWith("/admin/login") ? nextParam : "/admin";
-        router.replace(safeNext);
-        router.refresh();
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "";
-        setError(translateAuthError(msg));
+    const envValidation = validateSupabaseEnv();
+    if (!envValidation.valid) {
+      const envError = new Error(
+        envValidation.errorMessage ??
+          "Thiếu cấu hình biến môi trường NEXT_PUBLIC_SUPABASE_URL hoặc NEXT_PUBLIC_SUPABASE_ANON_KEY.",
+      );
+      console.error("[Admin Login Error]", envError);
+      setError(envError.message);
+      return;
+    }
+
+    setIsPending(true);
+    try {
+      const supabase = createSupabaseBrowser();
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password,
+      });
+      if (authError) {
+        console.error("[Admin Login Error]", authError);
+        setError(translateAuthError(authError));
+        setIsPending(false);
+        return;
       }
-    });
+
+      const safeNext = resolveSafeAdminNext(searchParams.get("next"));
+      // Điều hướng cứng để trình duyệt gửi đầy đủ cookie phiên mới lên Middleware & Server Components;
+      // giữ nguyên isPending = true cho đến khi chuyển trang hoàn tất để tránh bấm lặp.
+      window.location.assign(safeNext);
+    } catch (err) {
+      console.error("[Admin Login Error]", err);
+      const errObj: AuthErrorLike =
+        err instanceof Error
+          ? {
+              message: err.message,
+              code:
+                "code" in err && typeof err.code === "string"
+                  ? err.code
+                  : undefined,
+            }
+          : { message: String(err ?? "") };
+      setError(translateAuthError(errObj));
+      setIsPending(false);
+    }
   }
 
   return (

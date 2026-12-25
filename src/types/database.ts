@@ -36,6 +36,9 @@ export interface SiteSettings {
   hero_badge: string | null; hero_title: string | null; hero_subtitle: string | null;
   hero_stats: HeroStat[] | null; hero_image_public_id?: string | null;
   og_image_public_id?: string | null;
+  site_title?: string | null;
+  site_title_template?: string | null;
+  favicon_public_id?: string | null;
   stats?: HeroStat[] | Record<string, string> | null; pricing?: unknown;
   full_payment_promo?: string | null; updated_at?: string;
 }

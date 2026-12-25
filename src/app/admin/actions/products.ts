@@ -40,6 +40,7 @@ function revalidateProducts(slug?: string) {
   revalidatePath("/san-pham");
   revalidatePath("/sitemap.xml");
   revalidatePath("/admin/products");
+  revalidatePath("/admin/pages");
 }
 
 export async function saveProductAction(raw: ProductInput): Promise<ActionResult<Product>> {

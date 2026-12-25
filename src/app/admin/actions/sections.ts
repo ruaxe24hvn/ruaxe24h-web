@@ -45,5 +45,6 @@ export async function toggleSectionVisibilityAction(raw: SectionToggleInput): Pr
   revalidatePath("/", "layout");
   revalidatePath("/sitemap.xml");
   revalidatePath("/admin/sections");
+  revalidatePath("/admin/pages");
   return { ok: true, message: `Đã cập nhật hiển thị cho khối "${d.label}".` };
 }

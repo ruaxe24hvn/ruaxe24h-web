@@ -6,6 +6,11 @@ import SettingsForm from "@/components/admin/SettingsForm";
 import { resolveDepartments, resolveRegionalReps } from "@/lib/contact-helpers";
 import { resolveHeroStats, resolvePricingOverview } from "@/lib/page-helpers";
 import { getSiteSettings } from "@/lib/queries";
+import {
+  resolveFaviconPublicId,
+  resolveSiteTitle,
+  resolveSiteTitleTemplate,
+} from "@/lib/site-meta";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { SiteSettings } from "@/types/database";
 
@@ -78,6 +83,9 @@ async function SettingsContent() {
     regional_reps: reps,
     hero_image_public_id: live.hero_image_public_id ?? "",
     og_image_public_id: live.og_image_public_id ?? "",
+    site_title: resolveSiteTitle(live),
+    site_title_template: resolveSiteTitleTemplate(live),
+    favicon_public_id: resolveFaviconPublicId(live),
   };
 
   return (

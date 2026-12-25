@@ -7,6 +7,13 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { getPageSectionsMap, getSiteSettings } from "@/lib/queries";
+import {
+  resolveAppleIconHref,
+  resolveFaviconHref,
+  resolveOgImageHref,
+  resolveSiteTitle,
+  resolveSiteTitleTemplate,
+} from "@/lib/site-meta";
 import type { PageSectionRow, SiteSettings } from "@/types/database";
 import "./globals.css";
 
@@ -25,11 +32,15 @@ export const viewport: Viewport = { themeColor: "#08243E", width: "device-width"
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim();
-  const title = `${fullName} | Thiết bị rửa xe tự phục vụ thanh toán QR`;
+  const title = resolveSiteTitle(settings);
+  const titleTemplate = resolveSiteTitleTemplate(settings);
+  const faviconHref = resolveFaviconHref(settings);
+  const appleIconHref = resolveAppleIconHref(settings);
+  const ogImageHref = resolveOgImageHref(settings);
 
   return {
     metadataBase: new URL(RESOLVED_SITE_URL),
-    title: { default: title, template: `%s | ${fullName}` },
+    title: { default: title, template: titleTemplate },
     description: settings.site_description,
     applicationName: fullName,
     keywords: ["rửa xe tự phục vụ", "máy rửa xe thanh toán QR", "BlinkPay", "thiết bị rửa xe", "EZ Wash", "Rửa xe 24h"],
@@ -42,9 +53,9 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: fullName,
       title,
       description: settings.site_description,
-      images: [{ url: BRAND.logo, width: 1200, height: 1200, alt: fullName }],
+      images: [{ url: ogImageHref, width: 1200, height: 630, alt: fullName }],
     },
-    icons: { icon: "/favicon.ico", apple: BRAND.logo },
+    icons: { icon: faviconHref, shortcut: faviconHref, apple: appleIconHref },
   };
 }
 

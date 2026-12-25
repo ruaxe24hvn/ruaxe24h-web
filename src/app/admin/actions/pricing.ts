@@ -42,6 +42,7 @@ function revalidatePricing() {
   revalidatePath("/san-pham");
   revalidatePath("/sitemap.xml");
   revalidatePath("/admin/pricing");
+  revalidatePath("/admin/pages");
 }
 
 export async function savePricingPackageAction(raw: PricingPackageInput): Promise<ActionResult<PricingPackage>> {

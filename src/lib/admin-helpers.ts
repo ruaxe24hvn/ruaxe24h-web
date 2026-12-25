@@ -95,3 +95,24 @@ export function formatDateTimeVi(iso?: string | null): string {
     minute: "2-digit",
   }).format(d);
 }
+
+/** Chuẩn hóa đường dẫn đích nội bộ trong khu vực `/admin` (chặn open redirect & vòng lặp `/admin/login`). */
+export function resolveSafeAdminNext(rawNext?: string | null): string {
+  const candidate = rawNext?.trim() ?? "";
+  if (!candidate) return "/admin";
+  if (
+    !candidate.startsWith("/admin") ||
+    candidate.startsWith("//") ||
+    candidate.includes("\\")
+  ) {
+    return "/admin";
+  }
+  const pathOnly = candidate.split(/[?#]/)[0] ?? "";
+  if (pathOnly !== "/admin" && !pathOnly.startsWith("/admin/")) {
+    return "/admin";
+  }
+  if (pathOnly === "/admin/login" || pathOnly.startsWith("/admin/login/")) {
+    return "/admin";
+  }
+  return candidate;
+}

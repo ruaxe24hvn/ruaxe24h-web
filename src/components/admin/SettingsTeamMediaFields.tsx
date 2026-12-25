@@ -2,7 +2,8 @@
 
 import type { SiteSettingsInput } from "@/app/admin/actions/settings";
 import ImageUploader from "@/components/admin/ImageUploader";
-import { ADMIN_CARD, ADMIN_INPUT } from "@/lib/admin-helpers";
+import { ADMIN_BTN_SECONDARY, ADMIN_CARD, ADMIN_INPUT } from "@/lib/admin-helpers";
+import { BRAND } from "@/lib/default-data";
 
 interface Props {
   form: SiteSettingsInput;
@@ -108,8 +109,34 @@ export default function SettingsTeamMediaFields({ form, onChange }: Props) {
       </section>
 
       <section className={ADMIN_CARD}>
-        <h2 className="text-base font-extrabold text-navy">Hình ảnh Hero & Ảnh chia sẻ mạng xã hội (OG)</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <h2 className="text-base font-extrabold text-navy">Favicon, Ảnh Hero & Ảnh chia sẻ mạng xã hội (OG)</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div className="space-y-2">
+            <ImageUploader
+              label="Favicon website"
+              value={form.favicon_public_id}
+              onChange={(val) => onChange("favicon_public_id", val)}
+              folder="ruaxe24h/site"
+              aspectClass="aspect-square"
+              hint="Khuyến nghị ảnh vuông 64×64 hoặc 512×512 (PNG/ICO)."
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onChange("favicon_public_id", "/favicon.ico")}
+                className={`${ADMIN_BTN_SECONDARY} px-3 text-xs`}
+              >
+                Dùng /favicon.ico
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange("favicon_public_id", BRAND.logo)}
+                className={`${ADMIN_BTN_SECONDARY} px-3 text-xs`}
+              >
+                Dùng logo Rửa xe 24h
+              </button>
+            </div>
+          </div>
           <ImageUploader
             label="Ảnh Hero trang chủ"
             value={form.hero_image_public_id}

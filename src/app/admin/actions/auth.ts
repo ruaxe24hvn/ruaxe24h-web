@@ -8,5 +8,5 @@ export async function signOutAction() {
   if (supabase) {
     await supabase.auth.signOut();
   }
-  redirect("/admin/login");
+  redirect("/");
 }
