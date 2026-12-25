@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin } from "lucide-react";
+import { MapPin, RotateCcw } from "lucide-react";
 import StationsCarousel from "@/components/home/StationsCarousel";
 import { STATIONS_MAP_EMBED_URL } from "@/lib/default-data";
 import { getRegionLabel, getStationRegion, STATION_REGIONS, type StationRegion } from "@/lib/station-regions";
@@ -16,6 +16,8 @@ type RegionFilter = StationRegion | "all";
 const FILTERS: readonly { id: RegionFilter; label: string }[] = [{ id: "all", label: "Toàn quốc" }, ...STATION_REGIONS];
 
 const MAP_PAINT_DELAY_MS = 700;
+// Google My Maps không cho tắt thanh tiêu đề, nên iframe cao hơn khung đúng bằng thanh này để nó bị cắt đi.
+const MAP_HEADER_HEIGHT_PX = STATIONS_MAP_EMBED_URL ? 68 : 0;
 
 function buildMapUrl(filter: RegionFilter): string {
   const region = STATION_REGIONS.find((r) => r.id === filter);
@@ -31,11 +33,19 @@ export default function StationsSection({ stations }: StationsSectionProps) {
   // Bản đồ các miền đã xem, miền vừa chọn nằm cuối và phủ lên trên. Giữ lại để không phải tải lại iframe.
   const [mapStack, setMapStack] = useState<readonly RegionFilter[]>(["all"]);
   const [readyMaps, setReadyMaps] = useState<readonly RegionFilter[]>(["all"]);
+  // Tăng số này để tạo lại iframe của một miền, đưa bản đồ về trạng thái ban đầu.
+  const [mapVersions, setMapVersions] = useState<Partial<Record<RegionFilter, number>>>({});
   const visibleStations = filter === "all" ? stations : stations.filter((st) => getStationRegion(st) === filter);
 
   function selectFilter(id: RegionFilter) {
     setFilter(id);
     setMapStack((prev) => [...prev.filter((x) => x !== id), id]);
+  }
+
+  // Nút quay lại của Google nằm trong thanh tiêu đề đã bị cắt, nên cần nút riêng để thoát khung thông tin của ghim.
+  function resetMap() {
+    setReadyMaps((prev) => prev.filter((x) => x !== filter));
+    setMapVersions((prev) => ({ ...prev, [filter]: (prev[filter] ?? 0) + 1 }));
   }
 
   function handleMapLoad(id: RegionFilter) {
@@ -82,7 +92,7 @@ export default function StationsSection({ stations }: StationsSectionProps) {
           <div className="relative isolate h-96 overflow-hidden rounded-3xl border border-line bg-white shadow-sm md:h-[480px]">
             {FILTERS.filter((f) => mapStack.includes(f.id)).map((f) => (
               <iframe
-                key={f.id}
+                key={`${f.id}-${mapVersions[f.id] ?? 0}`}
                 title={`Bản đồ các điểm rửa xe tự phục vụ: ${f.label}`}
                 src={buildMapUrl(f.id)}
                 loading="lazy"
@@ -90,12 +100,24 @@ export default function StationsSection({ stations }: StationsSectionProps) {
                 allowFullScreen
                 inert={filter !== f.id}
                 onLoad={() => handleMapLoad(f.id)}
-                style={{ zIndex: mapStack.indexOf(f.id) }}
-                className={`absolute inset-0 size-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
+                style={{ zIndex: mapStack.indexOf(f.id), height: `calc(100% + ${MAP_HEADER_HEIGHT_PX}px)` }}
+                className={`absolute inset-x-0 bottom-0 w-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
                   readyMaps.includes(f.id) ? "opacity-100" : "opacity-0"
                 }`}
               />
             ))}
+            {MAP_HEADER_HEIGHT_PX > 0 && (
+              <button
+                type="button"
+                onClick={resetMap}
+                aria-label="Đặt lại bản đồ"
+                title="Đặt lại bản đồ"
+                className="absolute right-3 top-3 z-10 flex size-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-white text-sm font-semibold text-navy shadow-md transition-colors duration-200 hover:bg-accent-soft sm:w-auto sm:px-3.5"
+              >
+                <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Đặt lại</span>
+              </button>
+            )}
           </div>
         </div>
 
