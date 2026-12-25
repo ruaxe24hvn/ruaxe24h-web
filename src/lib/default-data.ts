@@ -46,7 +46,8 @@ export const BANK = {
  * Link nhúng Google My Maps chứa các điểm rửa xe (lấy trong `src` của mã nhúng),
  * dạng "https://www.google.com/maps/d/embed?mid=...". Để trống = bản đồ Việt Nam chưa ghim điểm.
  */
-export const STATIONS_MAP_EMBED_URL: string = "";
+export const STATIONS_MAP_EMBED_URL: string =
+  "https://www.google.com/maps/d/embed?mid=1IEmaLYq9Eo-DoYndtIvxBl4YHc99Fvs";
 
 /** Link MXH: để trống = tự ẩn icon ở Footer. */
 export const SOCIAL_LINKS = {
