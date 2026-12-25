@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import {
   ExternalLink,
   FileText,
@@ -14,6 +14,8 @@ import {
   LogOut,
   Menu,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   ShieldCheck,
   Users,
   X,
@@ -25,6 +27,39 @@ import {
   type AdminPermission,
 } from "@/lib/admin-permissions";
 import { BRAND } from "@/lib/default-data";
+
+const SIDEBAR_STORAGE_KEY = "ruaxe24h_admin_sidebar_collapsed";
+const SIDEBAR_CHANGE_EVENT = "admin-sidebar-change";
+
+function subscribeSidebar(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(SIDEBAR_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(SIDEBAR_CHANGE_EVENT, callback);
+  };
+}
+
+function getSidebarSnapshot(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function getSidebarServerSnapshot(): boolean {
+  return false;
+}
+
+function setSidebarCollapsed(next: boolean) {
+  try {
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
+  } catch {
+    // Bỏ qua lỗi lưu trữ cục bộ (chế độ ẩn danh / đầy bộ nhớ)
+  }
+  window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
+}
 
 const ADMIN_NAV: ReadonlyArray<{
   href: string;
@@ -62,27 +97,87 @@ export default function AdminShell({
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, startSignOut] = useTransition();
+  const collapsed = useSyncExternalStore(
+    subscribeSidebar,
+    getSidebarSnapshot,
+    getSidebarServerSnapshot,
+  );
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      if (event.key.toLowerCase() !== "b") return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      setSidebarCollapsed(!getSidebarSnapshot());
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const visibleNav = ADMIN_NAV.filter((item) => hasAdminPermission(permissions, item.permission));
   const isActive = (href: string, exact: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
-  const navContent = (
+  const renderNav = (compact: boolean) => (
     <div className="flex h-full flex-col bg-navy text-white">
-      <div className="flex items-center justify-between gap-3 border-b border-navy-light px-4 py-4">
-        <Link href="/admin" onClick={() => setDrawerOpen(false)} className="flex min-h-11 items-center gap-2.5">
-          <Image src={BRAND.logo} alt={BRAND.name} width={36} height={36} className="size-9 rounded-lg" />
-          <span className="leading-tight">
-            <span className="block text-sm font-extrabold">Rửa xe <span className="text-cta">24h</span></span>
-            <span className="block text-[11px] font-semibold uppercase tracking-wide text-accent">EZ Wash Admin</span>
-          </span>
+      <div
+        className={`flex border-b border-navy-light ${
+          compact
+            ? "flex-col items-center gap-2 px-2 py-3"
+            : "items-center justify-between gap-2 px-4 py-4"
+        }`}
+      >
+        <Link
+          href="/admin"
+          onClick={() => setDrawerOpen(false)}
+          title={compact ? `${BRAND.name} — Tổng quan` : undefined}
+          className={`flex min-h-11 items-center ${compact ? "justify-center" : "min-w-0 gap-2.5"}`}
+        >
+          <Image src={BRAND.logo} alt={BRAND.name} width={36} height={36} className="size-9 shrink-0 rounded-lg" />
+          {compact ? (
+            <span className="sr-only">{BRAND.name} — EZ Wash Admin</span>
+          ) : (
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-sm font-extrabold">Rửa xe <span className="text-cta">24h</span></span>
+              <span className="block truncate text-[11px] font-semibold uppercase tracking-wide text-accent">EZ Wash Admin</span>
+            </span>
+          )}
         </Link>
-        <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Đóng menu quản trị" className="tap-target rounded-lg text-white hover:bg-navy-light lg:hidden">
-          <X className="size-5" aria-hidden="true" />
+
+        <button
+          type="button"
+          onClick={() => setSidebarCollapsed(!collapsed)}
+          aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+          title={collapsed ? "Mở rộng thanh bên (Ctrl+B)" : "Thu gọn thanh bên (Ctrl+B)"}
+          aria-expanded={!collapsed}
+          aria-controls="admin-sidebar"
+          className="hidden min-h-9 min-w-9 shrink-0 items-center justify-center rounded-lg text-slate-200 transition-colors hover:bg-navy-light hover:text-white lg:inline-flex"
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="size-4" aria-hidden="true" />
+          ) : (
+            <PanelLeftClose className="size-4" aria-hidden="true" />
+          )}
         </button>
+
+        {!compact ? (
+          <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Đóng menu quản trị" className="tap-target rounded-lg text-white hover:bg-navy-light lg:hidden">
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        ) : null}
       </div>
 
-      <nav aria-label="Menu quản trị" className="flex-1 overflow-y-auto px-3 py-4">
+      <nav aria-label="Menu quản trị" className={`flex-1 overflow-y-auto py-4 ${compact ? "px-2" : "px-3"}`}>
         <ul className="space-y-1">
           {visibleNav.map(({ href, label, icon: Icon, exact }) => {
             const active = isActive(href, exact);
@@ -92,12 +187,15 @@ export default function AdminShell({
                   href={href}
                   onClick={() => setDrawerOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors duration-200 ${
+                  title={compact ? label : undefined}
+                  className={`flex min-h-11 items-center rounded-xl py-2 text-sm font-semibold transition-colors duration-200 ${
+                    compact ? "justify-center px-0" : "gap-2.5 px-3"
+                  } ${
                     active ? "bg-cta text-navy shadow-sm" : "text-slate-100 hover:bg-navy-light hover:text-white"
                   }`}
                 >
                   <Icon className={`size-4 shrink-0 ${active ? "text-navy" : "text-accent"}`} aria-hidden="true" />
-                  <span className="leading-snug">{label}</span>
+                  <span className={compact ? "sr-only" : "leading-snug"}>{label}</span>
                 </Link>
               </li>
             );
@@ -105,38 +203,48 @@ export default function AdminShell({
         </ul>
       </nav>
 
-      <div className="space-y-2 border-t border-navy-light p-3">
-        <div className="rounded-xl bg-navy-light/80 px-3 py-2">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-accent">
-            <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{userRoleLabel}</span>
-          </p>
-          {userName || userEmail ? (
-            <p className="mt-0.5 truncate text-xs text-slate-200" title={userEmail || userName}>
-              {userName || userEmail}
+      <div className={`space-y-2 border-t border-navy-light ${compact ? "p-2" : "p-3"}`}>
+        {!compact ? (
+          <div className="rounded-xl bg-navy-light/80 px-3 py-2">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-accent">
+              <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{userRoleLabel}</span>
             </p>
-          ) : null}
-        </div>
+            {userName || userEmail ? (
+              <p className="mt-0.5 truncate text-xs text-slate-200" title={userEmail || userName}>
+                {userName || userEmail}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
 
         <a
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-navy-light px-3 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white hover:text-navy"
+          title={compact ? "Xem trang web" : undefined}
+          className={`flex min-h-11 w-full items-center justify-center rounded-xl border border-white/25 bg-navy-light py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white hover:text-navy ${
+            compact ? "px-0" : "gap-2 px-3"
+          }`}
         >
-          <ExternalLink className="size-4" aria-hidden="true" />
-          Xem trang web
+          <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+          <span className={compact ? "sr-only" : ""}>Xem trang web</span>
         </a>
 
         {!isDirectMode && userEmail ? (
           <button
             type="button"
             disabled={signingOut}
+            title={compact ? (signingOut ? "Đang đăng xuất..." : "Đăng xuất") : undefined}
             onClick={() => startSignOut(() => signOutAction())}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-400/40 bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-100 transition-colors duration-200 hover:bg-red-500/30 disabled:opacity-60"
+            className={`flex min-h-11 w-full items-center justify-center rounded-xl border border-red-400/40 bg-red-500/15 py-2 text-sm font-semibold text-red-100 transition-colors duration-200 hover:bg-red-500/30 disabled:opacity-60 ${
+              compact ? "px-0" : "gap-2 px-3"
+            }`}
           >
-            <LogOut className="size-4" aria-hidden="true" />
-            {signingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+            <LogOut className="size-4 shrink-0" aria-hidden="true" />
+            <span className={compact ? "sr-only" : ""}>
+              {signingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+            </span>
           </button>
         ) : null}
       </div>
@@ -145,11 +253,18 @@ export default function AdminShell({
 
   return (
     <div className="flex min-h-screen bg-surface-alt">
-      <aside className="hidden w-72 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">{navContent}</aside>
+      <aside
+        id="admin-sidebar"
+        className={`hidden shrink-0 transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen ${
+          collapsed ? "w-[72px]" : "w-72"
+        }`}
+      >
+        {renderNav(collapsed)}
+      </aside>
       {drawerOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button type="button" aria-label="Đóng thanh bên" onClick={() => setDrawerOpen(false)} className="absolute inset-0 bg-navy/60" />
-          <div className="relative z-10 h-full w-72 max-w-[85vw] shadow-xl">{navContent}</div>
+          <div className="relative z-10 h-full w-72 max-w-[85vw] shadow-xl">{renderNav(false)}</div>
         </div>
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -162,7 +277,13 @@ export default function AdminShell({
             <ExternalLink className="size-5 text-accent" aria-hidden="true" />
           </a>
         </header>
-        <div className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6 lg:p-8">{children}</div>
+        <div
+          className={`mx-auto w-full flex-1 p-4 md:p-6 lg:p-8 ${
+            collapsed ? "max-w-none" : "max-w-7xl"
+          }`}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
