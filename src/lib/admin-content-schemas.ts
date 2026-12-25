@@ -6,7 +6,7 @@ export const stationSchema = z.object({
   address: z.string().trim().min(3, "Vui lòng nhập địa chỉ điểm lắp.").max(300),
   district: z.string().trim().max(100).default(""),
   province: z.string().trim().max(100).default(""),
-  maps_url: z.string().trim().max(400).default(""),
+  maps_url: z.string().trim().max(2000).default(""),
   phone: z.string().trim().max(40).default(""),
   bays_count: z.number().int().min(1).max(99).nullable().default(2),
   status: z.string().trim().max(60).default("Đang hoạt động"),

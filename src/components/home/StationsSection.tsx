@@ -1,23 +1,47 @@
-import { ExternalLink, MapPin, Wrench } from "lucide-react";
-import SmartImage from "@/components/media/SmartImage";
+"use client";
+
+import { useState } from "react";
+import { MapPin } from "lucide-react";
+import StationsCarousel from "@/components/home/StationsCarousel";
 import { STATIONS_MAP_EMBED_URL } from "@/lib/default-data";
+import { getRegionLabel, getStationRegion, STATION_REGIONS, type StationRegion } from "@/lib/station-regions";
 import type { Station } from "@/types/database";
 
 export interface StationsSectionProps {
   stations: readonly Station[];
 }
 
-const VIETNAM_MAP_URL = "https://www.google.com/maps?q=Vietnam&z=5&hl=vi&output=embed";
+type RegionFilter = StationRegion | "all";
 
-const REGIONS = [
-  { id: "bac", label: "Miền Bắc · Hà Nội" },
-  { id: "trung", label: "Miền Trung · Đà Nẵng" },
-  { id: "dongnam", label: "TP.HCM & Đông Nam Bộ" },
-  { id: "taynam", label: "Miền Tây · Cần Thơ" },
-] as const;
+const FILTERS: readonly { id: RegionFilter; label: string }[] = [{ id: "all", label: "Toàn quốc" }, ...STATION_REGIONS];
+
+const MAP_PAINT_DELAY_MS = 700;
+
+function buildMapUrl(filter: RegionFilter): string {
+  const region = STATION_REGIONS.find((r) => r.id === filter);
+  if (STATIONS_MAP_EMBED_URL) {
+    return region ? `${STATIONS_MAP_EMBED_URL}&ll=${region.center}&z=${region.zoom}` : STATIONS_MAP_EMBED_URL;
+  }
+  const view = region ? `q=${region.center}&z=${region.zoom}` : "q=Vietnam&z=5";
+  return `https://www.google.com/maps?${view}&hl=vi&output=embed`;
+}
 
 export default function StationsSection({ stations }: StationsSectionProps) {
-  const visibleStations = stations.slice(0, 4);
+  const [filter, setFilter] = useState<RegionFilter>("all");
+  // Bản đồ các miền đã xem, miền vừa chọn nằm cuối và phủ lên trên. Giữ lại để không phải tải lại iframe.
+  const [mapStack, setMapStack] = useState<readonly RegionFilter[]>(["all"]);
+  const [readyMaps, setReadyMaps] = useState<readonly RegionFilter[]>(["all"]);
+  const visibleStations = filter === "all" ? stations : stations.filter((st) => getStationRegion(st) === filter);
+
+  function selectFilter(id: RegionFilter) {
+    setFilter(id);
+    setMapStack((prev) => [...prev.filter((x) => x !== id), id]);
+  }
+
+  function handleMapLoad(id: RegionFilter) {
+    // Chờ thêm một nhịp cho Google vẽ xong nền bản đồ rồi mới hiện, tránh chớp nền xám.
+    window.setTimeout(() => setReadyMaps((prev) => (prev.includes(id) ? prev : [...prev, id])), MAP_PAINT_DELAY_MS);
+  }
 
   return (
     <div className="bg-surface-alt py-14 md:py-20">
@@ -34,73 +58,59 @@ export default function StationsSection({ stations }: StationsSectionProps) {
             <p className="mt-4 max-w-xl text-base leading-[1.7] text-muted">
               Hệ thống thanh toán QR BlinkPay đã được lắp đặt và vận hành xuyên suốt từ Bắc vào Nam, đáp ứng tốt điều kiện ngoài trời và lưu lượng cao.
             </p>
-            <ul className="mt-6 grid grid-cols-1 gap-2.5 text-sm font-semibold text-navy sm:grid-cols-2 sm:gap-3">
-              {REGIONS.map((r) => (
-                <li key={r.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2.5">
-                  <span className="size-2.5 shrink-0 rounded-full bg-cta" aria-hidden="true" />
-                  <span>{r.label}</span>
-                </li>
-              ))}
-            </ul>
+            <div role="group" aria-label="Lọc điểm rửa xe theo miền" className="mt-6 grid grid-cols-2 gap-2.5 text-sm font-semibold sm:gap-3">
+              {FILTERS.map((f) => {
+                const active = filter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => selectFilter(f.id)}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors duration-200 ${
+                      active ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:bg-accent-soft"
+                    }`}
+                  >
+                    <span className="size-2.5 shrink-0 rounded-full bg-cta" aria-hidden="true" />
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-            <iframe
-              title="Bản đồ các điểm rửa xe tự phục vụ tại Việt Nam"
-              src={STATIONS_MAP_EMBED_URL || VIETNAM_MAP_URL}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-              className="block h-96 w-full border-0 md:h-[480px]"
-            />
+          <div className="relative isolate h-96 overflow-hidden rounded-3xl border border-line bg-white shadow-sm md:h-[480px]">
+            {FILTERS.filter((f) => mapStack.includes(f.id)).map((f) => (
+              <iframe
+                key={f.id}
+                title={`Bản đồ các điểm rửa xe tự phục vụ: ${f.label}`}
+                src={buildMapUrl(f.id)}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                inert={filter !== f.id}
+                onLoad={() => handleMapLoad(f.id)}
+                style={{ zIndex: mapStack.indexOf(f.id) }}
+                className={`absolute inset-0 size-full border-0 transition-opacity duration-500 motion-reduce:transition-none ${
+                  readyMaps.includes(f.id) ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ))}
           </div>
         </div>
 
         {visibleStations.length > 0 ? (
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {visibleStations.map((st) => (
-              <li
-                key={st.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
-              >
-                <SmartImage
-                  publicId={st.image_public_id}
-                  alt={st.name}
-                  aspectClass="aspect-[4/3]"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                />
-                <div className="flex flex-1 flex-col p-5">
-                  {st.province ? (
-                    <span className="w-fit rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-navy">
-                      {st.province}
-                    </span>
-                  ) : null}
-                  <h3 className="mt-2.5 text-base font-extrabold text-navy">{st.name}</h3>
-                  <p className="mt-1.5 flex-1 text-xs leading-relaxed text-muted md:text-sm">{st.address}</p>
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 text-xs font-semibold text-navy">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Wrench className="size-3.5 text-accent" aria-hidden="true" />
-                      {st.bays_count ? `${st.bays_count} khoang rửa` : "Đang vận hành"}
-                    </span>
-                    {st.maps_url ? (
-                      <a
-                        href={st.maps_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-8 items-center gap-1 text-navy hover:text-cta-hover"
-                      >
-                        Bản đồ
-                        <ExternalLink className="size-3.5 text-accent" aria-hidden="true" />
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+          // Đổi miền thì tạo lại dải thẻ để quay về thẻ đầu tiên.
+          <StationsCarousel
+            key={filter}
+            stations={visibleStations}
+            summary={`${visibleStations.length} điểm ${filter === "all" ? "trên toàn quốc" : `tại ${getRegionLabel(filter)}`}`}
+          />
         ) : (
           <p className="mt-10 rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted">
-            Danh sách các điểm rửa xe tiêu biểu đang được cập nhật từ hệ thống quản trị.
+            {filter === "all"
+              ? "Danh sách các điểm rửa xe tiêu biểu đang được cập nhật."
+              : `Danh sách điểm rửa xe ${getRegionLabel(filter)} đang được cập nhật.`}
           </p>
         )}
       </div>

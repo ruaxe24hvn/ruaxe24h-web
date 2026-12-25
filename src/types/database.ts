@@ -91,6 +91,7 @@ export interface Station {
   district: string | null; province: string | null;
   maps_url: string | null; phone: string | null;
   bays_count: number | null; status: string | null;
+  lat?: number | null; lng?: number | null;
   image_public_id: string | null; is_active: boolean; sort_order: number;
   created_at?: string;
 }

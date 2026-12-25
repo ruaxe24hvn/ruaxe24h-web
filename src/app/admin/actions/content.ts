@@ -13,6 +13,7 @@ import {
   type VideoInput,
 } from "@/lib/admin-content-schemas";
 import { extractYouTubeVideoId } from "@/lib/admin-helpers";
+import { resolveMapsLink } from "@/lib/maps-link";
 import type { FaqItem, Review, Station, VideoItem } from "@/types/database";
 
 export type { FaqInput, ReviewInput, StationInput, VideoInput };
@@ -35,17 +36,27 @@ export async function saveStationAction(raw: StationInput): Promise<ActionResult
   const parsed = stationSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ." };
   const d = parsed.data;
+  if (d.maps_url && !/^https:\/\//i.test(d.maps_url)) {
+    return { ok: false, message: "Link Google Maps phải bắt đầu bằng https://" };
+  }
+  const point = d.maps_url ? await resolveMapsLink(d.maps_url) : null;
   const body = {
     name: d.name, address: d.address, district: nullIfBlank(d.district), province: nullIfBlank(d.province),
     maps_url: nullIfBlank(d.maps_url), phone: nullIfBlank(d.phone), bays_count: d.bays_count,
     status: nullIfBlank(d.status), image_public_id: nullIfBlank(d.image_public_id),
-    is_active: d.is_active, sort_order: d.sort_order,
+    is_active: d.is_active, sort_order: d.sort_order, lat: point?.lat ?? null, lng: point?.lng ?? null,
   };
   const { data, error } = await executeResilientWrite<Station>(body, async (p) =>
     d.id ? auth.supabase.from("stations").update(p).eq("id", d.id).select("*").single() : auth.supabase.from("stations").insert(p).select("*").single(),
   );
   if (error || !data) return { ok: false, message: formatDbError(error, "Không thể lưu điểm vận hành.") };
   revalidateContent("stations");
+  if (point && data.lat !== point.lat) {
+    return { ok: true, message: "Đã lưu điểm, nhưng chưa lưu được tọa độ vì cơ sở dữ liệu thiếu cột lat, lng.", data };
+  }
+  if (!point && d.maps_url) {
+    return { ok: true, message: "Đã lưu điểm, nhưng link này không có vị trí chính xác nên sẽ ghim theo địa chỉ. Hãy mở link trên máy tính, bấm vào địa điểm rồi chép link trên thanh địa chỉ.", data };
+  }
   return { ok: true, message: "Đã lưu điểm vận hành.", data };
 }
 
