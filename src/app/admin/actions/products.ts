@@ -21,8 +21,8 @@ const productSchema = z.object({
   short_desc: z.string().trim().max(400).default(""),
   description: z.string().trim().max(4000).default(""),
   specs: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).default({}),
-  image_public_id: z.string().trim().max(240).default(""),
-  gallery_public_ids: z.array(z.string().trim().max(240)).max(8).default([]),
+  image_public_id: z.string().trim().max(1000).default(""),
+  gallery_public_ids: z.array(z.string().trim().max(1000)).max(8).default([]),
   is_new: z.boolean().default(false),
   is_featured: z.boolean().default(false),
   is_active: z.boolean().default(true),
@@ -39,6 +39,8 @@ function revalidateProducts(slug?: string) {
   if (slug) revalidatePath(`/cua-hang/${slug}`);
   revalidatePath("/san-pham");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/admin");
+  revalidatePath("/admin/site-builder");
   revalidatePath("/admin/products");
   revalidatePath("/admin/pages");
 }

@@ -62,11 +62,11 @@ const settingsSchema = z.object({
   full_payment_promo: z.string().trim().max(500).default(""),
   departments: z.array(departmentSchema).max(10),
   regional_reps: z.array(repSchema).max(10),
-  hero_image_public_id: z.string().trim().max(240).default(""),
-  og_image_public_id: z.string().trim().max(240).default(""),
+  hero_image_public_id: z.string().trim().max(1000).default(""),
+  og_image_public_id: z.string().trim().max(1000).default(""),
   site_title: z.string().trim().max(160).default(""),
   site_title_template: z.string().trim().max(160).default(""),
-  favicon_public_id: z.string().trim().max(240).default(""),
+  favicon_public_id: z.string().trim().max(1000).default(""),
 });
 
 const settingsPatchSchema = settingsSchema.partial();
@@ -85,6 +85,8 @@ function revalidateSettingsPaths() {
   updateTag("site_settings");
   revalidatePath("/", "layout");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/admin");
+  revalidatePath("/admin/site-builder");
   revalidatePath("/admin/settings");
   revalidatePath("/admin/pages");
 }

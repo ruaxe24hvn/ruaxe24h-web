@@ -28,6 +28,7 @@ export async function updateLeadStatusAction(id: string, status: LeadStatus): Pr
   if (error) return { ok: false, message: formatDbError(error, "Không thể cập nhật trạng thái khách hàng.") };
 
   revalidatePath("/admin");
+  revalidatePath("/admin/leads");
   return { ok: true, message: "Đã cập nhật trạng thái xử lý khách hàng." };
 }
 
@@ -41,5 +42,6 @@ export async function deleteLeadAction(id: string): Promise<ActionResult> {
   if (error) return { ok: false, message: formatDbError(error, "Không thể xóa bản ghi này.") };
 
   revalidatePath("/admin");
+  revalidatePath("/admin/leads");
   return { ok: true, message: "Đã xóa bản ghi spam khỏi danh sách." };
 }

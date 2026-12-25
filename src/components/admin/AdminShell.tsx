@@ -5,16 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import {
-  Calculator, ExternalLink, FileText, Inbox, Layers, LayoutGrid, LogOut, Menu, Package, Settings, SlidersHorizontal, X,
+  Calculator, ExternalLink, FileText, Inbox, Layers, LayoutDashboard, LayoutGrid, LogOut, Menu, Package, X,
 } from "lucide-react";
 import { signOutAction } from "@/app/admin/actions/auth";
 import { BRAND } from "@/lib/default-data";
 
 const ADMIN_NAV = [
-  { href: "/admin", label: "Khách hàng & Đơn hàng", icon: Inbox, exact: true },
-  { href: "/admin/pages", label: "Chỉnh sửa từng trang", icon: Layers, exact: false },
-  { href: "/admin/sections", label: "Bật/Tắt khối Desktop & Mobile", icon: SlidersHorizontal, exact: false },
-  { href: "/admin/settings", label: "Cấu hình chung & Favicon", icon: Settings, exact: false },
+  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true },
+  { href: "/admin/leads", label: "Khách hàng & Đơn hàng", icon: Inbox, exact: false },
+  { href: "/admin/site-builder", label: "Giao diện & Nội dung web", icon: Layers, exact: false },
   { href: "/admin/products", label: "Sản phẩm & Cửa hàng", icon: Package, exact: false },
   { href: "/admin/pricing", label: "Gói & Tuỳ chọn tính giá", icon: Calculator, exact: false },
   { href: "/admin/posts", label: "Bài viết", icon: FileText, exact: false },

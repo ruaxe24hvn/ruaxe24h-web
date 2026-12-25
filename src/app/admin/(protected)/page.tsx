@@ -1,108 +1,408 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   ArrowRight,
+  Calculator,
   FileText,
   Globe,
+  HelpCircle,
   Home,
   Inbox,
+  Layers,
+  MapPin,
+  Monitor,
   Package,
   Phone,
+  Smartphone,
   Sparkles,
   Star,
   Store,
+  Video,
 } from "lucide-react";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
-import LeadsManager from "@/components/admin/LeadsManager";
-import { ADMIN_CARD } from "@/lib/admin-helpers";
 import { createSupabaseAdmin } from "@/lib/admin-auth";
-import type { Lead } from "@/types/database";
+import { ADMIN_CARD, formatDateTimeVi } from "@/lib/admin-helpers";
+import { DEFAULT_PAGE_SECTIONS } from "@/lib/default-data";
+import { getSiteSettings } from "@/lib/queries";
+import { resolveSiteTitle } from "@/lib/site-meta";
+import type { Lead, PageSectionRow, SiteSettings } from "@/types/database";
 
 export const metadata: Metadata = {
-  title: "Khách hàng & Đơn hàng",
+  title: "Tổng quan",
 };
 
-const QUICK_PAGE_LINKS = [
-  { href: "/admin/pages?tab=branding", label: "Favicon & Tiêu đề", desc: "Tab trình duyệt, SEO", icon: Globe },
-  { href: "/admin/pages?tab=home", label: "Trang chủ", desc: "Hero, chỉ số, bảng giá", icon: Home },
-  { href: "/admin/pages?tab=product", label: "Sản phẩm", desc: "Gói BlinkPay & tùy chọn", icon: Sparkles },
-  { href: "/admin/pages?tab=shop", label: "Cửa hàng", desc: "Thiết bị & linh kiện", icon: Store },
-  { href: "/admin/pages?tab=blog", label: "Bài viết", desc: "Markdown & lộ trình đọc", icon: FileText },
-  { href: "/admin/pages?tab=reviews", label: "Đánh giá", desc: "Điểm lắp, video, FAQ", icon: Star },
-  { href: "/admin/pages?tab=contact", label: "Liên hệ", desc: "Hotline, ngân hàng, đội ngũ", icon: Phone },
+const DEFAULT_GLOBAL_SECTIONS: readonly PageSectionRow[] = [
+  { key: "global_header", page: "global", label: "Header đầu trang", sort_order: 1, show_desktop: true, show_mobile: true },
+  { key: "global_footer", page: "global", label: "Footer chân trang", sort_order: 2, show_desktop: true, show_mobile: true },
+  { key: "global_floating", page: "global", label: "Nút liên hệ nổi", sort_order: 3, show_desktop: true, show_mobile: true },
+];
+
+const LEAD_STATUS_META: Record<string, { label: string; cls: string }> = {
+  new: { label: "Mới", cls: "bg-cta/20 text-navy" },
+  contacted: { label: "Đã gọi", cls: "bg-accent-soft text-navy" },
+  closed: { label: "Đã chốt", cls: "bg-emerald-50 text-emerald-800" },
+};
+
+const BUILDER_SHORTCUTS = [
+  { href: "/admin/site-builder?page=branding", label: "Thương hiệu & SEO", desc: "Favicon, title, MXH", icon: Globe },
+  { href: "/admin/site-builder?page=home", label: "Trang chủ", desc: "Hero, chỉ số, bảng giá", icon: Home },
+  { href: "/admin/site-builder?page=product", label: "Sản phẩm", desc: "Ưu đãi & gói BlinkPay", icon: Sparkles },
+  { href: "/admin/site-builder?page=shop", label: "Cửa hàng", desc: "Danh mục thiết bị", icon: Store },
+  { href: "/admin/site-builder?page=blog", label: "Bài viết", desc: "Tin tức & lộ trình đọc", icon: FileText },
+  { href: "/admin/site-builder?page=reviews", label: "Đánh giá", desc: "Điểm lắp, video, FAQ", icon: Star },
+  { href: "/admin/site-builder?page=contact", label: "Liên hệ", desc: "Hotline, ngân hàng, đội ngũ", icon: Phone },
 ] as const;
 
-async function DashboardContent() {
-  const supabase = await createSupabaseAdmin();
-  let leads: Lead[] = [];
-  let newLeadsCount = 0;
-  let productsCount = 0;
-  let postsCount = 0;
+async function OverviewContent() {
+  await connection();
+  const [fallbackSettings, supabase] = await Promise.all([
+    getSiteSettings(),
+    createSupabaseAdmin(),
+  ]);
+
+  let liveSettings: SiteSettings = fallbackSettings;
+  let allLeads: Pick<Lead, "id" | "full_name" | "phone" | "interest" | "status" | "created_at">[] = [];
+  let productsTotal = 0;
+  let productsActive = 0;
+  let postsTotal = 0;
+  let postsPublished = 0;
+  let packagesTotal = 0;
+  let addonsTotal = 0;
+  let stationsCount = 0;
+  let reviewsCount = 0;
+  let videosCount = 0;
+  let faqsCount = 0;
+
+  const baseSections: PageSectionRow[] = [...DEFAULT_GLOBAL_SECTIONS, ...DEFAULT_PAGE_SECTIONS];
+  const sectionsMap = new Map<string, PageSectionRow>(baseSections.map((s) => [s.key, s]));
 
   if (supabase) {
-    const [leadsRes, newRes, prodRes, postRes] = await Promise.all([
-      supabase.from("leads").select("*").order("created_at", { ascending: false }).limit(200),
-      supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "new"),
+    const [
+      settingsRes,
+      leadsRes,
+      prodTotalRes,
+      prodActiveRes,
+      postTotalRes,
+      postPubRes,
+      pkgRes,
+      addonRes,
+      stationRes,
+      reviewRes,
+      videoRes,
+      faqRes,
+      secRes,
+    ] = await Promise.all([
+      supabase.from("site_settings").select("*").limit(1).maybeSingle(),
+      supabase
+        .from("leads")
+        .select("id, full_name, phone, interest, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(500),
       supabase.from("products").select("id", { count: "exact", head: true }),
+      supabase.from("products").select("id", { count: "exact", head: true }).eq("is_active", true),
       supabase.from("posts").select("id", { count: "exact", head: true }),
+      supabase.from("posts").select("id", { count: "exact", head: true }).eq("is_published", true),
+      supabase.from("pricing_packages").select("id", { count: "exact", head: true }),
+      supabase.from("pricing_addons").select("id", { count: "exact", head: true }),
+      supabase.from("stations").select("id", { count: "exact", head: true }),
+      supabase.from("reviews").select("id", { count: "exact", head: true }),
+      supabase.from("videos").select("id", { count: "exact", head: true }),
+      supabase.from("faqs").select("id", { count: "exact", head: true }),
+      supabase.from("page_sections").select("key, page, label, sort_order, show_desktop, show_mobile"),
     ]);
 
-    leads = (leadsRes.data as Lead[] | null) ?? [];
-    newLeadsCount = newRes.count ?? leads.filter((l) => l.status === "new").length;
-    productsCount = prodRes.count ?? 0;
-    postsCount = postRes.count ?? 0;
+    if (settingsRes.data) {
+      liveSettings = { ...fallbackSettings, ...(settingsRes.data as Partial<SiteSettings>) };
+    }
+    allLeads = (leadsRes.data as typeof allLeads | null) ?? [];
+    productsTotal = prodTotalRes.count ?? 0;
+    productsActive = prodActiveRes.count ?? 0;
+    postsTotal = postTotalRes.count ?? 0;
+    postsPublished = postPubRes.count ?? 0;
+    packagesTotal = pkgRes.count ?? 0;
+    addonsTotal = addonRes.count ?? 0;
+    stationsCount = stationRes.count ?? 0;
+    reviewsCount = reviewRes.count ?? 0;
+    videosCount = videoRes.count ?? 0;
+    faqsCount = faqRes.count ?? 0;
+
+    for (const row of (secRes.data as PageSectionRow[] | null) ?? []) {
+      const existing = sectionsMap.get(row.key);
+      sectionsMap.set(row.key, { ...(existing ?? row), ...row });
+    }
   }
 
-  const stats = [
-    { label: "Khách hàng mới", value: newLeadsCount, icon: Inbox, highlight: true },
-    { label: "Tổng sản phẩm", value: productsCount, icon: Package, highlight: false },
-    { label: "Tổng bài viết", value: postsCount, icon: FileText, highlight: false },
+  let newLeads = 0;
+  let contactedLeads = 0;
+  let closedLeads = 0;
+  for (const lead of allLeads) {
+    if (lead.status === "new") newLeads += 1;
+    else if (lead.status === "contacted") contactedLeads += 1;
+    else if (lead.status === "closed") closedLeads += 1;
+  }
+
+  const totalLeads = allLeads.length;
+  const recentLeads = allLeads.slice(0, 5);
+  const allSections = Array.from(sectionsMap.values());
+  const desktopVisible = allSections.filter((s) => s.show_desktop).length;
+  const mobileVisible = allSections.filter((s) => s.show_mobile).length;
+  const pct = (count: number) => (totalLeads > 0 ? Math.round((count / totalLeads) * 100) : 0);
+
+  const inventoryItems = [
+    { label: "Điểm vận hành", count: stationsCount, href: "/admin/content", icon: MapPin },
+    { label: "Đánh giá khách", count: reviewsCount, href: "/admin/content", icon: Star },
+    { label: "Video YouTube", count: videosCount, href: "/admin/content", icon: Video },
+    { label: "Câu hỏi FAQ", count: faqsCount, href: "/admin/content", icon: HelpCircle },
+    { label: "Gói BlinkPay", count: packagesTotal, href: "/admin/pricing", icon: Sparkles },
+    { label: "Tùy chọn giá", count: addonsTotal, href: "/admin/pricing", icon: Calculator },
   ];
+
+  const siteTitle = resolveSiteTitle(liveSettings);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-navy">Khách hàng & Đơn hàng</h1>
-        <p className="mt-1 text-sm text-muted">
-          Theo dõi yêu cầu tư vấn, cấu hình máy BlinkPay và đơn đặt hàng SKU mới nhất.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-navy">Tổng quan toàn website</h1>
+          <p className="mt-1 text-sm text-muted">
+            Theo dõi nhanh số liệu khách hàng, kho nội dung, sản phẩm và trạng thái hiển thị toàn hệ thống ruaxe24h.vn.
+          </p>
+        </div>
+        <Link
+          href="/admin/site-builder"
+          className="btn-cta text-sm"
+        >
+          <Layers className="size-4" aria-hidden="true" />
+          Mở Giao diện & Nội dung web
+        </Link>
       </div>
 
-      <dl className="grid gap-4 sm:grid-cols-3">
-        {stats.map(({ label, value, icon: Icon, highlight }) => (
-          <div key={label} className={`${ADMIN_CARD} flex items-center justify-between`}>
+      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Link href="/admin/leads" className={`${ADMIN_CARD} group flex flex-col justify-between transition-colors hover:border-accent`}>
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wide text-muted">{label}</dt>
-              <dd className={`mt-1 text-3xl font-extrabold ${highlight ? "text-cta-hover" : "text-navy"}`}>
-                {value}
-              </dd>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Khách hàng & Yêu cầu</dt>
+              <dd className="mt-1 text-3xl font-extrabold text-navy">{totalLeads}</dd>
             </div>
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-              <Icon className="size-6" aria-hidden="true" />
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-cta/15 text-cta-hover">
+              <Inbox className="size-5" aria-hidden="true" />
             </span>
           </div>
-        ))}
+          <p className="mt-3 flex items-center justify-between text-xs font-semibold text-cta-hover">
+            <span>{newLeads} khách mới chờ xử lý</span>
+            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </p>
+        </Link>
+
+        <Link href="/admin/products" className={`${ADMIN_CARD} group flex flex-col justify-between transition-colors hover:border-accent`}>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Sản phẩm & Cửa hàng</dt>
+              <dd className="mt-1 text-3xl font-extrabold text-navy">
+                {productsActive}
+                <span className="ml-1 text-base font-bold text-muted">/ {productsTotal}</span>
+              </dd>
+            </div>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+              <Package className="size-5" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-3 flex items-center justify-between text-xs font-semibold text-muted">
+            <span>Đang hiển thị trên Cửa hàng</span>
+            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </p>
+        </Link>
+
+        <Link href="/admin/posts" className={`${ADMIN_CARD} group flex flex-col justify-between transition-colors hover:border-accent`}>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Bài viết & Kiến thức</dt>
+              <dd className="mt-1 text-3xl font-extrabold text-navy">
+                {postsPublished}
+                <span className="ml-1 text-base font-bold text-muted">/ {postsTotal}</span>
+              </dd>
+            </div>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+              <FileText className="size-5" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-3 flex items-center justify-between text-xs font-semibold text-muted">
+            <span>Đã xuất bản công khai</span>
+            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </p>
+        </Link>
+
+        <Link href="/admin/site-builder?page=sections" className={`${ADMIN_CARD} group flex flex-col justify-between transition-colors hover:border-accent`}>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Khối giao diện đang bật</dt>
+              <dd className="mt-1 flex items-center gap-3 text-lg font-extrabold text-navy">
+                <span className="inline-flex items-center gap-1">
+                  <Monitor className="size-4 text-accent" aria-hidden="true" />
+                  {desktopVisible}/{allSections.length}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Smartphone className="size-4 text-accent" aria-hidden="true" />
+                  {mobileVisible}/{allSections.length}
+                </span>
+              </dd>
+            </div>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+              <Layers className="size-5" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-3 flex items-center justify-between text-xs font-semibold text-muted">
+            <span>Kiểm soát Desktop & Mobile</span>
+            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </p>
+        </Link>
       </dl>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className={`${ADMIN_CARD} flex flex-col justify-between space-y-5`}>
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-extrabold text-navy">Tình hình xử lý khách hàng</h2>
+              <Link href="/admin/leads" className="text-xs font-bold text-accent hover:text-navy">
+                Xem tất cả →
+              </Link>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {[
+                { label: "Mới tiếp nhận", count: newLeads, barCls: "bg-cta" },
+                { label: "Đã gọi tư vấn", count: contactedLeads, barCls: "bg-accent" },
+                { label: "Đã chốt đơn", count: closedLeads, barCls: "bg-emerald-500" },
+              ].map((row) => (
+                <div key={row.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs font-semibold text-navy">
+                    <span>{row.label}</span>
+                    <span>
+                      {row.count} ({pct(row.count)}%)
+                    </span>
+                  </div>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-surface-alt">
+                    <div
+                      className={`h-full rounded-full ${row.barCls}`}
+                      style={{ width: `${pct(row.count)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 border-t border-line pt-4">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-muted">
+                5 yêu cầu gần nhất
+              </h3>
+              {recentLeads.length === 0 ? (
+                <p className="mt-3 rounded-xl bg-surface-alt px-4 py-5 text-center text-xs text-muted">
+                  Chưa có yêu cầu khách hàng nào trong cơ sở dữ liệu.
+                </p>
+              ) : (
+                <ul className="mt-2.5 divide-y divide-line">
+                  {recentLeads.map((lead) => {
+                    const meta = LEAD_STATUS_META[lead.status] ?? { label: lead.status, cls: "bg-slate-100 text-slate-700" };
+                    return (
+                      <li key={lead.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                        <div className="min-w-0">
+                          <p className="truncate font-bold text-navy">{lead.full_name}</p>
+                          <p className="truncate text-xs text-muted">
+                            {lead.phone} · {lead.interest || "Tư vấn chung"} · {formatDateTimeVi(lead.created_at)}
+                          </p>
+                        </div>
+                        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.cls}`}>
+                          {meta.label}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <Link
+            href="/admin/leads"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-alt px-4 text-xs font-bold text-navy transition-colors hover:border-accent hover:bg-accent-soft"
+          >
+            Mở trang Khách hàng & Đơn hàng
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </section>
+
+        <div className="space-y-6">
+          <section className={ADMIN_CARD}>
+            <h2 className="text-base font-extrabold text-navy">Kho nội dung toàn website</h2>
+            <p className="mt-1 text-xs text-muted">Số lượng dữ liệu hiện có ở từng hạng mục nội dung.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {inventoryItems.map(({ label, count, href, icon: Icon }) => (
+                <Link
+                  key={label}
+                  href={href}
+                  className="rounded-xl border border-line bg-surface-alt p-3.5 transition-colors hover:border-accent hover:bg-accent-soft/60"
+                >
+                  <Icon className="size-4 text-accent" aria-hidden="true" />
+                  <p className="mt-2 text-2xl font-extrabold text-navy">{count}</p>
+                  <p className="mt-0.5 text-xs font-semibold text-muted">{label}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <section className={ADMIN_CARD}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-navy">Nhận diện & Liên hệ đang áp dụng</h2>
+                <p className="mt-1 text-xs text-muted">Tóm tắt nhanh cấu hình hiển thị chung trên website.</p>
+              </div>
+              <Link
+                href="/admin/site-builder?page=branding"
+                className="shrink-0 text-xs font-bold text-accent hover:text-navy"
+              >
+                Chỉnh sửa →
+              </Link>
+            </div>
+            <dl className="mt-4 space-y-2.5 text-xs">
+              <div className="flex flex-col gap-0.5 rounded-xl bg-surface-alt px-3.5 py-2.5">
+                <dt className="font-bold uppercase tracking-wide text-muted">Tiêu đề trang mặc định</dt>
+                <dd className="font-semibold text-navy">{siteTitle}</dd>
+              </div>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="rounded-xl bg-surface-alt px-3.5 py-2.5">
+                  <dt className="font-bold uppercase tracking-wide text-muted">Hotline & Zalo</dt>
+                  <dd className="mt-0.5 font-semibold text-navy">{liveSettings.phone_display}</dd>
+                </div>
+                <div className="rounded-xl bg-surface-alt px-3.5 py-2.5">
+                  <dt className="font-bold uppercase tracking-wide text-muted">Email</dt>
+                  <dd className="mt-0.5 truncate font-semibold text-navy">{liveSettings.email}</dd>
+                </div>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </div>
 
       <section className={ADMIN_CARD}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-extrabold text-navy">Chỉnh sửa nhanh từng trang lớn</h2>
+            <h2 className="text-base font-extrabold text-navy">Xây dựng giao diện & Nội dung dạng Slide</h2>
             <p className="text-xs text-muted">
-              Bấm vào từng trang để mở trình chỉnh sửa trực quan kèm xem trước và bật/tắt khối.
+              Chọn đúng hạng mục để chỉnh sửa từng cụm nội dung trực quan, tải ảnh trực tiếp hoặc gắn link ảnh.
             </p>
           </div>
           <Link
-            href="/admin/pages"
+            href="/admin/site-builder"
             className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-accent hover:text-navy"
           >
-            Mở trình chỉnh sửa đầy đủ
+            Mở trình xây dựng đầy đủ
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-          {QUICK_PAGE_LINKS.map(({ href, label, desc, icon: Icon }) => (
+          {BUILDER_SHORTCUTS.map(({ href, label, desc, icon: Icon }) => (
             <Link
               key={href}
               href={href}
@@ -115,16 +415,14 @@ async function DashboardContent() {
           ))}
         </div>
       </section>
-
-      <LeadsManager initialLeads={leads} />
     </div>
   );
 }
 
-export default function AdminDashboardPage() {
+export default function AdminOverviewPage() {
   return (
-    <Suspense fallback={<AdminPageSkeleton title="Khách hàng & Đơn hàng" />}>
-      <DashboardContent />
+    <Suspense fallback={<AdminPageSkeleton title="Tổng quan toàn website" />}>
+      <OverviewContent />
     </Suspense>
   );
 }

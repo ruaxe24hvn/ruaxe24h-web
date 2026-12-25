@@ -13,7 +13,7 @@ const postSchema = z.object({
   topic: z.string().trim().min(1, "Vui lòng chọn chủ đề.").max(80),
   excerpt: z.string().trim().max(500).default(""),
   content_md: z.string().trim().min(10, "Vui lòng nhập nội dung Markdown bài viết.").max(50000),
-  cover_public_id: z.string().trim().max(240).default(""),
+  cover_public_id: z.string().trim().max(1000).default(""),
   author: z.string().trim().max(100).default("Đội ngũ Rửa xe 24h"),
   read_time_minutes: z.number().int().min(1).max(120).default(5),
   is_roadmap: z.boolean().default(false),
@@ -34,6 +34,8 @@ function revalidatePosts(slug?: string) {
   revalidatePath("/bai-viet/[slug]", "page");
   if (slug) revalidatePath(`/bai-viet/${slug}`);
   revalidatePath("/sitemap.xml");
+  revalidatePath("/admin");
+  revalidatePath("/admin/site-builder");
   revalidatePath("/admin/posts");
   revalidatePath("/admin/pages");
 }

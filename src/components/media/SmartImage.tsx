@@ -37,13 +37,15 @@ export default function SmartImage({
   className = "",
   imgClassName = "object-cover",
 }: SmartImageProps) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const src = publicId?.trim() ?? "";
+  const failed = failedSrc === src;
   const isLocal = src.startsWith("/");
-  const canRenderCld = !failed && src.length > 0 && !isLocal && HAS_CLOUDINARY;
-  const canRenderLocal = !failed && isLocal;
+  const isRemoteUrl = /^https?:\/\//i.test(src);
+  const canRenderDirect = !failed && (isLocal || isRemoteUrl);
+  const canRenderCld = !failed && src.length > 0 && !isLocal && !isRemoteUrl && HAS_CLOUDINARY;
 
-  if (!canRenderCld && !canRenderLocal) {
+  if (!canRenderCld && !canRenderDirect) {
     return (
       <div
         role="img"
@@ -71,14 +73,15 @@ export default function SmartImage({
     <div
       className={`relative overflow-hidden ${fill ? "h-full w-full" : aspectClass} ${className}`.trim()}
     >
-      {canRenderLocal ? (
+      {canRenderDirect ? (
         <Image
           src={src}
           alt={alt}
+          unoptimized={isRemoteUrl}
           {...(fill ? { fill: true } : { width, height })}
           sizes={sizes}
           priority={priority}
-          onError={() => setFailed(true)}
+          onError={() => setFailedSrc(src)}
           className={`h-full w-full ${imgClassName}`.trim()}
         />
       ) : (
@@ -90,7 +93,7 @@ export default function SmartImage({
           priority={priority}
           format="auto"
           quality="auto"
-          onError={() => setFailed(true)}
+          onError={() => setFailedSrc(src)}
           className={`h-full w-full ${imgClassName}`.trim()}
         />
       )}

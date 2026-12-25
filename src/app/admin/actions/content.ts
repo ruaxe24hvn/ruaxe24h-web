@@ -27,6 +27,8 @@ function revalidateContent(table: "stations" | "reviews" | "videos" | "faqs", sc
   revalidatePath("/danh-gia");
   revalidatePath("/lien-he");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/admin");
+  revalidatePath("/admin/site-builder");
   revalidatePath("/admin/content");
   revalidatePath("/admin/pages");
 }

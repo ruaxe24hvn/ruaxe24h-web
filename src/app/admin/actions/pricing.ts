@@ -41,6 +41,8 @@ function revalidatePricing() {
   updateTag("pricing");
   revalidatePath("/san-pham");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/admin");
+  revalidatePath("/admin/site-builder");
   revalidatePath("/admin/pricing");
   revalidatePath("/admin/pages");
 }
