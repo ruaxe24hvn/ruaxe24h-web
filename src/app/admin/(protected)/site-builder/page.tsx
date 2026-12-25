@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
-import SiteBuilderStudio from "@/components/admin/SiteBuilderStudio";
+import EzWashStudio from "@/components/admin/studio/EzWashStudio";
 import { createSupabaseAdmin } from "@/lib/admin-auth";
 import { resolveDepartments, resolveRegionalReps } from "@/lib/contact-helpers";
 import { DEFAULT_PAGE_SECTIONS } from "@/lib/default-data";
@@ -17,8 +17,6 @@ import type {
   FaqItem,
   PageSectionRow,
   Post,
-  PricingAddon,
-  PricingPackage,
   Product,
   Review,
   SiteSettings,
@@ -27,7 +25,7 @@ import type {
 } from "@/types/database";
 
 export const metadata: Metadata = {
-  title: "Giao diện & Nội dung web",
+  title: "EZ Wash Studio",
 };
 
 const DEFAULT_GLOBAL_SECTIONS: readonly PageSectionRow[] = [
@@ -36,7 +34,7 @@ const DEFAULT_GLOBAL_SECTIONS: readonly PageSectionRow[] = [
   { key: "global_floating", page: "global", label: "Nút liên hệ nổi", sort_order: 3, show_desktop: true, show_mobile: true },
 ];
 
-async function SiteBuilderContent({
+async function StudioContent({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string | string[]; tab?: string | string[] }>;
@@ -50,15 +48,13 @@ async function SiteBuilderContent({
 
   const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
   const rawTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
-  const initialPage = rawPage || rawTab || "branding";
+  const initialPage = rawPage || rawTab || "home";
 
   const baseRows: PageSectionRow[] = [...DEFAULT_GLOBAL_SECTIONS, ...DEFAULT_PAGE_SECTIONS];
   const mergedSectionsMap = new Map<string, PageSectionRow>(baseRows.map((row) => [row.key, row]));
 
   let live: SiteSettings = fallbackSettings;
   let products: Product[] = [];
-  let packages: PricingPackage[] = [];
-  let addons: PricingAddon[] = [];
   let posts: Post[] = [];
   let stations: Station[] = [];
   let reviews: Review[] = [];
@@ -70,8 +66,6 @@ async function SiteBuilderContent({
       settingsRes,
       sectionsRes,
       productsRes,
-      packagesRes,
-      addonsRes,
       postsRes,
       stationsRes,
       reviewsRes,
@@ -81,8 +75,6 @@ async function SiteBuilderContent({
       supabase.from("site_settings").select("*").limit(1).maybeSingle(),
       supabase.from("page_sections").select("*").order("sort_order", { ascending: true }),
       supabase.from("products").select("*").order("sort_order", { ascending: true }),
-      supabase.from("pricing_packages").select("*").order("sort_order", { ascending: true }),
-      supabase.from("pricing_addons").select("*").order("sort_order", { ascending: true }),
       supabase.from("posts").select("*").order("created_at", { ascending: false }),
       supabase.from("stations").select("*").order("sort_order", { ascending: true }),
       supabase.from("reviews").select("*").order("sort_order", { ascending: true }),
@@ -102,8 +94,6 @@ async function SiteBuilderContent({
       });
     }
     products = (productsRes.data as Product[] | null) ?? [];
-    packages = (packagesRes.data as PricingPackage[] | null) ?? [];
-    addons = (addonsRes.data as PricingAddon[] | null) ?? [];
     posts = (postsRes.data as Post[] | null) ?? [];
     stations = (stationsRes.data as Station[] | null) ?? [];
     reviews = (reviewsRes.data as Review[] | null) ?? [];
@@ -114,6 +104,7 @@ async function SiteBuilderContent({
   const sections = Array.from(mergedSectionsMap.values()).sort(
     (a, b) => a.sort_order - b.sort_order,
   );
+  const modelsCfg = (mergedSectionsMap.get("home_models")?.config ?? {}) as Record<string, unknown>;
   const socialMap = live.social_links ?? {};
   const heroStats = resolveHeroStats(live).slice(0, 3);
   const pricing = resolvePricingOverview(live).map((p) => ({
@@ -137,9 +128,9 @@ async function SiteBuilderContent({
   }));
 
   return (
-    <SiteBuilderStudio
+    <EzWashStudio
       initialPage={initialPage}
-      branding={{
+      initialDraft={{
         brand_name: live.brand_name,
         brand_tagline: live.brand_tagline,
         site_title: resolveSiteTitle(live),
@@ -151,17 +142,15 @@ async function SiteBuilderContent({
         facebook_url: socialMap.facebook || live.facebook_url || "",
         tiktok_url: socialMap.tiktok || live.tiktok_url || "",
         youtube_url: socialMap.youtube || live.youtube_url || "",
-      }}
-      home={{
         hero_badge: live.hero_badge ?? "",
-        hero_title: live.hero_title ?? "",
         hero_subtitle: live.hero_subtitle ?? "",
         hero_stats: heroStats.map((s) => ({ value: s.value, label: s.label })),
         hero_image_public_id: live.hero_image_public_id ?? "",
         pricing,
-      }}
-      fullPaymentPromo={live.full_payment_promo ?? ""}
-      contact={{
+        full_payment_promo: live.full_payment_promo ?? "",
+        google_rating: live.google_rating ? String(live.google_rating) : "",
+        google_review_count:
+          typeof live.google_review_count === "number" ? String(live.google_review_count) : "",
         phone_display: live.phone_display,
         email: live.email,
         legal_name: live.legal_name,
@@ -175,11 +164,13 @@ async function SiteBuilderContent({
         bank_account_holder: live.bank_account_holder,
         departments,
         regional_reps: regionalReps,
+        models_single_image:
+          typeof modelsCfg.single_image_public_id === "string" ? modelsCfg.single_image_public_id : "",
+        models_chain_image:
+          typeof modelsCfg.chain_image_public_id === "string" ? modelsCfg.chain_image_public_id : "",
       }}
       sections={sections}
       products={products}
-      packages={packages}
-      addons={addons}
       posts={posts}
       stations={stations}
       reviews={reviews}
@@ -195,8 +186,8 @@ export default function AdminSiteBuilderPage({
   searchParams: Promise<{ page?: string | string[]; tab?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<AdminPageSkeleton title="Giao diện & Nội dung web" />}>
-      <SiteBuilderContent searchParams={searchParams} />
+    <Suspense fallback={<AdminPageSkeleton title="EZ Wash Studio" />}>
+      <StudioContent searchParams={searchParams} />
     </Suspense>
   );
 }

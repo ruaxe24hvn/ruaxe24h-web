@@ -5,26 +5,65 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import {
-  Calculator, ExternalLink, FileText, Inbox, Layers, LayoutDashboard, LayoutGrid, LogOut, Menu, Package, X,
+  ExternalLink,
+  FileText,
+  Inbox,
+  Layers,
+  LayoutDashboard,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  Package,
+  ShieldCheck,
+  Users,
+  X,
 } from "lucide-react";
 import { signOutAction } from "@/app/admin/actions/auth";
+import {
+  ALL_ADMIN_PERMISSIONS,
+  hasAdminPermission,
+  type AdminPermission,
+} from "@/lib/admin-permissions";
 import { BRAND } from "@/lib/default-data";
 
-const ADMIN_NAV = [
-  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true },
-  { href: "/admin/leads", label: "Khách hàng & Đơn hàng", icon: Inbox, exact: false },
-  { href: "/admin/site-builder", label: "Giao diện & Nội dung web", icon: Layers, exact: false },
-  { href: "/admin/products", label: "Sản phẩm & Cửa hàng", icon: Package, exact: false },
-  { href: "/admin/pricing", label: "Gói & Tuỳ chọn tính giá", icon: Calculator, exact: false },
-  { href: "/admin/posts", label: "Bài viết", icon: FileText, exact: false },
-  { href: "/admin/content", label: "Điểm lắp · Đánh giá · Video · FAQ", icon: LayoutGrid, exact: false },
-] as const;
+const ADMIN_NAV: ReadonlyArray<{
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  exact: boolean;
+  permission: AdminPermission;
+}> = [
+  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true, permission: "view_overview" },
+  { href: "/admin/leads", label: "Khách hàng & Đơn hàng", icon: Inbox, exact: false, permission: "manage_leads" },
+  { href: "/admin/site-builder", label: "EZ Wash Studio", icon: Layers, exact: false, permission: "manage_site" },
+  { href: "/admin/products", label: "Sản phẩm & Cửa hàng", icon: Package, exact: false, permission: "manage_products" },
+  { href: "/admin/posts", label: "Bài viết", icon: FileText, exact: false, permission: "manage_content" },
+  { href: "/admin/content", label: "Điểm lắp · Đánh giá · Video · FAQ", icon: LayoutGrid, exact: false, permission: "manage_content" },
+  { href: "/admin/users", label: "Tài khoản & Phân quyền", icon: Users, exact: false, permission: "manage_users" },
+];
 
-export default function AdminShell({ userEmail, children }: { userEmail: string; children: ReactNode }) {
+export interface AdminShellProps {
+  userEmail: string;
+  userName?: string;
+  userRoleLabel?: string;
+  permissions?: readonly AdminPermission[];
+  isDirectMode?: boolean;
+  children: ReactNode;
+}
+
+export default function AdminShell({
+  userEmail,
+  userName = "",
+  userRoleLabel = "Quản trị trực tiếp",
+  permissions = ALL_ADMIN_PERMISSIONS,
+  isDirectMode = true,
+  children,
+}: AdminShellProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, startSignOut] = useTransition();
 
+  const visibleNav = ADMIN_NAV.filter((item) => hasAdminPermission(permissions, item.permission));
   const isActive = (href: string, exact: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -35,7 +74,7 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
           <Image src={BRAND.logo} alt={BRAND.name} width={36} height={36} className="size-9 rounded-lg" />
           <span className="leading-tight">
             <span className="block text-sm font-extrabold">Rửa xe <span className="text-cta">24h</span></span>
-            <span className="block text-[11px] font-semibold uppercase tracking-wide text-accent">Quản trị hệ thống</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-accent">EZ Wash Admin</span>
           </span>
         </Link>
         <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Đóng menu quản trị" className="tap-target rounded-lg text-white hover:bg-navy-light lg:hidden">
@@ -45,7 +84,7 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
 
       <nav aria-label="Menu quản trị" className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="space-y-1">
-          {ADMIN_NAV.map(({ href, label, icon: Icon, exact }) => {
+          {visibleNav.map(({ href, label, icon: Icon, exact }) => {
             const active = isActive(href, exact);
             return (
               <li key={href}>
@@ -67,7 +106,18 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
       </nav>
 
       <div className="space-y-2 border-t border-navy-light p-3">
-        {userEmail ? <p className="truncate px-2 text-xs text-slate-300" title={userEmail}>{userEmail}</p> : null}
+        <div className="rounded-xl bg-navy-light/80 px-3 py-2">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-accent">
+            <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{userRoleLabel}</span>
+          </p>
+          {userName || userEmail ? (
+            <p className="mt-0.5 truncate text-xs text-slate-200" title={userEmail || userName}>
+              {userName || userEmail}
+            </p>
+          ) : null}
+        </div>
+
         <a
           href="/"
           target="_blank"
@@ -77,7 +127,8 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
           <ExternalLink className="size-4" aria-hidden="true" />
           Xem trang web
         </a>
-        {userEmail ? (
+
+        {!isDirectMode && userEmail ? (
           <button
             type="button"
             disabled={signingOut}
@@ -106,12 +157,12 @@ export default function AdminShell({ userEmail, children }: { userEmail: string;
           <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Mở menu quản trị" aria-expanded={drawerOpen} className="tap-target rounded-lg text-navy hover:bg-surface-alt">
             <Menu className="size-6" aria-hidden="true" />
           </button>
-          <span className="text-sm font-extrabold text-navy">Quản trị Rửa xe 24h</span>
+          <span className="text-sm font-extrabold text-navy">EZ Wash Admin</span>
           <a href="/" target="_blank" rel="noopener noreferrer" aria-label="Xem trang web" className="tap-target rounded-lg text-navy hover:bg-surface-alt">
             <ExternalLink className="size-5 text-accent" aria-hidden="true" />
           </a>
         </header>
-        <div className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-6 lg:p-8">{children}</div>
+        <div className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6 lg:p-8">{children}</div>
       </div>
     </div>
   );

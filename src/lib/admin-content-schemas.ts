@@ -42,7 +42,7 @@ export const videoSchema = z.object({
 
 export const faqSchema = z.object({
   id: z.string().trim().optional(),
-  scope: z.enum(["home", "product", "shop", "reviews", "contact"]),
+  scope: z.enum(["home", "product", "shop"]),
   question: z.string().trim().min(5, "Vui lòng nhập câu hỏi.").max(300),
   answer: z.string().trim().min(5, "Vui lòng nhập câu trả lời.").max(2000),
   is_active: z.boolean().default(true),

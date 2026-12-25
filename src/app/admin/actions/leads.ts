@@ -12,7 +12,7 @@ const leadStatusSchema = z.object({
 export type LeadStatus = z.infer<typeof leadStatusSchema>["status"];
 
 export async function updateLeadStatusAction(id: string, status: LeadStatus): Promise<ActionResult> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_leads");
   if (!auth.ok) return auth;
 
   const parsed = leadStatusSchema.safeParse({ id, status });
@@ -33,7 +33,7 @@ export async function updateLeadStatusAction(id: string, status: LeadStatus): Pr
 }
 
 export async function deleteLeadAction(id: string): Promise<ActionResult> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_leads");
   if (!auth.ok) return auth;
 
   if (!id.trim()) return { ok: false, message: "Thiếu mã khách hàng cần xóa." };

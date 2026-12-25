@@ -67,6 +67,8 @@ const settingsSchema = z.object({
   site_title: z.string().trim().max(160).default(""),
   site_title_template: z.string().trim().max(160).default(""),
   favicon_public_id: z.string().trim().max(1000).default(""),
+  google_rating: z.number().min(1, "Điểm đánh giá từ 1 đến 5.").max(5, "Điểm đánh giá tối đa 5.").nullable().optional(),
+  google_review_count: z.number().int().min(0).max(100000).nullable().optional(),
 });
 
 const settingsPatchSchema = settingsSchema.partial();
@@ -103,7 +105,7 @@ function readExistingSocialLinks(row: unknown): Record<string, string | null> {
 }
 
 export async function updateSiteSettingsAction(raw: SiteSettingsInput): Promise<ActionResult> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_site");
   if (!auth.ok) return auth;
 
   const parsed = settingsSchema.safeParse(raw);
@@ -189,7 +191,7 @@ export async function updateSiteSettingsAction(raw: SiteSettingsInput): Promise<
 export async function updateSiteSettingsPatchAction(
   raw: SiteSettingsPatchInput,
 ): Promise<ActionResult> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_site");
   if (!auth.ok) return auth;
 
   const parsed = settingsPatchSchema.safeParse(raw);
@@ -247,6 +249,8 @@ export async function updateSiteSettingsPatchAction(
   if (d.site_title !== undefined) payload.site_title = nullIfBlank(d.site_title);
   if (d.site_title_template !== undefined) payload.site_title_template = nullIfBlank(d.site_title_template);
   if (d.favicon_public_id !== undefined) payload.favicon_public_id = nullIfBlank(d.favicon_public_id);
+  if (d.google_rating !== undefined) payload.google_rating = d.google_rating;
+  if (d.google_review_count !== undefined) payload.google_review_count = d.google_review_count;
 
   if (d.zalo_url !== undefined) payload.zalo_url = d.zalo_url;
   if (d.facebook_url !== undefined) payload.facebook_url = nullIfBlank(d.facebook_url);

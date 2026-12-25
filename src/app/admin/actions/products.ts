@@ -46,7 +46,7 @@ function revalidateProducts(slug?: string) {
 }
 
 export async function saveProductAction(raw: ProductInput): Promise<ActionResult<Product>> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_products");
   if (!auth.ok) return auth;
 
   const parsed = productSchema.safeParse(raw);
@@ -106,7 +106,7 @@ export async function saveProductAction(raw: ProductInput): Promise<ActionResult
 }
 
 export async function deleteProductAction(id: string, slug?: string): Promise<ActionResult> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_products");
   if (!auth.ok) return auth;
   if (!id.trim()) return { ok: false, message: "Thiếu mã sản phẩm cần xóa." };
 

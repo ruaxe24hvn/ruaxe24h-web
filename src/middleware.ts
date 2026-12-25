@@ -9,8 +9,13 @@ export function middleware(request: NextRequest) {
   const isLoginRoute =
     pathname === LOGIN_PATH || pathname.startsWith(`${LOGIN_PATH}/`);
 
-  // Bỏ qua bước nhập tài khoản/mật khẩu: nếu truy cập /admin/login thì đưa thẳng vào trang quản trị.
+  // Bỏ qua bước đăng nhập mặc định; riêng ?mode=signin mở form đăng nhập cho tài khoản nhân sự.
   if (isLoginRoute) {
+    if (request.nextUrl.searchParams.get("mode") === "signin") {
+      const loginResponse = NextResponse.next({ request });
+      loginResponse.headers.set("Cache-Control", PRIVATE_CACHE_CONTROL);
+      return loginResponse;
+    }
     const safeNext = resolveSafeAdminNext(
       request.nextUrl.searchParams.get("next"),
     );

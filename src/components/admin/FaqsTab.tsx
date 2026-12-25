@@ -11,8 +11,6 @@ const FAQ_SCOPES: ReadonlyArray<{ key: FaqInput["scope"]; label: string }> = [
   { key: "home", label: "Trang chủ" },
   { key: "product", label: "Sản phẩm" },
   { key: "shop", label: "Cửa hàng" },
-  { key: "reviews", label: "Đánh giá" },
-  { key: "contact", label: "Liên hệ" },
 ];
 
 export default function FaqsTab({

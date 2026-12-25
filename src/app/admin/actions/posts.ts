@@ -41,7 +41,7 @@ function revalidatePosts(slug?: string) {
 }
 
 export async function savePostAction(raw: PostInput): Promise<ActionResult<Post>> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_content");
   if (!auth.ok) return auth;
 
   const parsed = postSchema.safeParse(raw);
@@ -86,7 +86,7 @@ export async function savePostAction(raw: PostInput): Promise<ActionResult<Post>
 }
 
 export async function deletePostAction(id: string, slug?: string): Promise<ActionResult> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_content");
   if (!auth.ok) return auth;
   if (!id.trim()) return { ok: false, message: "Thiếu mã bài viết cần xóa." };
 

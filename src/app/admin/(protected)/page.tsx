@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   ArrowRight,
-  Calculator,
   FileText,
   Globe,
   HelpCircle,
@@ -19,8 +18,10 @@ import {
   Sparkles,
   Star,
   Store,
+  Users,
   Video,
 } from "lucide-react";
+import { loadAdminAccounts } from "@/app/admin/actions/users";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
 import { createSupabaseAdmin } from "@/lib/admin-auth";
 import { ADMIN_CARD, formatDateTimeVi } from "@/lib/admin-helpers";
@@ -45,21 +46,22 @@ const LEAD_STATUS_META: Record<string, { label: string; cls: string }> = {
   closed: { label: "Đã chốt", cls: "bg-emerald-50 text-emerald-800" },
 };
 
-const BUILDER_SHORTCUTS = [
-  { href: "/admin/site-builder?page=branding", label: "Thương hiệu & SEO", desc: "Favicon, title, MXH", icon: Globe },
-  { href: "/admin/site-builder?page=home", label: "Trang chủ", desc: "Hero, chỉ số, bảng giá", icon: Home },
-  { href: "/admin/site-builder?page=product", label: "Sản phẩm", desc: "Ưu đãi & gói BlinkPay", icon: Sparkles },
-  { href: "/admin/site-builder?page=shop", label: "Cửa hàng", desc: "Danh mục thiết bị", icon: Store },
-  { href: "/admin/site-builder?page=blog", label: "Bài viết", desc: "Tin tức & lộ trình đọc", icon: FileText },
-  { href: "/admin/site-builder?page=reviews", label: "Đánh giá", desc: "Điểm lắp, video, FAQ", icon: Star },
-  { href: "/admin/site-builder?page=contact", label: "Liên hệ", desc: "Hotline, ngân hàng, đội ngũ", icon: Phone },
+const STUDIO_SHORTCUTS = [
+  { href: "/admin/site-builder?page=branding", label: "Nhận diện & SEO", desc: "Favicon, title, MXH", icon: Globe },
+  { href: "/admin/site-builder?page=home", label: "Trang chủ", desc: "Hero, mô hình, bảng giá", icon: Home },
+  { href: "/admin/site-builder?page=product", label: "Sản phẩm", desc: "Cấu hình & ưu đãi", icon: Sparkles },
+  { href: "/admin/site-builder?page=shop", label: "Cửa hàng", desc: "Thiết bị & linh kiện", icon: Store },
+  { href: "/admin/site-builder?page=blog", label: "Bài viết", desc: "Cẩm nang & lộ trình", icon: FileText },
+  { href: "/admin/site-builder?page=reviews", label: "Đánh giá", desc: "Google, video, điểm lắp", icon: Star },
+  { href: "/admin/site-builder?page=contact", label: "Liên hệ", desc: "NAP, STK, đội ngũ", icon: Phone },
 ] as const;
 
 async function OverviewContent() {
   await connection();
-  const [fallbackSettings, supabase] = await Promise.all([
+  const [fallbackSettings, supabase, accountsState] = await Promise.all([
     getSiteSettings(),
     createSupabaseAdmin(),
+    loadAdminAccounts(),
   ]);
 
   let liveSettings: SiteSettings = fallbackSettings;
@@ -68,8 +70,6 @@ async function OverviewContent() {
   let productsActive = 0;
   let postsTotal = 0;
   let postsPublished = 0;
-  let packagesTotal = 0;
-  let addonsTotal = 0;
   let stationsCount = 0;
   let reviewsCount = 0;
   let videosCount = 0;
@@ -86,8 +86,6 @@ async function OverviewContent() {
       prodActiveRes,
       postTotalRes,
       postPubRes,
-      pkgRes,
-      addonRes,
       stationRes,
       reviewRes,
       videoRes,
@@ -104,12 +102,10 @@ async function OverviewContent() {
       supabase.from("products").select("id", { count: "exact", head: true }).eq("is_active", true),
       supabase.from("posts").select("id", { count: "exact", head: true }),
       supabase.from("posts").select("id", { count: "exact", head: true }).eq("is_published", true),
-      supabase.from("pricing_packages").select("id", { count: "exact", head: true }),
-      supabase.from("pricing_addons").select("id", { count: "exact", head: true }),
       supabase.from("stations").select("id", { count: "exact", head: true }),
       supabase.from("reviews").select("id", { count: "exact", head: true }),
       supabase.from("videos").select("id", { count: "exact", head: true }),
-      supabase.from("faqs").select("id", { count: "exact", head: true }),
+      supabase.from("faqs").select("id", { count: "exact", head: true }).in("scope", ["home", "product", "shop"]),
       supabase.from("page_sections").select("key, page, label, sort_order, show_desktop, show_mobile"),
     ]);
 
@@ -121,8 +117,6 @@ async function OverviewContent() {
     productsActive = prodActiveRes.count ?? 0;
     postsTotal = postTotalRes.count ?? 0;
     postsPublished = postPubRes.count ?? 0;
-    packagesTotal = pkgRes.count ?? 0;
-    addonsTotal = addonRes.count ?? 0;
     stationsCount = stationRes.count ?? 0;
     reviewsCount = reviewRes.count ?? 0;
     videosCount = videoRes.count ?? 0;
@@ -154,9 +148,9 @@ async function OverviewContent() {
     { label: "Điểm vận hành", count: stationsCount, href: "/admin/content", icon: MapPin },
     { label: "Đánh giá khách", count: reviewsCount, href: "/admin/content", icon: Star },
     { label: "Video YouTube", count: videosCount, href: "/admin/content", icon: Video },
-    { label: "Câu hỏi FAQ", count: faqsCount, href: "/admin/content", icon: HelpCircle },
-    { label: "Gói BlinkPay", count: packagesTotal, href: "/admin/pricing", icon: Sparkles },
-    { label: "Tùy chọn giá", count: addonsTotal, href: "/admin/pricing", icon: Calculator },
+    { label: "FAQ (3 trang)", count: faqsCount, href: "/admin/content", icon: HelpCircle },
+    { label: "Sản phẩm", count: productsTotal, href: "/admin/products", icon: Package },
+    { label: "Tài khoản quản trị", count: accountsState.accounts.length, href: "/admin/users", icon: Users },
   ];
 
   const siteTitle = resolveSiteTitle(liveSettings);
@@ -167,16 +161,22 @@ async function OverviewContent() {
         <div>
           <h1 className="text-2xl font-extrabold text-navy">Tổng quan toàn website</h1>
           <p className="mt-1 text-sm text-muted">
-            Theo dõi nhanh số liệu khách hàng, kho nội dung, sản phẩm và trạng thái hiển thị toàn hệ thống ruaxe24h.vn.
+            Toàn bộ số liệu bên dưới phản ánh đúng các bảng dữ liệu đang hoạt động trên các trang chính của ruaxe24h.vn.
           </p>
         </div>
-        <Link
-          href="/admin/site-builder"
-          className="btn-cta text-sm"
-        >
-          <Layers className="size-4" aria-hidden="true" />
-          Mở Giao diện & Nội dung web
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/users"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-bold text-navy hover:border-accent hover:bg-accent-soft"
+          >
+            <Users className="size-4 text-accent" aria-hidden="true" />
+            Phân quyền
+          </Link>
+          <Link href="/admin/site-builder" className="btn-cta text-sm">
+            <Layers className="size-4" aria-hidden="true" />
+            Mở EZ Wash Studio
+          </Link>
+        </div>
       </div>
 
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -210,7 +210,7 @@ async function OverviewContent() {
             </span>
           </div>
           <p className="mt-3 flex items-center justify-between text-xs font-semibold text-muted">
-            <span>Đang hiển thị trên Cửa hàng</span>
+            <span>Dùng cho cả /san-pham & /cua-hang</span>
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </p>
         </Link>
@@ -254,7 +254,7 @@ async function OverviewContent() {
             </span>
           </div>
           <p className="mt-3 flex items-center justify-between text-xs font-semibold text-muted">
-            <span>Kiểm soát Desktop & Mobile</span>
+            <span>Kiểm soát trong EZ Wash Studio</span>
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </p>
         </Link>
@@ -294,9 +294,7 @@ async function OverviewContent() {
             </div>
 
             <div className="mt-5 border-t border-line pt-4">
-              <h3 className="text-xs font-bold uppercase tracking-wide text-muted">
-                5 yêu cầu gần nhất
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wide text-muted">5 yêu cầu gần nhất</h3>
               {recentLeads.length === 0 ? (
                 <p className="mt-3 rounded-xl bg-surface-alt px-4 py-5 text-center text-xs text-muted">
                   Chưa có yêu cầu khách hàng nào trong cơ sở dữ liệu.
@@ -335,8 +333,8 @@ async function OverviewContent() {
 
         <div className="space-y-6">
           <section className={ADMIN_CARD}>
-            <h2 className="text-base font-extrabold text-navy">Kho nội dung toàn website</h2>
-            <p className="mt-1 text-xs text-muted">Số lượng dữ liệu hiện có ở từng hạng mục nội dung.</p>
+            <h2 className="text-base font-extrabold text-navy">Kho dữ liệu đang dùng trên web</h2>
+            <p className="mt-1 text-xs text-muted">Đã loại bỏ các mục thừa không còn hiển thị trên trang chính.</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {inventoryItems.map(({ label, count, href, icon: Icon }) => (
                 <Link
@@ -356,7 +354,7 @@ async function OverviewContent() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-base font-extrabold text-navy">Nhận diện & Liên hệ đang áp dụng</h2>
-                <p className="mt-1 text-xs text-muted">Tóm tắt nhanh cấu hình hiển thị chung trên website.</p>
+                <p className="mt-1 text-xs text-muted">Tóm tắt cấu hình SEO & NAP hiện tại.</p>
               </div>
               <Link
                 href="/admin/site-builder?page=branding"
@@ -388,21 +386,21 @@ async function OverviewContent() {
       <section className={ADMIN_CARD}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-extrabold text-navy">Xây dựng giao diện & Nội dung dạng Slide</h2>
+            <h2 className="text-base font-extrabold text-navy">Lối tắt EZ Wash Studio theo từng trang chính</h2>
             <p className="text-xs text-muted">
-              Chọn đúng hạng mục để chỉnh sửa từng cụm nội dung trực quan, tải ảnh trực tiếp hoặc gắn link ảnh.
+              Bấm vào đúng trang để mở Live Preview Desktop/Mobile và chỉnh sửa trực tiếp từng khối.
             </p>
           </div>
           <Link
             href="/admin/site-builder"
             className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-accent hover:text-navy"
           >
-            Mở trình xây dựng đầy đủ
+            Mở EZ Wash Studio
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-          {BUILDER_SHORTCUTS.map(({ href, label, desc, icon: Icon }) => (
+          {STUDIO_SHORTCUTS.map(({ href, label, desc, icon: Icon }) => (
             <Link
               key={href}
               href={href}

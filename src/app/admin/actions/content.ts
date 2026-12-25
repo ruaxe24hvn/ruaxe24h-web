@@ -34,7 +34,7 @@ function revalidateContent(table: "stations" | "reviews" | "videos" | "faqs", sc
 }
 
 export async function saveStationAction(raw: StationInput): Promise<ActionResult<Station>> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_content");
   if (!auth.ok) return auth;
   const parsed = stationSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ." };
@@ -64,7 +64,7 @@ export async function saveStationAction(raw: StationInput): Promise<ActionResult
 }
 
 export async function saveReviewAction(raw: ReviewInput): Promise<ActionResult<Review>> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_content");
   if (!auth.ok) return auth;
   const parsed = reviewSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ." };
@@ -84,7 +84,7 @@ export async function saveReviewAction(raw: ReviewInput): Promise<ActionResult<R
 }
 
 export async function saveVideoAction(raw: VideoInput): Promise<ActionResult<VideoItem>> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_content");
   if (!auth.ok) return auth;
   const parsed = videoSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ." };
@@ -106,7 +106,7 @@ export async function saveVideoAction(raw: VideoInput): Promise<ActionResult<Vid
 }
 
 export async function saveFaqAction(raw: FaqInput): Promise<ActionResult<FaqItem>> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_content");
   if (!auth.ok) return auth;
   const parsed = faqSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Dữ liệu chưa hợp lệ." };
@@ -128,7 +128,7 @@ export async function deleteContentItemAction(
   id: string,
   scope?: string,
 ): Promise<ActionResult> {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin("manage_content");
   if (!auth.ok) return auth;
   const { error } = await auth.supabase.from(table).delete().eq("id", id);
   if (error) return { ok: false, message: formatDbError(error, "Không thể xóa mục đã chọn.") };
