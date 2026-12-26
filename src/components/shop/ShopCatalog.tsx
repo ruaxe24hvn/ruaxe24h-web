@@ -3,6 +3,12 @@
 import { ArrowUpDown, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import ShopProductCard from "@/components/shop/ShopProductCard";
 import { SHOP_CATEGORIES, SHOP_QUICK_KEYWORDS, getShopCategoryLabel } from "@/lib/shop-helpers";
+import { getShopCatalogDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { Product } from "@/types/database";
 
 export type ShopSortMode = "featured" | "newest" | "price_asc" | "price_desc";
@@ -21,6 +27,9 @@ export interface ShopCatalogProps {
   onSortChange: (mode: ShopSortMode) => void;
   onPriceFilterChange: (filter: ShopPriceFilter) => void;
   onResetFilters: () => void;
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
 }
 
 const PRICE_FILTER_LABELS: Record<ShopPriceFilter, string> = {
@@ -42,27 +51,41 @@ export default function ShopCatalog({
   onSortChange,
   onPriceFilterChange,
   onResetFilters,
+  overrides,
+  onSelectField,
+  activeField,
 }: ShopCatalogProps) {
   const trimmedQuery = searchQuery.trim();
   const hasActiveFilters =
     selectedCategory !== "all" || trimmedQuery.length > 0 || priceFilter !== "all";
+  const data = mergeSectionData(getShopCatalogDefaultData(), overrides);
+  const headerAttr = studioEditAttr(onSelectField, "header", activeField);
+  const searchAttr = studioEditAttr(onSelectField, "search", activeField);
 
   return (
     <div className="bg-surface-alt py-14 md:py-20">
       <div className="container-site">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div>
+          <div
+            className={headerAttr.className}
+            onClick={headerAttr.onClick}
+            title={headerAttr.title}
+            data-studio-field={headerAttr["data-studio-field"]}
+          >
             <p className="eyebrow-pill bg-accent-soft text-navy">
               <SlidersHorizontal className="size-4 text-accent" aria-hidden="true" />
               Hiển thị {filteredProducts.length} / {totalCount} thiết bị
             </p>
-            <h2 className="heading-section mt-4 text-navy">
-              DANH MỤC THIẾT BỊ CỬA HÀNG
-            </h2>
+            <h2 className="heading-section mt-4 text-navy">{data.title}</h2>
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="relative flex-1 sm:flex-initial">
+            <div
+              className={`relative flex-1 sm:flex-initial ${searchAttr.className}`}
+              onClick={searchAttr.onClick}
+              title={searchAttr.title}
+              data-studio-field={searchAttr["data-studio-field"]}
+            >
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted"
                 aria-hidden="true"
@@ -71,7 +94,7 @@ export default function ShopCatalog({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Tìm tên, thông số, SKU..."
+                placeholder={data.searchPlaceholder}
                 aria-label="Tìm theo tên, thông số kỹ thuật hoặc mã SKU"
                 className="min-h-11 w-full rounded-xl border border-line bg-white pl-10 pr-9 text-sm text-ink placeholder:text-slate-500 focus:border-accent focus:outline-none sm:w-64"
               />
@@ -136,7 +159,7 @@ export default function ShopCatalog({
                 : "border border-line bg-white text-navy hover:border-navy hover:bg-accent-soft"
             }`}
           >
-            <span>Tất cả</span>
+            <span>{data.allTabLabel}</span>
             <span
               className={`rounded-full px-2 py-0.5 text-xs ${
                 selectedCategory === "all" ? "bg-cta text-navy" : "bg-surface-alt text-muted"
@@ -214,7 +237,7 @@ export default function ShopCatalog({
               className="inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 font-bold text-navy underline hover:text-cta-hover"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
-              Đặt lại bộ lọc
+              {data.resetLabel}
             </button>
           </div>
         ) : null}
@@ -222,10 +245,10 @@ export default function ShopCatalog({
         {filteredProducts.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-line bg-white p-8 text-center md:p-12">
             <p className="text-lg font-extrabold text-navy">
-              Không tìm thấy thiết bị khớp bộ lọc hiện tại
+              {data.emptyTitle}
             </p>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted">
-              Thử bỏ dấu tiếng Việt, tìm theo mã dòng máy (ví dụ: BlinkPay, 3 pha, bọt tuyết) hoặc xem toàn bộ danh mục bên dưới.
+              {data.emptyDescription}
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               {SHOP_QUICK_KEYWORDS.slice(0, 4).map((kw) => (

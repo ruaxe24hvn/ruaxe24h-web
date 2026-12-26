@@ -2,12 +2,18 @@ import Link from "next/link";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import SmartImage from "@/components/media/SmartImage";
 import { formatVnd } from "@/lib/page-helpers";
-import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+import { sanitizeStudioHref } from "@/lib/studio/schema";
+import { getProductAccessoriesDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { Product } from "@/types/database";
 
 export interface AccessoriesSectionProps {
   products: readonly Product[];
-  overrides?: Record<string, string>;
+  overrides?: SystemSectionOverrides;
   onSelectField?: (fieldKey: string) => void;
   activeField?: string | null;
 }
@@ -19,22 +25,8 @@ export default function AccessoriesSection({
   activeField,
 }: AccessoriesSectionProps) {
   const featured = products.slice(0, 3);
-  const eyebrow = pickOverride(overrides, "eyebrow", "Thiết bị & phụ kiện đồng bộ");
-  const title = pickOverride(overrides, "title", "PHỤ KIỆN & VẬT TƯ NỔI BẬT");
-  const description = pickOverride(
-    overrides,
-    "description",
-    "Đầy đủ thiết bị thay thế, linh kiện và phụ kiện chính hãng giúp điểm rửa xe vận hành bền bỉ liên tục.",
-  );
-  const shopCardTitle = pickOverride(overrides, "shopCardTitle", "KHÁM PHÁ CỬA HÀNG THIẾT BỊ");
-  const shopCardDesc = pickOverride(
-    overrides,
-    "shopCardDescription",
-    "Xem đầy đủ máy cao áp, bình bọt tuyết, súng phun, dây bố thép và phụ kiện rửa xe tự phục vụ.",
-  );
-  const shopCtaLabel = pickOverride(overrides, "shopCtaLabel", "Vào cửa hàng");
-  const shopCtaHref = pickOverride(overrides, "shopCtaHref", "/cua-hang");
-
+  const data = mergeSectionData(getProductAccessoriesDefaultData(), overrides);
+  const shopCtaHref = sanitizeStudioHref(data.shopCtaHref, "/cua-hang");
   const headerEdit = studioEditAttr(onSelectField, "header", activeField);
   const shopCardEdit = studioEditAttr(onSelectField, "shop_card", activeField);
 
@@ -44,13 +36,13 @@ export default function AccessoriesSection({
         <div {...headerEdit} className={`max-w-2xl ${headerEdit.className}`.trim()}>
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <ShoppingBag className="size-4 text-accent" aria-hidden="true" />
-            {eyebrow}
+            {data.eyebrow}
           </p>
           <h2 className="heading-section mt-4 text-navy">
-            {title}
+            {data.title}
           </h2>
           <p className="mt-4 text-base leading-[1.7] text-muted">
-            {description}
+            {data.description}
           </p>
         </div>
 
@@ -102,13 +94,13 @@ export default function AccessoriesSection({
               <span className="inline-flex size-11 items-center justify-center rounded-xl bg-navy-light text-cta">
                 <ShoppingBag className="size-5" aria-hidden="true" />
               </span>
-              <h3 className="mt-5 text-xl font-extrabold uppercase">{shopCardTitle}</h3>
+              <h3 className="mt-5 text-xl font-extrabold uppercase">{data.shopCardTitle}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-200">
-                {shopCardDesc}
+                {data.shopCardDescription}
               </p>
             </div>
             <Link href={shopCtaHref} className="btn-cta mt-6 w-full">
-              {shopCtaLabel}
+              {data.shopCtaLabel}
               <ArrowRight className="size-5" aria-hidden="true" />
             </Link>
           </li>

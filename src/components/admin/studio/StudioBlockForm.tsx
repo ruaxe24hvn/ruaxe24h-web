@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
   ChevronRight,
   Copy,
+  ExternalLink,
   Monitor,
   Plus,
   RotateCcw,
@@ -13,6 +15,11 @@ import {
   Trash2,
 } from "lucide-react";
 import ImageUploader from "@/components/admin/ImageUploader";
+import {
+  getInitialListItems,
+  SystemFieldInput,
+  SystemListAccordionEditor,
+} from "@/components/admin/studio/SystemOverrideFields";
 import { ADMIN_INPUT, ADMIN_LABEL } from "@/lib/admin-helpers";
 import { getBlockDisplayMeta, getBlockSections } from "@/lib/studio/registry";
 import {
@@ -25,12 +32,18 @@ import {
   type StudioProcessTheme,
   type StudioSurfaceTheme,
 } from "@/lib/studio/schema";
-import { SYSTEM_SECTION_META } from "@/lib/studio/system-sections";
+import { getSystemSectionDefaultData } from "@/lib/studio/system-defaults";
+import {
+  SYSTEM_SECTION_META,
+  type StudioOverrideValue,
+  type StudioSystemData,
+} from "@/lib/studio/system-sections";
 
 interface StudioBlockFormProps {
   block: StudioBlock;
   slideIndex: number;
   activeSection: string | null;
+  systemData: StudioSystemData;
   onSelectSection: (sectionKey: string | null) => void;
   onChange: (next: StudioBlock) => void;
   onDuplicate: () => void;
@@ -126,15 +139,21 @@ export default function StudioBlockForm({
   block,
   slideIndex,
   activeSection,
+  systemData,
   onSelectSection,
   onChange,
   onDuplicate,
   onDelete,
 }: StudioBlockFormProps) {
   const meta = getBlockDisplayMeta(block);
-  const sections = getBlockSections(block);
-  const currentSectionDef = activeSection
-    ? sections.find((s) => s.key === activeSection) ?? null
+  const sections = getBlockSections(block, systemData);
+
+  const [parsedGroupKey, rawItemIdx] = activeSection ? activeSection.split(":") : [null, undefined];
+  const numericIdx = rawItemIdx !== undefined ? Number(rawItemIdx) : NaN;
+  const targetItemIndex = Number.isInteger(numericIdx) && numericIdx >= 0 ? numericIdx : null;
+
+  const currentSectionDef = parsedGroupKey
+    ? sections.find((s) => s.key === parsedGroupKey) ?? null
     : null;
 
   function renderSectionFields(sectionKey: string) {
@@ -144,9 +163,11 @@ export default function StudioBlockForm({
         const group = sectionMeta.groups.find((g) => g.key === sectionKey);
         if (!group) return null;
         const ov = block.props.overrides;
-        const updateOverride = (key: string, value: string) => {
+        const defaults = getSystemSectionDefaultData(block.props.sectionKey, systemData);
+
+        const setOverrideKey = (key: string, value: StudioOverrideValue | null) => {
           const nextOverrides = { ...ov };
-          if (value === "") {
+          if (value === null) {
             delete nextOverrides[key];
           } else {
             nextOverrides[key] = value;
@@ -157,84 +178,53 @@ export default function StudioBlockForm({
           });
         };
 
+        if (group.list) {
+          const { defaultItems, effectiveItems, isOverridden } = getInitialListItems(
+            block.props.sectionKey,
+            group.list.overrideKey,
+            systemData,
+            ov,
+          );
+          const listKey = group.list.overrideKey;
+          return (
+            <SystemListAccordionEditor
+              key={`${block.id}-${group.key}-${targetItemIndex ?? "default"}`}
+              sectionKey={block.props.sectionKey}
+              groupKey={group.key}
+              list={group.list}
+              defaultItems={defaultItems}
+              items={effectiveItems}
+              isOverridden={isOverridden}
+              initialExpandedIndex={targetItemIndex ?? 0}
+              onUpdateItems={(nextItems) => {
+                setOverrideKey(listKey, nextItems);
+              }}
+            />
+          );
+        }
+
         return (
           <div className="space-y-3.5">
             <p className="rounded-xl border border-accent/30 bg-accent-soft/70 px-3 py-2 text-[11px] leading-relaxed text-navy">
-              Để trống bất kỳ ô nào để giữ nguyên 100% nội dung gốc trên trang công khai.
+              Ô nhập hiển thị sẵn nội dung mặc định hiện tại trên web. Bấm <strong>Mặc định</strong> để khôi phục bất kỳ trường nào về gốc.
             </p>
             {group.fields.map((field) => {
               const fieldId = `bf-sys-${block.props.sectionKey.replace(/\./g, "-")}-${field.key}`;
-              const value = ov[field.key] ?? "";
-              const hasCustom = value.trim().length > 0;
-
-              if (field.type === "image") {
-                return (
-                  <div key={field.key} className="space-y-1.5">
-                    {hasCustom ? (
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() => updateOverride(field.key, "")}
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold text-accent hover:bg-accent-soft"
-                        >
-                          <RotateCcw className="size-3" aria-hidden="true" />
-                          Khôi phục ảnh gốc
-                        </button>
-                      </div>
-                    ) : null}
-                    <ImageUploader
-                      label={field.label}
-                      value={value}
-                      onChange={(nextUrl) => updateOverride(field.key, nextUrl)}
-                      folder={field.folder || "ruaxe24h/studio"}
-                      aspectClass={field.aspectClass || "aspect-[4/3]"}
-                      hint={field.hint || "Để trống để giữ nguyên ảnh gốc của trang."}
-                    />
-                  </div>
-                );
-              }
+              const isOverridden = Object.prototype.hasOwnProperty.call(ov, field.key);
+              const displayValue = isOverridden ? ov[field.key] : defaults[field.key];
 
               return (
-                <div key={field.key}>
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <label htmlFor={fieldId} className="text-xs font-bold text-navy">
-                      {field.label}
-                    </label>
-                    {hasCustom ? (
-                      <button
-                        type="button"
-                        onClick={() => updateOverride(field.key, "")}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold text-accent hover:bg-accent-soft"
-                      >
-                        <RotateCcw className="size-3" aria-hidden="true" />
-                        Mặc định
-                      </button>
-                    ) : null}
-                  </div>
-                  {field.type === "textarea" ? (
-                    <textarea
-                      id={fieldId}
-                      rows={3}
-                      value={value}
-                      onChange={(e) => updateOverride(field.key, e.target.value)}
-                      placeholder={field.placeholder || "Để trống để dùng nội dung mặc định gốc"}
-                      className={ADMIN_INPUT}
-                    />
-                  ) : (
-                    <input
-                      id={fieldId}
-                      value={value}
-                      onChange={(e) => updateOverride(field.key, e.target.value)}
-                      placeholder={field.placeholder || "Để trống để dùng nội dung mặc định gốc"}
-                      className={
-                        field.type === "href" ? `${COMPACT_INPUT} font-mono text-xs` : COMPACT_INPUT
-                      }
-                    />
-                  )}
-                  {field.hint ? (
-                    <p className="mt-1 text-[11px] leading-relaxed text-muted">{field.hint}</p>
-                  ) : null}
-                </div>
+                <SystemFieldInput
+                  key={field.key}
+                  id={fieldId}
+                  field={field}
+                  value={displayValue}
+                  isOverridden={isOverridden}
+                  onChange={(nextVal) => {
+                    setOverrideKey(field.key, nextVal);
+                  }}
+                  onReset={() => setOverrideKey(field.key, null)}
+                />
               );
             })}
           </div>
@@ -1078,9 +1068,18 @@ export default function StudioBlockForm({
         </ul>
       </div>
 
-      {/* Nút đặt lại nội dung gốc riêng cho slide hệ thống */}
+      {/* Nút dẫn nhanh tới trang quản lý dữ liệu động gốc & đặt lại nội dung gốc */}
       {block.type === "system_section" ? (
-        <div className="border-t border-line pt-3">
+        <div className="space-y-2 border-t border-line pt-3">
+          {SYSTEM_SECTION_META[block.props.sectionKey].manageLink ? (
+            <Link
+              href={SYSTEM_SECTION_META[block.props.sectionKey].manageLink!.href}
+              className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-accent/40 bg-accent-soft/70 px-3 text-xs font-extrabold text-navy transition-colors hover:border-[#0095E8] hover:bg-accent-soft"
+            >
+              <ExternalLink className="size-3.5 text-accent" aria-hidden="true" />
+              {SYSTEM_SECTION_META[block.props.sectionKey].manageLink!.label}
+            </Link>
+          ) : null}
           <button
             type="button"
             disabled={Object.keys(block.props.overrides).length === 0}

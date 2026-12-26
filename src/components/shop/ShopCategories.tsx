@@ -2,12 +2,21 @@
 
 import { ArrowRight, Droplets, Fan, Gauge, PackageCheck, QrCode, Sparkles, Wrench } from "lucide-react";
 import { SHOP_CATEGORIES, resolveShopCategory } from "@/lib/shop-helpers";
+import { getShopCategoriesDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { Product } from "@/types/database";
 
 export interface ShopCategoriesProps {
   products: readonly Product[];
   selectedCategory: string;
   onSelectCategory: (categoryId: string) => void;
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
 }
 
 const ICONS: Record<string, typeof QrCode> = {
@@ -19,37 +28,49 @@ const ICONS: Record<string, typeof QrCode> = {
   "phu-kien-linh-kien": Wrench,
 };
 
-export default function ShopCategories({ products, selectedCategory, onSelectCategory }: ShopCategoriesProps) {
+export default function ShopCategories({
+  products,
+  selectedCategory,
+  onSelectCategory,
+  overrides,
+  onSelectField,
+  activeField,
+}: ShopCategoriesProps) {
   const counts = new Map<string, number>();
   for (const product of products) {
     const id = resolveShopCategory(product);
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
 
+  const data = mergeSectionData(getShopCategoriesDefaultData(), overrides);
+  const headerAttr = studioEditAttr(onSelectField, "header", activeField);
+  const labelsAttr = studioEditAttr(onSelectField, "labels", activeField);
+
   return (
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="max-w-2xl">
+          <div
+            className={`max-w-2xl ${headerAttr.className}`}
+            onClick={headerAttr.onClick}
+            title={headerAttr.title}
+            data-studio-field={headerAttr["data-studio-field"]}
+          >
             <p className="eyebrow-pill bg-accent-soft text-navy">
               <PackageCheck className="size-4 text-accent" aria-hidden="true" />
-              Danh mục hệ thống rửa xe tự phục vụ
+              {data.eyebrow}
             </p>
-            <h2 className="heading-section mt-4 text-navy">
-              6 NHÓM THIẾT BỊ & PHỤ KIỆN CHÍNH HÃNG
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-muted">
-              Chọn từng hạng mục để lọc nhanh thiết bị tương thích cho khoang rửa xe mới hoặc nâng cấp trạm sẵn có.
-            </p>
+            <h2 className="heading-section mt-4 text-navy">{data.title}</h2>
+            <p className="mt-3 text-base leading-relaxed text-muted">{data.description}</p>
           </div>
 
           {selectedCategory !== "all" ? (
             <button
               type="button"
               onClick={() => onSelectCategory("all")}
-              className="inline-flex min-h-11 w-fit shrink-0 items-center justify-center rounded-xl border border-line bg-surface-alt px-4 text-sm font-bold text-navy transition-colors duration-200 hover:border-navy hover:bg-white"
+              className={`inline-flex min-h-11 w-fit shrink-0 items-center justify-center rounded-xl border border-line bg-surface-alt px-4 text-sm font-bold text-navy transition-colors duration-200 hover:border-navy hover:bg-white ${labelsAttr.className}`}
             >
-              Xem tất cả ({products.length})
+              {data.viewAllPrefix} ({products.length})
             </button>
           ) : null}
         </div>
@@ -110,8 +131,13 @@ export default function ShopCategories({ products, selectedCategory, onSelectCat
                     }`}
                   >
                     <span className={active ? "text-slate-200" : "text-muted"}>{cat.specHint}</span>
-                    <span className="inline-flex shrink-0 items-center gap-1">
-                      {active ? "Đang lọc" : "Xem nhóm"}
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1 ${labelsAttr.className}`}
+                      onClick={labelsAttr.onClick}
+                      title={labelsAttr.title}
+                      data-studio-field={labelsAttr["data-studio-field"]}
+                    >
+                      {active ? data.activeFilterLabel : data.viewGroupLabel}
                       <ArrowRight className="size-3.5" aria-hidden="true" />
                     </span>
                   </div>

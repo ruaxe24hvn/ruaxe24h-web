@@ -1,22 +1,31 @@
 import { BadgePercent, CheckCircle2, QrCode, Server, Truck, Zap } from "lucide-react";
-import { resolvePricingOverview } from "@/lib/page-helpers";
-import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+import { resolveHomePricingData } from "@/lib/studio/system-defaults";
+import {
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { SiteSettings } from "@/types/database";
 
 export interface PricingOverviewSectionProps {
   settings: SiteSettings;
-  overrides?: Record<string, string>;
+  overrides?: SystemSectionOverrides;
   onSelectField?: (fieldKey: string) => void;
   activeField?: string | null;
 }
 
+const CARD_ICON_MAP = {
+  qr: QrCode,
+  server: Server,
+  percent: BadgePercent,
+} as const;
 const CARD_ICONS = [QrCode, Server, BadgePercent] as const;
 
-const HIGHLIGHTS = [
-  { icon: Zap, text: "Tương thích mọi máy rửa xe cao áp 1 pha và 3 pha trên thị trường." },
-  { icon: Truck, text: "Giao và lắp đặt hoàn thiện trong 3–5 ngày toàn quốc." },
-  { icon: CheckCircle2, text: "Miễn phí chi phí lắp đặt khu vực nội thành TP.HCM và Hà Nội." },
-] as const;
+const HIGHLIGHT_ICON_MAP = {
+  zap: Zap,
+  truck: Truck,
+  check: CheckCircle2,
+} as const;
+const HIGHLIGHT_ICONS = [Zap, Truck, CheckCircle2] as const;
 
 export default function PricingOverviewSection({
   settings,
@@ -24,24 +33,7 @@ export default function PricingOverviewSection({
   onSelectField,
   activeField,
 }: PricingOverviewSectionProps) {
-  const baseCards = resolvePricingOverview(settings);
-  const cards = baseCards.map((item, idx) => {
-    const n = idx + 1;
-    return {
-      label: pickOverride(overrides, `card${n}Label`, item.label),
-      value: pickOverride(overrides, `card${n}Value`, item.value),
-      unit: pickOverride(overrides, `card${n}Unit`, item.unit),
-      note: pickOverride(overrides, `card${n}Note`, item.note),
-    };
-  });
-
-  const eyebrow = pickOverride(overrides, "eyebrow", "Chi phí minh bạch");
-  const title = pickOverride(overrides, "title", "BIẾT TRƯỚC MỌI KHOẢN CHI PHÍ");
-  const description = pickOverride(
-    overrides,
-    "description",
-    "Không phí ẩn, không giữ tiền doanh thu. Tiền khách quét QR về trực tiếp tài khoản ngân hàng chủ điểm rửa xe.",
-  );
+  const data = resolveHomePricingData(settings, overrides);
   const headerEdit = studioEditAttr(onSelectField, "header", activeField);
 
   return (
@@ -52,21 +44,23 @@ export default function PricingOverviewSection({
           className={`mx-auto max-w-2xl text-center ${headerEdit.className}`.trim()}
         >
           <p className="eyebrow-pill bg-accent-soft text-navy">
-            {eyebrow}
+            {data.eyebrow}
           </p>
           <h2 className="heading-section mt-4 text-navy">
-            {title}
+            {data.title}
           </h2>
           <p className="mt-4 text-base leading-[1.7] text-muted">
-            {description}
+            {data.description}
           </p>
         </div>
 
         <ul className="mt-10 grid gap-6 md:mt-12 md:grid-cols-3">
-          {cards.map((item, idx) => {
-            const Icon = CARD_ICONS[idx % CARD_ICONS.length];
-            const isFeatured = idx === 0;
-            const cardEdit = studioEditAttr(onSelectField, `card${idx + 1}`, activeField);
+          {data.cards.map((item, idx) => {
+            const Icon =
+              CARD_ICON_MAP[item.icon as keyof typeof CARD_ICON_MAP] ??
+              CARD_ICONS[idx % CARD_ICONS.length];
+            const isFeatured = Boolean(item.featured);
+            const cardEdit = studioEditAttr(onSelectField, `cards:${idx}`, activeField);
             return (
               <li
                 key={`${idx}-${item.label}`}
@@ -94,12 +88,22 @@ export default function PricingOverviewSection({
         </ul>
 
         <ul className="mt-8 grid gap-4 rounded-2xl border border-line bg-surface-alt p-5 md:grid-cols-3 md:p-6">
-          {HIGHLIGHTS.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-start gap-3 text-sm leading-relaxed text-ink">
-              <Icon className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
-              <span>{text}</span>
-            </li>
-          ))}
+          {data.highlights.map((hl, idx) => {
+            const Icon =
+              HIGHLIGHT_ICON_MAP[hl.icon as keyof typeof HIGHLIGHT_ICON_MAP] ??
+              HIGHLIGHT_ICONS[idx % HIGHLIGHT_ICONS.length];
+            const hlEdit = studioEditAttr(onSelectField, `highlights:${idx}`, activeField);
+            return (
+              <li
+                key={`${idx}-${hl.text}`}
+                {...hlEdit}
+                className={`flex items-start gap-3 text-sm leading-relaxed text-ink ${hlEdit.className}`.trim()}
+              >
+                <Icon className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
+                <span>{hl.text}</span>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>

@@ -1,4 +1,10 @@
 import { ExternalLink, MessageCircle, Share2 } from "lucide-react";
+import { getReviewsSocialChannelsDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { SiteSettings } from "@/types/database";
 
 interface SocialChannel {
@@ -13,37 +19,85 @@ function readUrl(val?: string | null): string {
   return /^https?:\/\//i.test(s) ? s : "";
 }
 
-export function resolveSocialChannels(settings: SiteSettings): SocialChannel[] {
+export function resolveSocialChannels(
+  settings: SiteSettings,
+  descriptions?: { facebookDesc: string; tiktokDesc: string; youtubeDesc: string; zaloDesc: string },
+): SocialChannel[] {
   const map = settings.social_links ?? {};
   const fb = readUrl(map.facebook ?? settings.facebook_url);
   const tt = readUrl(map.tiktok ?? settings.tiktok_url);
   const yt = readUrl(map.youtube ?? settings.youtube_url);
   const zalo = readUrl(map.zalo ?? settings.zalo_url);
+  const descs = descriptions ?? getReviewsSocialChannelsDefaultData(settings);
 
   const list: SocialChannel[] = [];
-  if (fb) list.push({ key: "facebook", label: "Facebook", desc: "Cập nhật công trình lắp đặt mới và kinh nghiệm vận hành.", href: fb });
-  if (tt) list.push({ key: "tiktok", label: "TikTok", desc: "Video thực tế tại trạm rửa xe tự phục vụ 24/7.", href: tt });
-  if (yt) list.push({ key: "youtube", label: "YouTube", desc: "Hướng dẫn lắp đặt, đấu nối và kiểm thử thanh toán QR.", href: yt });
-  if (zalo) list.push({ key: "zalo", label: `Zalo ${settings.phone_display}`, desc: "Nhắn tin trực tiếp với đội ngũ tư vấn & kỹ thuật 24/7.", href: zalo });
+  if (fb) list.push({ key: "facebook", label: "Facebook", desc: descs.facebookDesc, href: fb });
+  if (tt) list.push({ key: "tiktok", label: "TikTok", desc: descs.tiktokDesc, href: tt });
+  if (yt) list.push({ key: "youtube", label: "YouTube", desc: descs.youtubeDesc, href: yt });
+  if (zalo) list.push({ key: "zalo", label: `Zalo ${settings.phone_display}`, desc: descs.zaloDesc, href: zalo });
   return list;
 }
 
-export default function ReviewsSocialChannels({ settings }: { settings: SiteSettings }) {
-  const channels = resolveSocialChannels(settings);
-  if (channels.length === 0) return null;
+export interface ReviewsSocialChannelsProps {
+  settings: SiteSettings;
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+  isStudioPreview?: boolean;
+}
+
+export default function ReviewsSocialChannels({
+  settings,
+  overrides,
+  onSelectField,
+  activeField,
+  isStudioPreview = false,
+}: ReviewsSocialChannelsProps) {
+  const data = mergeSectionData(getReviewsSocialChannelsDefaultData(settings), overrides);
+  const channels = resolveSocialChannels(settings, data);
+  const headerAttr = studioEditAttr(onSelectField, "header", activeField);
+  const descAttr = studioEditAttr(onSelectField, "descriptions", activeField);
+
+  if (channels.length === 0) {
+    if (!isStudioPreview) return null;
+    return (
+      <div className="bg-surface-alt py-12 md:py-16">
+        <div className="container-site">
+          <div
+            className={headerAttr.className}
+            onClick={headerAttr.onClick}
+            title={headerAttr.title}
+            data-studio-field={headerAttr["data-studio-field"]}
+          >
+            <p className="eyebrow-pill bg-accent-soft text-navy">
+              <Share2 className="size-4 text-accent" aria-hidden="true" />
+              {data.eyebrow}
+            </p>
+            <h2 className="heading-section mt-4 text-navy md:text-3xl">{data.title}</h2>
+          </div>
+          <p className="mt-6 rounded-2xl border border-dashed border-accent/50 bg-white p-6 text-center text-sm text-muted">
+            Chưa cấu hình liên kết Facebook, TikTok, YouTube hoặc Zalo trong cài đặt. Khối này sẽ tự ẩn ngoài trang công khai cho đến khi có ít nhất 1 liên kết MXH hợp lệ.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-surface-alt py-12 md:py-16">
       <div className="container-site">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
+          <div
+            className={headerAttr.className}
+            onClick={headerAttr.onClick}
+            title={headerAttr.title}
+            data-studio-field={headerAttr["data-studio-field"]}
+          >
             <p className="eyebrow-pill bg-accent-soft text-navy">
               <Share2 className="size-4 text-accent" aria-hidden="true" />
-              Kênh kết nối chính thức
+              {data.eyebrow}
             </p>
-            <h2 className="heading-section mt-4 text-navy md:text-3xl">
-              THEO DÕI & TRAO ĐỔI CÙNG {settings.brand_name.toUpperCase()}
-            </h2>
+            <h2 className="heading-section mt-4 text-navy md:text-3xl">{data.title}</h2>
           </div>
         </div>
 
@@ -61,10 +115,17 @@ export default function ReviewsSocialChannels({ settings }: { settings: SiteSett
                     <MessageCircle className="size-5" aria-hidden="true" />
                   </span>
                   <h3 className="mt-4 text-base font-extrabold text-navy">{ch.label}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{ch.desc}</p>
+                  <p
+                    className={`mt-1.5 text-sm leading-relaxed text-muted ${descAttr.className}`}
+                    onClick={descAttr.onClick}
+                    title={descAttr.title}
+                    data-studio-field={descAttr["data-studio-field"]}
+                  >
+                    {ch.desc}
+                  </p>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-navy">
-                  Mở kênh ngay
+                  {data.openChannelLabel}
                   <ExternalLink className="size-4 text-accent" aria-hidden="true" />
                 </span>
               </a>

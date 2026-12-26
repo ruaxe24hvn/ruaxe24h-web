@@ -5,19 +5,22 @@ import { MapPin, RotateCcw } from "lucide-react";
 import StationsCarousel from "@/components/home/StationsCarousel";
 import { STATIONS_MAP_EMBED_URL } from "@/lib/default-data";
 import { getRegionLabel, getStationRegion, STATION_REGIONS, type StationRegion } from "@/lib/station-regions";
-import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+import { getHomeStationsDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { Station } from "@/types/database";
 
 export interface StationsSectionProps {
   stations: readonly Station[];
-  overrides?: Record<string, string>;
+  overrides?: SystemSectionOverrides;
   onSelectField?: (fieldKey: string) => void;
   activeField?: string | null;
 }
 
 type RegionFilter = StationRegion | "all";
-
-const FILTERS: readonly { id: RegionFilter; label: string }[] = [{ id: "all", label: "Toàn quốc" }, ...STATION_REGIONS];
 
 const MAP_PAINT_DELAY_MS = 700;
 // Google My Maps không cho tắt thanh tiêu đề, nên iframe cao hơn khung đúng bằng thanh này để nó bị cắt đi.
@@ -38,6 +41,11 @@ export default function StationsSection({
   onSelectField,
   activeField,
 }: StationsSectionProps) {
+  const data = mergeSectionData(getHomeStationsDefaultData(), overrides);
+  const filters: readonly { id: RegionFilter; label: string }[] = [
+    { id: "all", label: data.allFilterLabel },
+    ...STATION_REGIONS,
+  ];
   const [filter, setFilter] = useState<RegionFilter>("all");
   // Bản đồ các miền đã xem, miền vừa chọn nằm cuối và phủ lên trên. Giữ lại để không phải tải lại iframe.
   const [mapStack, setMapStack] = useState<readonly RegionFilter[]>(["all"]);
@@ -46,14 +54,8 @@ export default function StationsSection({
   const [mapVersions, setMapVersions] = useState<Partial<Record<RegionFilter, number>>>({});
   const visibleStations = filter === "all" ? stations : stations.filter((st) => getStationRegion(st) === filter);
 
-  const eyebrow = pickOverride(overrides, "eyebrow", "Mạng lưới thực tế toàn quốc");
-  const title = pickOverride(overrides, "title", "60+ ĐIỂM RỬA XE ĐANG VẬN HÀNH ỔN ĐỊNH");
-  const description = pickOverride(
-    overrides,
-    "description",
-    "Hệ thống thanh toán QR BlinkPay đã được lắp đặt và vận hành xuyên suốt từ Bắc vào Nam, đáp ứng tốt điều kiện ngoài trời và lưu lượng cao.",
-  );
   const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+  const controlsEdit = studioEditAttr(onSelectField, "controls", activeField);
 
   function selectFilter(id: RegionFilter) {
     setFilter(id);
@@ -79,17 +81,22 @@ export default function StationsSection({
             <div {...headerEdit} className={headerEdit.className}>
               <p className="eyebrow-pill bg-accent-soft text-navy">
                 <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
-                {eyebrow}
+                {data.eyebrow}
               </p>
               <h2 className="heading-section mt-4 text-navy">
-                {title}
+                {data.title}
               </h2>
               <p className="mt-4 max-w-xl text-base leading-[1.7] text-muted">
-                {description}
+                {data.description}
               </p>
             </div>
-            <div role="group" aria-label="Lọc điểm rửa xe theo miền" className="mt-6 grid grid-cols-2 gap-2.5 text-sm font-semibold sm:gap-3">
-              {FILTERS.map((f) => {
+            <div
+              role="group"
+              aria-label="Lọc điểm rửa xe theo miền"
+              {...controlsEdit}
+              className={`mt-6 grid grid-cols-2 gap-2.5 text-sm font-semibold sm:gap-3 ${controlsEdit.className}`.trim()}
+            >
+              {filters.map((f) => {
                 const active = filter === f.id;
                 return (
                   <button
@@ -110,7 +117,7 @@ export default function StationsSection({
           </div>
 
           <div className="relative isolate h-96 overflow-hidden rounded-3xl border border-line bg-white shadow-sm md:h-[480px]">
-            {FILTERS.filter((f) => mapStack.includes(f.id)).map((f) => (
+            {filters.filter((f) => mapStack.includes(f.id)).map((f) => (
               <iframe
                 key={`${f.id}-${mapVersions[f.id] ?? 0}`}
                 title={`Bản đồ các điểm rửa xe tự phục vụ: ${f.label}`}
@@ -130,12 +137,12 @@ export default function StationsSection({
               <button
                 type="button"
                 onClick={resetMap}
-                aria-label="Đặt lại bản đồ"
-                title="Đặt lại bản đồ"
+                aria-label={data.resetMapLabel}
+                title={data.resetMapLabel}
                 className="absolute right-3 top-3 z-10 flex size-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-white text-sm font-semibold text-navy shadow-md transition-colors duration-200 hover:bg-accent-soft sm:w-auto sm:px-3.5"
               >
                 <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">Đặt lại</span>
+                <span className="hidden sm:inline">{data.resetMapLabel}</span>
               </button>
             )}
           </div>
@@ -149,9 +156,12 @@ export default function StationsSection({
             summary={`${visibleStations.length} điểm ${filter === "all" ? "trên toàn quốc" : `tại ${getRegionLabel(filter)}`}`}
           />
         ) : (
-          <p className="mt-10 rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted">
+          <p
+            {...controlsEdit}
+            className={`mt-10 rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted ${controlsEdit.className}`.trim()}
+          >
             {filter === "all"
-              ? "Danh sách các điểm rửa xe tiêu biểu đang được cập nhật."
+              ? data.emptyText
               : `Danh sách điểm rửa xe ${getRegionLabel(filter)} đang được cập nhật.`}
           </p>
         )}

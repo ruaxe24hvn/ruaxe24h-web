@@ -10,17 +10,60 @@ import {
   isPricedProduct,
   saveProductInquiryPrefill,
 } from "@/lib/shop-helpers";
+import { getShopNewArrivalsDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { Product } from "@/types/database";
 
 export interface ShopNewArrivalsProps {
   products: readonly Product[];
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+  isStudioPreview?: boolean;
 }
 
-export default function ShopNewArrivals({ products }: ShopNewArrivalsProps) {
+export default function ShopNewArrivals({
+  products,
+  overrides,
+  onSelectField,
+  activeField,
+  isStudioPreview = false,
+}: ShopNewArrivalsProps) {
   const router = useRouter();
   const arrivals = products.filter((p) => Boolean(p.is_new)).slice(0, 4);
 
-  if (arrivals.length === 0) return null;
+  const data = mergeSectionData(getShopNewArrivalsDefaultData(), overrides);
+  const headerAttr = studioEditAttr(onSelectField, "header", activeField);
+  const buttonsAttr = studioEditAttr(onSelectField, "buttons", activeField);
+
+  if (arrivals.length === 0) {
+    if (!isStudioPreview) return null;
+    return (
+      <div className="bg-surface-alt py-14 md:py-20">
+        <div className="container-site">
+          <div
+            className={`max-w-2xl ${headerAttr.className}`}
+            onClick={headerAttr.onClick}
+            title={headerAttr.title}
+            data-studio-field={headerAttr["data-studio-field"]}
+          >
+            <p className="eyebrow-pill bg-accent-soft text-navy">
+              <Sparkles className="size-4 text-accent" aria-hidden="true" />
+              {data.eyebrow}
+            </p>
+            <h2 className="heading-section mt-4 text-navy">{data.title}</h2>
+          </div>
+          <p className="mt-6 rounded-2xl border border-dashed border-accent/50 bg-white p-6 text-center text-sm text-muted">
+            Chưa có sản phẩm đánh dấu Mới (`is_new = true`) trong bảng <code className="font-mono text-xs">products</code>. Khối này sẽ tự ẩn ngoài trang công khai cho đến khi có sản phẩm mới.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   function handleQuickInquiry(product: Product) {
     saveProductInquiryPrefill(product, 1);
@@ -30,14 +73,17 @@ export default function ShopNewArrivals({ products }: ShopNewArrivalsProps) {
   return (
     <div className="bg-surface-alt py-14 md:py-20">
       <div className="container-site">
-        <div className="max-w-2xl">
+        <div
+          className={`max-w-2xl ${headerAttr.className}`}
+          onClick={headerAttr.onClick}
+          title={headerAttr.title}
+          data-studio-field={headerAttr["data-studio-field"]}
+        >
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <Sparkles className="size-4 text-accent" aria-hidden="true" />
-            Vừa ra mắt
+            {data.eyebrow}
           </p>
-          <h2 className="heading-section mt-4 text-navy">
-            SẢN PHẨM MỚI CẬP NHẬT
-          </h2>
+          <h2 className="heading-section mt-4 text-navy">{data.title}</h2>
         </div>
 
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -55,8 +101,13 @@ export default function ShopNewArrivals({ products }: ShopNewArrivalsProps) {
                     aspectClass="aspect-[4/3]"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   />
-                  <span className="absolute left-3 top-3 rounded-full bg-cta px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy shadow-sm">
-                    Mới
+                  <span
+                    className={`absolute left-3 top-3 rounded-full bg-cta px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy shadow-sm ${buttonsAttr.className}`}
+                    onClick={buttonsAttr.onClick}
+                    title={buttonsAttr.title}
+                    data-studio-field={buttonsAttr["data-studio-field"]}
+                  >
+                    {data.badgeLabel}
                   </span>
                 </Link>
                 <div className="flex flex-1 flex-col p-5">
@@ -77,16 +128,19 @@ export default function ShopNewArrivals({ products }: ShopNewArrivalsProps) {
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <Link
                       href={`/cua-hang/${product.slug}`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-3 text-xs font-bold text-navy transition-colors duration-200 hover:border-navy hover:bg-surface-alt"
+                      className={`inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-3 text-xs font-bold text-navy transition-colors duration-200 hover:border-navy hover:bg-surface-alt ${buttonsAttr.className}`}
+                      onClick={buttonsAttr.onClick}
+                      title={buttonsAttr.title}
+                      data-studio-field={buttonsAttr["data-studio-field"]}
                     >
-                      Xem chi tiết
+                      {data.detailButtonLabel}
                     </Link>
                     <button
                       type="button"
                       onClick={() => handleQuickInquiry(product)}
                       className="inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-cta px-3 text-xs font-bold text-navy transition-colors duration-200 hover:bg-cta-hover"
                     >
-                      {priced ? "Đặt mua" : "Báo giá"}
+                      {priced ? data.orderButtonLabel : data.quoteButtonLabel}
                       <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
                     </button>
                   </div>

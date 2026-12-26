@@ -10,6 +10,9 @@ import { resolveDepartments, resolveRegionalReps } from "@/lib/contact-helpers";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { pickSection, safeJsonLd } from "@/lib/page-helpers";
 import { getPageSectionsMap, getSiteSettings } from "@/lib/queries";
+import { resolveMediaUrl } from "@/lib/site-meta";
+import { getPublishedStudioPage } from "@/lib/studio/get-published-page";
+import StudioRenderer from "@/lib/studio/StudioRenderer";
 
 const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 const PAGE_TITLE = "Liên hệ tư vấn & lắp đặt thiết bị rửa xe tự phục vụ";
@@ -17,8 +20,35 @@ const PAGE_DESC =
   "Liên hệ Công ty TNHH EZ Wash (Rửa xe 24h) qua Hotline/Zalo 0818.050.721 hoặc email info@ezwash.vn. 4 bộ phận hỗ trợ và 3 đại diện khu vực toàn quốc.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const [settings, studioPage] = await Promise.all([
+    getSiteSettings(),
+    getPublishedStudioPage("/lien-he"),
+  ]);
   const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim();
+
+  if (studioPage) {
+    const title = studioPage.seo_title?.trim() || PAGE_TITLE;
+    const description = studioPage.seo_description?.trim() || PAGE_DESC;
+    const ogImg = studioPage.og_image?.trim()
+      ? resolveMediaUrl(studioPage.og_image, BRAND.logo, "f_auto,q_auto,w_1200,h_630,c_fill")
+      : BRAND.logo;
+    return {
+      title,
+      description,
+      alternates: { canonical: `${RESOLVED_SITE_URL}/lien-he` },
+      robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+      openGraph: {
+        type: "website",
+        locale: "vi_VN",
+        url: `${RESOLVED_SITE_URL}/lien-he`,
+        siteName: fullName,
+        title: `${title} | ${fullName}`,
+        description,
+        images: [{ url: ogImg, width: 1200, height: 630, alt: title }],
+      },
+    };
+  }
+
   return {
     title: PAGE_TITLE,
     description: PAGE_DESC,
@@ -39,21 +69,11 @@ export default async function LienHePage() {
   "use cache";
   cacheLife("hours");
 
-  const [settings, sections] = await Promise.all([
+  const [studioPage, settings, sections] = await Promise.all([
+    getPublishedStudioPage("/lien-he"),
     getSiteSettings(),
     getPageSectionsMap("contact"),
   ]);
-
-  const departments = resolveDepartments(settings);
-  const regionalReps = resolveRegionalReps(settings);
-  const deptNames = departments.map((d) => d.name);
-
-  const sec = (name: string) => pickSection(sections, "contact", name);
-  const infoSec = sec("info_cards");
-  const deptSec = sec("departments");
-  const repsSec = sec("regional_reps");
-  const mapSec = sec("office_map");
-  const formSec = sec("contact_form");
 
   const jsonLd = safeJsonLd({
     "@context": "https://schema.org",
@@ -69,8 +89,8 @@ export default async function LienHePage() {
         "@type": "ContactPage",
         "@id": `${RESOLVED_SITE_URL}/lien-he#contactpage`,
         url: `${RESOLVED_SITE_URL}/lien-he`,
-        name: PAGE_TITLE,
-        description: PAGE_DESC,
+        name: studioPage?.seo_title?.trim() || PAGE_TITLE,
+        description: studioPage?.seo_description?.trim() || PAGE_DESC,
         mainEntity: {
           "@type": "Organization",
           name: settings.legal_name,
@@ -87,6 +107,30 @@ export default async function LienHePage() {
       },
     ],
   });
+
+  if (studioPage) {
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+        <StudioRenderer
+          blocks={studioPage.published_blocks}
+          pageSlug="/lien-he"
+          systemData={{ settings }}
+        />
+      </>
+    );
+  }
+
+  const departments = resolveDepartments(settings);
+  const regionalReps = resolveRegionalReps(settings);
+  const deptNames = departments.map((d) => d.name);
+
+  const sec = (name: string) => pickSection(sections, "contact", name);
+  const infoSec = sec("info_cards");
+  const deptSec = sec("departments");
+  const repsSec = sec("regional_reps");
+  const mapSec = sec("office_map");
+  const formSec = sec("contact_form");
 
   return (
     <>

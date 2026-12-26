@@ -1,23 +1,47 @@
 import { MessageSquareQuote, Star } from "lucide-react";
+import { getReviewsListDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { Review } from "@/types/database";
 
-export default function ReviewsListSection({ reviews }: { reviews: readonly Review[] }) {
+export interface ReviewsListSectionProps {
+  reviews: readonly Review[];
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+}
+
+export default function ReviewsListSection({
+  reviews,
+  overrides,
+  onSelectField,
+  activeField,
+}: ReviewsListSectionProps) {
+  const data = mergeSectionData(getReviewsListDefaultData(), overrides);
+  const headerAttr = studioEditAttr(onSelectField, "header", activeField);
+
   return (
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
-        <div className="max-w-2xl">
+        <div
+          className={`max-w-2xl ${headerAttr.className}`}
+          onClick={headerAttr.onClick}
+          title={headerAttr.title}
+          data-studio-field={headerAttr["data-studio-field"]}
+        >
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <MessageSquareQuote className="size-4 text-accent" aria-hidden="true" />
-            Nhận xét khách hàng ({reviews.length})
+            {data.eyebrow} ({reviews.length})
           </p>
-          <h2 className="heading-section mt-4 text-navy">
-            TẤT CẢ ĐÁNH GIÁ TỪ CHỦ ĐIỂM RỬA XE
-          </h2>
+          <h2 className="heading-section mt-4 text-navy">{data.title}</h2>
         </div>
 
         {reviews.length === 0 ? (
           <p className="mt-8 rounded-2xl border border-line bg-surface-alt p-6 text-center text-sm text-muted">
-            Nhận xét từ khách hàng đang được đồng bộ từ hệ thống quản trị.
+            {data.emptyText}
           </p>
         ) : (
           <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -46,7 +70,7 @@ export default function ReviewsListSection({ reviews }: { reviews: readonly Revi
                   <div className="mt-6 border-t border-line pt-4">
                     <p className="text-sm font-extrabold text-navy">{rev.customer_name}</p>
                     <p className="mt-0.5 text-xs text-muted">
-                      {[rev.role_or_location, rev.station_name].filter(Boolean).join(" · ") || "Chủ điểm rửa xe tự phục vụ"}
+                      {[rev.role_or_location, rev.station_name].filter(Boolean).join(" · ") || data.defaultRoleLabel}
                     </p>
                   </div>
                 </li>

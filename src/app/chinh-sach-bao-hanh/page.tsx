@@ -5,6 +5,9 @@ import { ChevronRight, ShieldCheck } from "lucide-react";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { normalizePhoneHref, safeJsonLd } from "@/lib/page-helpers";
 import { getSiteSettings } from "@/lib/queries";
+import { resolveMediaUrl } from "@/lib/site-meta";
+import { getPublishedStudioPage } from "@/lib/studio/get-published-page";
+import StudioRenderer from "@/lib/studio/StudioRenderer";
 
 const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 const PAGE_TITLE = "Chính sách bảo hành, giao hàng và thanh toán";
@@ -12,8 +15,35 @@ const PAGE_DESC =
   "Chính sách bảo hành BlinkPay 12 tháng, thiết bị khác 6 tháng, 1 đổi 1 lỗi kỹ thuật; giao lắp đặt 3–5 ngày toàn quốc và đặt cọc 30% của Công ty TNHH EZ Wash.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const [settings, studioPage] = await Promise.all([
+    getSiteSettings(),
+    getPublishedStudioPage("/chinh-sach-bao-hanh"),
+  ]);
   const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim();
+
+  if (studioPage) {
+    const title = studioPage.seo_title?.trim() || "Chính sách bảo hành";
+    const description = studioPage.seo_description?.trim() || PAGE_DESC;
+    const ogImg = studioPage.og_image?.trim()
+      ? resolveMediaUrl(studioPage.og_image, BRAND.logo, "f_auto,q_auto,w_1200,h_630,c_fill")
+      : BRAND.logo;
+    return {
+      title,
+      description,
+      alternates: { canonical: `${RESOLVED_SITE_URL}/chinh-sach-bao-hanh` },
+      robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+      openGraph: {
+        type: "website",
+        locale: "vi_VN",
+        url: `${RESOLVED_SITE_URL}/chinh-sach-bao-hanh`,
+        siteName: fullName,
+        title: `${title} | ${fullName}`,
+        description,
+        images: [{ url: ogImg, width: 1200, height: 630, alt: title }],
+      },
+    };
+  }
+
   return {
     title: "Chính sách bảo hành",
     description: PAGE_DESC,
@@ -34,7 +64,10 @@ export default async function ChinhSachBaoHanhPage() {
   "use cache";
   cacheLife("hours");
 
-  const settings = await getSiteSettings();
+  const [studioPage, settings] = await Promise.all([
+    getPublishedStudioPage("/chinh-sach-bao-hanh"),
+    getSiteSettings(),
+  ]);
   const phoneHref = normalizePhoneHref(settings.phone_display);
   const jsonLd = safeJsonLd({
     "@context": "https://schema.org",
@@ -48,12 +81,25 @@ export default async function ChinhSachBaoHanhPage() {
       },
       {
         "@type": "WebPage",
-        name: PAGE_TITLE,
+        name: studioPage?.seo_title?.trim() || PAGE_TITLE,
         url: `${RESOLVED_SITE_URL}/chinh-sach-bao-hanh`,
-        description: PAGE_DESC,
+        description: studioPage?.seo_description?.trim() || PAGE_DESC,
       },
     ],
   });
+
+  if (studioPage) {
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+        <StudioRenderer
+          blocks={studioPage.published_blocks}
+          pageSlug="/chinh-sach-bao-hanh"
+          systemData={{ settings }}
+        />
+      </>
+    );
+  }
 
   const sections = [
     {

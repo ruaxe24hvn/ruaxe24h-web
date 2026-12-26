@@ -1,66 +1,36 @@
 import { Cpu, Droplets, Gauge, PackageCheck, Sparkles, Wind, Wrench, Zap } from "lucide-react";
-import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+import { getProductSystemOverviewDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 
 export interface SystemOverviewSectionProps {
-  overrides?: Record<string, string>;
+  overrides?: SystemSectionOverrides;
   onSelectField?: (fieldKey: string) => void;
   activeField?: string | null;
 }
 
-const SYSTEM_ITEMS = [
-  {
-    code: "01",
-    icon: Cpu,
-    name: "Bộ điều khiển QR",
-    tag: "BlinkPay v1, v1.2, v2",
-    desc: "Hiển thị mã VietQR động, đếm thời gian rửa tự động, chống ẩm ngoài trời và kết nối quản lý từ xa.",
-  },
-  {
-    code: "02",
-    icon: Gauge,
-    name: "Máy rửa xe cao áp",
-    tag: "1 pha / 3 pha",
-    desc: "Đáp ứng áp lực xịt rửa ổn định cho xe máy và ô tô, dễ dàng đấu nối trực tiếp với bộ điều khiển BlinkPay.",
-  },
-  {
-    code: "03",
-    icon: Sparkles,
-    name: "Bộ tạo bọt tuyết",
-    tag: "Tích hợp đa chế độ",
-    desc: "Phun bọt tuyết đều, tiết kiệm dung dịch, điều khiển trực tiếp từ bảng chọn chế độ trên tủ QR.",
-  },
-  {
-    code: "04",
-    icon: Wind,
-    name: "Máy nén khí",
-    tag: "Xì khô & cấp khí",
-    desc: "Cung cấp khí nén cho hệ thống bọt tuyết và đầu xì khô sau khi rửa, vận hành bền bỉ liên tục.",
-  },
-  {
-    code: "05",
-    icon: Droplets,
-    name: "Máy hút bụi",
-    tag: "Chăm sóc nội thất",
-    desc: "Hút bụi khô/ướt công nghiệp dành cho khoang tự phục vụ ô tô, hỗ trợ kích hoạt theo thời gian quét QR.",
-  },
-  {
-    code: "06",
-    icon: Wrench,
-    name: "Phụ kiện lắp đặt",
-    tag: "Đồng bộ tiêu chuẩn",
-    desc: "Tay quay 360°, súng phun cao áp, dây bố thép, tủ bảo vệ và vật tư đấu nối an toàn điện nước.",
-  },
-] as const;
+const ITEM_ICON_MAP = {
+  cpu: Cpu,
+  gauge: Gauge,
+  sparkles: Sparkles,
+  wind: Wind,
+  droplets: Droplets,
+  wrench: Wrench,
+} as const;
+const ITEM_ICONS = [Cpu, Gauge, Sparkles, Wind, Droplets, Wrench] as const;
 
 export default function SystemOverviewSection({
   overrides,
   onSelectField,
   activeField,
 }: SystemOverviewSectionProps = {}) {
-  const eyebrow = pickOverride(overrides, "eyebrow", "Trọn bộ 6 thiết bị hệ thống");
-  const title = pickOverride(overrides, "title", "HỆ THỐNG RỬA XE TỰ PHỤC VỤ ĐỒNG BỘ");
-  const compatNote = overrides?.compatNote?.trim() || "";
+  const data = mergeSectionData(getProductSystemOverviewDefaultData(), overrides);
+  const customCompat = typeof overrides?.compatNote === "string" && overrides.compatNote.trim().length > 0;
   const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+  const totalCount = String(data.items.length).padStart(2, "0");
 
   return (
     <div className="bg-white py-14 md:py-20">
@@ -72,16 +42,16 @@ export default function SystemOverviewSection({
           <div>
             <p className="eyebrow-pill bg-accent-soft text-navy">
               <PackageCheck className="size-4 text-accent" aria-hidden="true" />
-              {eyebrow}
+              {data.eyebrow}
             </p>
             <h2 className="heading-section mt-4 text-navy">
-              {title}
+              {data.title}
             </h2>
           </div>
           <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface-alt p-4 text-sm leading-relaxed text-ink">
             <Zap className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
-            {compatNote ? (
-              <span>{compatNote}</span>
+            {customCompat ? (
+              <span>{data.compatNote}</span>
             ) : (
               <span>
                 Bộ điều khiển <strong>BlinkPay</strong> tương thích linh hoạt cả máy rửa xe <strong>1 pha</strong> lẫn{" "}
@@ -92,22 +62,29 @@ export default function SystemOverviewSection({
         </div>
 
         <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SYSTEM_ITEMS.map(({ code, icon: Icon, name, tag, desc }) => (
-            <li
-              key={code}
-              className="flex flex-col rounded-2xl border border-line bg-surface-alt p-6 shadow-sm transition-shadow duration-200 hover:shadow-md"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-navy text-accent">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <span className="font-mono text-xs font-bold text-muted">{code} / 06</span>
-              </div>
-              <h3 className="mt-4 text-lg font-extrabold text-navy">{name}</h3>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wide text-navy-light">{tag}</p>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">{desc}</p>
-            </li>
-          ))}
+          {data.items.map((item, idx) => {
+            const Icon =
+              ITEM_ICON_MAP[item.icon as keyof typeof ITEM_ICON_MAP] ??
+              ITEM_ICONS[idx % ITEM_ICONS.length];
+            const itemEdit = studioEditAttr(onSelectField, `items:${idx}`, activeField);
+            return (
+              <li
+                key={`${idx}-${item.code}`}
+                {...itemEdit}
+                className={`flex flex-col rounded-2xl border border-line bg-surface-alt p-6 shadow-sm transition-shadow duration-200 hover:shadow-md ${itemEdit.className}`.trim()}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-navy text-accent">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-xs font-bold text-muted">{item.code} / {totalCount}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-extrabold text-navy">{item.name}</h3>
+                <p className="mt-1 text-xs font-bold uppercase tracking-wide text-navy-light">{item.tag}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">{item.desc}</p>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </div>

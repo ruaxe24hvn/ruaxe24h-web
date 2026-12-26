@@ -8,9 +8,13 @@ import { hasServiceRoleKey, requireAdmin } from "@/lib/admin-auth";
 import {
   getFaqs,
   getPageSectionsMap,
+  getPosts,
   getProducts,
+  getReviews,
+  getRoadmapPosts,
   getSiteSettings,
   getStations,
+  getVideos,
 } from "@/lib/queries";
 import { buildStudioLoadBanner } from "@/lib/studio/db-errors";
 import { getDefaultSystemSlides } from "@/lib/studio/registry";
@@ -20,6 +24,7 @@ import {
   type StudioPageStatus,
   type StudioPageType,
 } from "@/lib/studio/schema";
+import { isSystemPageSlug } from "@/lib/studio/system-sections";
 import { validateSupabaseEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
@@ -31,7 +36,7 @@ function mapRow(row: Record<string, unknown>): StudioPageRecord {
   const pageType = (row.page_type === "system" ? "system" : "custom") as StudioPageType;
   const parsedDraft = safeParseStudioBlocks(row.draft_blocks);
   const hydratedDraft =
-    parsedDraft.length === 0 && pageType === "system" && (slug === "/" || slug === "/san-pham")
+    parsedDraft.length === 0 && pageType === "system" && isSystemPageSlug(slug)
       ? getDefaultSystemSlides(slug)
       : parsedDraft;
 
@@ -61,17 +66,35 @@ async function DraftPreviewLoader({
   params: Promise<{ id: string }>;
 }) {
   await connection();
-  const [{ id }, auth, settings, homeSections, stations, products, homeFaqs, productFaqs] =
-    await Promise.all([
-      params,
-      requireAdmin("manage_site"),
-      getSiteSettings(),
-      getPageSectionsMap("home"),
-      getStations(),
-      getProducts(),
-      getFaqs("home"),
-      getFaqs("product"),
-    ]);
+  const [
+    { id },
+    auth,
+    settings,
+    homeSections,
+    stations,
+    products,
+    homeFaqs,
+    productFaqs,
+    shopFaqs,
+    posts,
+    roadmapPosts,
+    reviews,
+    videos,
+  ] = await Promise.all([
+    params,
+    requireAdmin("manage_site"),
+    getSiteSettings(),
+    getPageSectionsMap("home"),
+    getStations(),
+    getProducts(),
+    getFaqs("home"),
+    getFaqs("product"),
+    getFaqs("shop"),
+    getPosts(),
+    getRoadmapPosts(),
+    getReviews(),
+    getVideos(),
+  ]);
 
   const hasServiceRole = hasServiceRoleKey();
 
@@ -226,7 +249,19 @@ async function DraftPreviewLoader({
   return (
     <StudioDraftPreview
       page={mapRow(data as Record<string, unknown>)}
-      systemData={{ settings, homeSections, stations, products, homeFaqs, productFaqs }}
+      systemData={{
+        settings,
+        homeSections,
+        stations,
+        products,
+        homeFaqs,
+        productFaqs,
+        shopFaqs,
+        posts,
+        roadmapPosts,
+        reviews,
+        videos,
+      }}
     />
   );
 }

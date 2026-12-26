@@ -7,9 +7,13 @@ import { hasServiceRoleKey, requireAdmin } from "@/lib/admin-auth";
 import {
   getFaqs,
   getPageSectionsMap,
+  getPosts,
   getProducts,
+  getReviews,
+  getRoadmapPosts,
   getSiteSettings,
   getStations,
+  getVideos,
 } from "@/lib/queries";
 import {
   buildStudioLoadBanner,
@@ -22,52 +26,22 @@ import {
   type StudioPageStatus,
   type StudioPageType,
 } from "@/lib/studio/schema";
+import {
+  DEFAULT_SYSTEM_PAGE_SEEDS,
+  mergeWithSystemPageSeeds,
+} from "@/lib/studio/system-pages";
+import { isSystemPageSlug } from "@/lib/studio/system-sections";
 import { validateSupabaseEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "EZ Wash Studio",
 };
 
-const FALLBACK_SYSTEM_PAGES: readonly StudioPageRecord[] = [
-  {
-    id: "00000000-0000-0000-0000-000000000001",
-    slug: "/",
-    title: "Trang chủ",
-    page_type: "system",
-    seo_title: "Rửa xe 24h by EZ Wash | Giải pháp rửa xe tự phục vụ thanh toán QR",
-    seo_description:
-      "Hệ thống quản lý rửa xe tự phục vụ BlinkPay: khách tự quét mã QR, tiền về thẳng tài khoản chủ điểm rửa xe, theo dõi doanh thu từ xa 24/7.",
-    og_image: null,
-    is_indexable: true,
-    status: "draft",
-    draft_blocks: getDefaultSystemSlides("/"),
-    published_blocks: null,
-    updated_at: "2026-12-26T00:00:00.000Z",
-    published_at: null,
-  },
-  {
-    id: "00000000-0000-0000-0000-000000000002",
-    slug: "/san-pham",
-    title: "Sản phẩm",
-    page_type: "system",
-    seo_title: "Bộ điều khiển BlinkPay thanh toán QR cho máy rửa xe | Rửa xe 24h",
-    seo_description:
-      "Thiết bị BlinkPay gắn trực tiếp lên máy rửa xe 1 pha hoặc 3 pha, giao và lắp đặt toàn quốc 3–5 ngày, bảo hành 12 tháng.",
-    og_image: null,
-    is_indexable: true,
-    status: "draft",
-    draft_blocks: getDefaultSystemSlides("/san-pham"),
-    published_blocks: null,
-    updated_at: "2026-12-26T00:00:00.000Z",
-    published_at: null,
-  },
-];
-
 function hydrateSystemSlides(record: StudioPageRecord): StudioPageRecord {
   if (
     record.page_type === "system" &&
     record.draft_blocks.length === 0 &&
-    (record.slug === "/" || record.slug === "/san-pham")
+    isSystemPageSlug(record.slug)
   ) {
     return {
       ...record,
@@ -93,7 +67,7 @@ function mapStudioPageRow(row: Record<string, unknown>): StudioPageRecord {
       row.published_blocks === null || row.published_blocks === undefined
         ? null
         : safeParseStudioBlocks(row.published_blocks),
-    updated_at: typeof row.updated_at === "string" ? row.updated_at : "2026-12-26T00:00:00.000Z",
+    updated_at: typeof row.updated_at === "string" ? row.updated_at : "2026-12-27T00:00:00.000Z",
     published_at: typeof row.published_at === "string" ? row.published_at : null,
   };
   return hydrateSystemSlides(record);
@@ -111,6 +85,16 @@ function resolveInitialPageId(
   const pageAlias = rawPage?.trim().toLowerCase();
   if (pageAlias === "home") candidates.push("/");
   if (pageAlias === "product" || pageAlias === "san-pham") candidates.push("/san-pham");
+  if (pageAlias === "shop" || pageAlias === "cua-hang") candidates.push("/cua-hang");
+  if (pageAlias === "blog" || pageAlias === "bai-viet") candidates.push("/bai-viet");
+  if (pageAlias === "reviews" || pageAlias === "danh-gia") candidates.push("/danh-gia");
+  if (pageAlias === "contact" || pageAlias === "lien-he") candidates.push("/lien-he");
+  if (pageAlias === "warranty" || pageAlias === "chinh-sach-bao-hanh") {
+    candidates.push("/chinh-sach-bao-hanh");
+  }
+  if (pageAlias === "privacy" || pageAlias === "chinh-sach-bao-mat") {
+    candidates.push("/chinh-sach-bao-mat");
+  }
 
   for (const slug of candidates) {
     const matched = pages.find((p) => p.slug.toLowerCase() === slug);
@@ -126,20 +110,38 @@ async function StudioLoader({
   searchParams: Promise<{ page?: string | string[]; slug?: string | string[] }>;
 }) {
   await connection();
-  const [params, auth, settings, homeSections, stations, products, homeFaqs, productFaqs] =
-    await Promise.all([
-      searchParams,
-      requireAdmin("manage_site"),
-      getSiteSettings(),
-      getPageSectionsMap("home"),
-      getStations(),
-      getProducts(),
-      getFaqs("home"),
-      getFaqs("product"),
-    ]);
+  const [
+    params,
+    auth,
+    settings,
+    homeSections,
+    stations,
+    products,
+    homeFaqs,
+    productFaqs,
+    shopFaqs,
+    posts,
+    roadmapPosts,
+    reviews,
+    videos,
+  ] = await Promise.all([
+    searchParams,
+    requireAdmin("manage_site"),
+    getSiteSettings(),
+    getPageSectionsMap("home"),
+    getStations(),
+    getProducts(),
+    getFaqs("home"),
+    getFaqs("product"),
+    getFaqs("shop"),
+    getPosts(),
+    getRoadmapPosts(),
+    getReviews(),
+    getVideos(),
+  ]);
 
   const hasServiceRole = hasServiceRoleKey();
-  let pages: StudioPageRecord[] = [...FALLBACK_SYSTEM_PAGES];
+  let pages: StudioPageRecord[] = [...DEFAULT_SYSTEM_PAGE_SEEDS];
   let dbBanner: StudioDbErrorBanner | null = null;
   let isFallbackMode = false;
   const revisionCounts: Record<string, number> = {};
@@ -171,19 +173,18 @@ async function StudioLoader({
         isFallbackMode = true;
         dbBanner = buildStudioLoadBanner(pagesRes.error, "bảng studio_pages", hasServiceRole);
       } else if (pagesRes.data && pagesRes.data.length > 0) {
-        pages = (pagesRes.data as Record<string, unknown>[]).map(mapStudioPageRow);
+        const dbPages = (pagesRes.data as Record<string, unknown>[]).map(mapStudioPageRow);
+        pages = mergeWithSystemPageSeeds(dbPages);
       } else {
-        isFallbackMode = true;
-        if (!revisionsRes.error) {
+        pages = [...DEFAULT_SYSTEM_PAGE_SEEDS];
+        isFallbackMode = !hasServiceRole;
+        if (!revisionsRes.error && !hasServiceRole) {
           dbBanner = {
             kind: "error",
-            title: !hasServiceRole
-              ? "Thiếu SUPABASE_SERVICE_ROLE_KEY hoặc RLS đang ẩn trang nháp"
-              : "Bảng studio_pages chưa có dữ liệu",
-            message: !hasServiceRole
-              ? "Truy vấn studio_pages trả về 0 dòng khi máy chủ chưa khai báo SUPABASE_SERVICE_ROLE_KEY (chế độ anon key không đọc được trang draft do RLS). Hãy cấu hình SUPABASE_SERVICE_ROLE_KEY trên máy chủ hoặc đăng nhập tài khoản quản trị."
-              : "Bảng studio_pages hiện có 0 dòng. Hãy kiểm tra dữ liệu seed hoặc chạy lại file migration SQL.",
-            missingServiceRoleKey: !hasServiceRole,
+            title: "Thiếu SUPABASE_SERVICE_ROLE_KEY hoặc RLS đang ẩn trang nháp",
+            message:
+              "Truy vấn studio_pages trả về 0 dòng khi máy chủ chưa khai báo SUPABASE_SERVICE_ROLE_KEY (chế độ anon key không đọc được trang draft do RLS). Hãy cấu hình SUPABASE_SERVICE_ROLE_KEY trên máy chủ hoặc đăng nhập tài khoản quản trị.",
+            missingServiceRoleKey: true,
           };
         }
       }
@@ -222,7 +223,19 @@ async function StudioLoader({
       initialPages={pages}
       initialPageId={initialPageId}
       initialRevisionCounts={revisionCounts}
-      systemData={{ settings, homeSections, stations, products, homeFaqs, productFaqs }}
+      systemData={{
+        settings,
+        homeSections,
+        stations,
+        products,
+        homeFaqs,
+        productFaqs,
+        shopFaqs,
+        posts,
+        roadmapPosts,
+        reviews,
+        videos,
+      }}
       dbBanner={dbBanner}
       isFallbackMode={isFallbackMode}
     />

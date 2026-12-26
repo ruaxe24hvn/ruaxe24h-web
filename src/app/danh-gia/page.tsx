@@ -10,6 +10,9 @@ import ReviewsVideosSection from "@/components/reviews/ReviewsVideosSection";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { pickSection, safeJsonLd } from "@/lib/page-helpers";
 import { getPageSectionsMap, getReviews, getSiteSettings, getStations, getVideos } from "@/lib/queries";
+import { resolveMediaUrl } from "@/lib/site-meta";
+import { getPublishedStudioPage } from "@/lib/studio/get-published-page";
+import StudioRenderer from "@/lib/studio/StudioRenderer";
 
 const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 const PAGE_TITLE = "Đánh giá khách hàng & Điểm rửa xe vận hành thực tế";
@@ -17,8 +20,35 @@ const PAGE_DESC =
   "Phản hồi thực tế từ các chủ điểm rửa xe tự phục vụ sử dụng hệ thống thanh toán QR BlinkPay, điểm tiêu biểu và đánh giá Google Maps.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const [settings, studioPage] = await Promise.all([
+    getSiteSettings(),
+    getPublishedStudioPage("/danh-gia"),
+  ]);
   const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim();
+
+  if (studioPage) {
+    const title = studioPage.seo_title?.trim() || PAGE_TITLE;
+    const description = studioPage.seo_description?.trim() || PAGE_DESC;
+    const ogImg = studioPage.og_image?.trim()
+      ? resolveMediaUrl(studioPage.og_image, BRAND.logo, "f_auto,q_auto,w_1200,h_630,c_fill")
+      : BRAND.logo;
+    return {
+      title,
+      description,
+      alternates: { canonical: `${RESOLVED_SITE_URL}/danh-gia` },
+      robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+      openGraph: {
+        type: "website",
+        locale: "vi_VN",
+        url: `${RESOLVED_SITE_URL}/danh-gia`,
+        siteName: fullName,
+        title: `${title} | ${fullName}`,
+        description,
+        images: [{ url: ogImg, width: 1200, height: 630, alt: title }],
+      },
+    };
+  }
+
   return {
     title: PAGE_TITLE,
     description: PAGE_DESC,
@@ -39,21 +69,14 @@ export default async function DanhGiaPage() {
   "use cache";
   cacheLife("hours");
 
-  const [settings, sections, stations, reviews, videos] = await Promise.all([
+  const [studioPage, settings, sections, stations, reviews, videos] = await Promise.all([
+    getPublishedStudioPage("/danh-gia"),
     getSiteSettings(),
     getPageSectionsMap("reviews"),
     getStations(),
     getReviews(),
     getVideos(),
   ]);
-
-  const sec = (name: string) => pickSection(sections, "reviews", name);
-  const heroSec = sec("hero");
-  const stationsSec = sec("featured_stations");
-  const socialSec = sec("social_channels");
-  const reviewsSec = sec("all_reviews");
-  const videosSec = sec("videos");
-  const mapsSec = sec("google_maps");
 
   const jsonLd = safeJsonLd({
     "@context": "https://schema.org",
@@ -63,6 +86,27 @@ export default async function DanhGiaPage() {
       { "@type": "ListItem", position: 2, name: "Đánh giá", item: `${RESOLVED_SITE_URL}/danh-gia` },
     ],
   });
+
+  if (studioPage) {
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+        <StudioRenderer
+          blocks={studioPage.published_blocks}
+          pageSlug="/danh-gia"
+          systemData={{ settings, stations, reviews, videos }}
+        />
+      </>
+    );
+  }
+
+  const sec = (name: string) => pickSection(sections, "reviews", name);
+  const heroSec = sec("hero");
+  const stationsSec = sec("featured_stations");
+  const socialSec = sec("social_channels");
+  const reviewsSec = sec("all_reviews");
+  const videosSec = sec("videos");
+  const mapsSec = sec("google_maps");
 
   return (
     <>

@@ -37,6 +37,7 @@ const SYSTEM_IMAGE_ALT_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["heroImage", "heroImageAlt"],
   ["singleImage", "singleImageAlt"],
   ["chainImage", "chainImageAlt"],
+  ["featuredImage", "featuredImageAlt"],
 ];
 
 function collectStrings(value: unknown, out: string[]): void {
@@ -121,11 +122,37 @@ export function runPrePublishAudit(input: StudioAuditInput): StudioAuditResult {
       }
     } else if (block.type === "system_section") {
       const ov = block.props.overrides;
+      let missing = false;
       for (const [imgKey, altKey] of SYSTEM_IMAGE_ALT_PAIRS) {
-        if (ov[imgKey]?.trim() && !ov[altKey]?.trim()) {
-          missingAltBlocks.push(block);
+        const imgVal = ov[imgKey];
+        const altVal = ov[altKey];
+        if (typeof imgVal === "string" && imgVal.trim() && !(typeof altVal === "string" && altVal.trim())) {
+          missing = true;
           break;
         }
+      }
+      if (!missing) {
+        for (const val of Object.values(ov)) {
+          if (!Array.isArray(val)) continue;
+          for (const item of val) {
+            if (item && typeof item === "object") {
+              const imgVal = (item as Record<string, unknown>).image;
+              const altVal = (item as Record<string, unknown>).imageAlt;
+              if (
+                typeof imgVal === "string" &&
+                imgVal.trim() &&
+                !(typeof altVal === "string" && altVal.trim())
+              ) {
+                missing = true;
+                break;
+              }
+            }
+          }
+          if (missing) break;
+        }
+      }
+      if (missing) {
+        missingAltBlocks.push(block);
       }
     }
   }

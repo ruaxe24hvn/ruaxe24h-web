@@ -166,12 +166,29 @@ export const leadFormBlockSchema = z.object({
   }),
 });
 
+export const studioOverridePrimitiveSchema = z.union([
+  z.string().max(4000),
+  z.number().finite(),
+  z.boolean(),
+]);
+
+export const studioOverrideItemSchema = z.record(
+  z.string(),
+  z.union([studioOverridePrimitiveSchema, z.array(z.string().max(1000)).max(20)]),
+);
+
+export const studioOverrideValueSchema = z.union([
+  studioOverridePrimitiveSchema,
+  z.array(z.string().max(1000)).max(30),
+  z.array(studioOverrideItemSchema).max(30),
+]);
+
 export const systemSectionBlockSchema = z.object({
   ...baseBlockFields,
   type: z.literal("system_section"),
   props: z.object({
     sectionKey: systemSectionKeySchema,
-    overrides: z.record(z.string(), z.string().max(2000)).default({}),
+    overrides: z.record(z.string(), studioOverrideValueSchema).default({}),
   }),
 });
 
@@ -189,6 +206,9 @@ export const studioBlockSchema = z.discriminatedUnion("type", [
 
 export const studioBlocksArraySchema = z.array(studioBlockSchema).max(60);
 
+export type StudioOverridePrimitive = z.infer<typeof studioOverridePrimitiveSchema>;
+export type StudioOverrideItem = z.infer<typeof studioOverrideItemSchema>;
+export type StudioOverrideValue = z.infer<typeof studioOverrideValueSchema>;
 export type StudioBlock = z.infer<typeof studioBlockSchema>;
 export type StudioBlockType = StudioBlock["type"];
 export type StudioFreeformBlockType = Exclude<StudioBlockType, "system_section">;

@@ -1,20 +1,44 @@
 import { Briefcase, Handshake, Headset, Mail, Phone, Wrench } from "lucide-react";
 import type { ResolvedDepartment } from "@/lib/contact-helpers";
+import { getContactDepartmentsDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 
 const ICONS = [Briefcase, Wrench, Headset, Handshake] as const;
 
-export default function ContactDepartments({ departments }: { departments: readonly ResolvedDepartment[] }) {
+export interface ContactDepartmentsProps {
+  departments: readonly ResolvedDepartment[];
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+}
+
+export default function ContactDepartments({
+  departments,
+  overrides,
+  onSelectField,
+  activeField,
+}: ContactDepartmentsProps) {
+  const data = mergeSectionData(getContactDepartmentsDefaultData(), overrides);
+  const headerAttr = studioEditAttr(onSelectField, "header", activeField);
+
   return (
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
-        <div className="max-w-2xl">
+        <div
+          className={`max-w-2xl ${headerAttr.className}`}
+          onClick={headerAttr.onClick}
+          title={headerAttr.title}
+          data-studio-field={headerAttr["data-studio-field"]}
+        >
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <Briefcase className="size-4 text-accent" aria-hidden="true" />
-            Phân luồng hỗ trợ nhanh
+            {data.eyebrow}
           </p>
-          <h2 className="heading-section mt-4 text-navy">
-            4 BỘ PHẬN TIẾP NHẬN YÊU CẦU
-          </h2>
+          <h2 className="heading-section mt-4 text-navy">{data.title}</h2>
         </div>
 
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

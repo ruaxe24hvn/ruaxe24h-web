@@ -1,25 +1,46 @@
 import Link from "next/link";
 import { FolderOpen, Layers } from "lucide-react";
 import type { BlogTopicDef } from "@/lib/blog-helpers";
+import { getBlogTopicsDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 
 export interface BlogTopicsProps {
   topics: readonly (BlogTopicDef & { count: number })[];
   activeTopic: string;
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
 }
 
-export default function BlogTopics({ topics, activeTopic }: BlogTopicsProps) {
+export default function BlogTopics({
+  topics,
+  activeTopic,
+  overrides,
+  onSelectField,
+  activeField,
+}: BlogTopicsProps) {
+  const data = mergeSectionData(getBlogTopicsDefaultData(), overrides);
+  const headerAttr = studioEditAttr(onSelectField, "header", activeField);
+
   return (
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="max-w-2xl">
+          <div
+            className={`max-w-2xl ${headerAttr.className}`}
+            onClick={headerAttr.onClick}
+            title={headerAttr.title}
+            data-studio-field={headerAttr["data-studio-field"]}
+          >
             <p className="eyebrow-pill bg-accent-soft text-navy">
               <Layers className="size-4 text-accent" aria-hidden="true" />
-              Khám phá theo chủ đề
+              {data.eyebrow}
             </p>
-            <h2 className="heading-section mt-4 text-navy">
-              8 CHỦ ĐỀ KIẾN THỨC CHÍNH
-            </h2>
+            <h2 className="heading-section mt-4 text-navy">{data.title}</h2>
           </div>
 
           {activeTopic ? (
@@ -27,7 +48,7 @@ export default function BlogTopics({ topics, activeTopic }: BlogTopicsProps) {
               href="/bai-viet#danh-sach-bai-viet"
               className="inline-flex min-h-11 w-fit items-center rounded-xl border border-line px-4 text-sm font-bold text-navy hover:border-navy hover:bg-surface-alt"
             >
-              Xem tất cả chủ đề
+              {data.resetButtonLabel}
             </Link>
           ) : null}
         </div>
@@ -62,7 +83,7 @@ export default function BlogTopics({ topics, activeTopic }: BlogTopicsProps) {
                           active ? "bg-cta text-navy" : "bg-white text-navy"
                         }`}
                       >
-                        {topic.count} bài
+                        {topic.count} {data.countSuffix}
                       </span>
                     </div>
                     <h3 className="mt-3.5 text-base font-extrabold">{topic.label}</h3>

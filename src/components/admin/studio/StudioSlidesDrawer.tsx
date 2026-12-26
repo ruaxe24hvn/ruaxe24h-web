@@ -33,8 +33,7 @@ import {
 } from "@/lib/studio/registry";
 import type { StudioBlock, StudioFreeformBlockType } from "@/lib/studio/schema";
 import {
-  HOME_SYSTEM_SECTION_KEYS,
-  PRODUCT_SYSTEM_SECTION_KEYS,
+  getSystemSectionKeysForSlug,
   SYSTEM_SECTION_META,
   type SystemSectionKey,
 } from "@/lib/studio/system-sections";
@@ -215,12 +214,7 @@ export default function StudioSlidesDrawer({
       .filter((b): b is Extract<StudioBlock, { type: "system_section" }> => b.type === "system_section")
       .map((b) => b.props.sectionKey),
   );
-  const pageSystemKeys =
-    pageSlug === "/"
-      ? HOME_SYSTEM_SECTION_KEYS
-      : pageSlug === "/san-pham"
-        ? PRODUCT_SYSTEM_SECTION_KEYS
-        : [];
+  const pageSystemKeys = getSystemSectionKeysForSlug(pageSlug);
   const missingSystemKeys = pageSystemKeys.filter((k) => !presentSystemKeys.has(k));
 
   function handleDragEnd(event: DragEndEvent) {

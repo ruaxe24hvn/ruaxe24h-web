@@ -37,6 +37,7 @@ import {
   type StudioPageRecord,
   type StudioPageRevisionRecord,
 } from "@/lib/studio/schema";
+import { isVirtualSystemPageId } from "@/lib/studio/system-pages";
 import type { StudioSystemData, SystemSectionKey } from "@/lib/studio/system-sections";
 
 export interface StudioWorkspaceProps {
@@ -297,8 +298,12 @@ export default function StudioWorkspace({
     setIsDirty(true);
   }
 
-  function syncUpdatedPage(updated: StudioPageRecord) {
-    setPages((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+  function syncUpdatedPage(updated: StudioPageRecord, previousId?: string) {
+    const matchId = previousId ?? updated.id;
+    setPages((prev) => prev.map((p) => (p.id === matchId ? updated : p)));
+    if (previousId && previousId !== updated.id && activePageId === previousId) {
+      setActivePageId(updated.id);
+    }
     setBlocks(updated.draft_blocks);
     setSeo(extractSeoValues(updated));
     setIsDirty(false);
@@ -319,10 +324,11 @@ export default function StudioWorkspace({
       }
       return;
     }
+    const savingPageId = activePage.id;
     setFeedback(null);
     startTransition(async () => {
       const res = await saveStudioDraftAction({
-        pageId: activePage.id,
+        pageId: savingPageId,
         title: seo.title,
         slug: seo.slug,
         seo_title: seo.seo_title,
@@ -332,7 +338,7 @@ export default function StudioWorkspace({
         draft_blocks: blocks,
       });
       if (res.ok && res.data) {
-        syncUpdatedPage(res.data);
+        syncUpdatedPage(res.data, savingPageId);
         if (fromShortcut) {
           showToast("Đã lưu nháp lên Supabase");
         } else {
@@ -382,10 +388,11 @@ export default function StudioWorkspace({
 
   function handleConfirmPublish(note: string) {
     if (!activePage || storageDisabled) return;
+    const publishingPageId = activePage.id;
     setFeedback(null);
     startTransition(async () => {
       const res = await publishStudioPageAction({
-        pageId: activePage.id,
+        pageId: publishingPageId,
         title: seo.title,
         slug: seo.slug,
         seo_title: seo.seo_title,
@@ -397,7 +404,7 @@ export default function StudioWorkspace({
       });
       setFeedback({ ok: res.ok, message: res.message });
       if (res.ok && res.data) {
-        syncUpdatedPage(res.data);
+        syncUpdatedPage(res.data, publishingPageId);
         setRevisionCounts((prev) => ({
           ...prev,
           [res.data!.id]: Math.min(20, (prev[res.data!.id] ?? 0) + 1),
@@ -639,6 +646,7 @@ export default function StudioWorkspace({
         isDirty={isDirty}
         isBusy={isBusy}
         storageDisabled={storageDisabled}
+        isUnsavedSystemPage={isVirtualSystemPageId(activePage.id)}
         onSelectPage={handleSelectPage}
         onOpenCreateModal={() => setCreateOpen(true)}
         onSaveDraft={() => handleSaveDraft(false)}
@@ -779,6 +787,7 @@ export default function StudioWorkspace({
                 block={activeBlock}
                 slideIndex={safeSlideIndex}
                 activeSection={activeSection}
+                systemData={systemData}
                 onSelectSection={setActiveSection}
                 onChange={handleUpdateBlock}
                 onDuplicate={() => handleDuplicateBlock(activeBlock.id)}

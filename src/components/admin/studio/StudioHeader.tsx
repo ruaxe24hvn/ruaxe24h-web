@@ -23,6 +23,7 @@ interface StudioHeaderProps {
   isDirty: boolean;
   isBusy: boolean;
   storageDisabled: boolean;
+  isUnsavedSystemPage?: boolean;
   onSelectPage: (pageId: string) => void;
   onOpenCreateModal: () => void;
   onSaveDraft: () => void;
@@ -41,6 +42,7 @@ export default function StudioHeader({
   isDirty,
   isBusy,
   storageDisabled,
+  isUnsavedSystemPage = false,
   onSelectPage,
   onOpenCreateModal,
   onSaveDraft,
@@ -163,7 +165,7 @@ export default function StudioHeader({
       {/* Hàng 2: Thanh công cụ vận hành đa trang */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          {!storageDisabled ? (
+          {!storageDisabled && !isUnsavedSystemPage ? (
             <a
               href={`/admin/site-builder/preview/${activePage.id}`}
               target="_blank"
@@ -192,7 +194,12 @@ export default function StudioHeader({
           <button
             type="button"
             onClick={onOpenHistory}
-            disabled={storageDisabled || isBusy}
+            disabled={storageDisabled || isUnsavedSystemPage || isBusy}
+            title={
+              isUnsavedSystemPage
+                ? "Hãy bấm Lưu nháp lần đầu để tạo bản ghi xem trước và lịch sử"
+                : "Xem lịch sử phiên bản đã xuất bản"
+            }
             className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-xs font-bold text-navy transition-colors hover:border-accent hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
           >
             <History className="size-3.5 text-accent" aria-hidden="true" />

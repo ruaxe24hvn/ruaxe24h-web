@@ -2,6 +2,11 @@
 
 import { Search, ShieldCheck, Tag, Truck, Verified, X } from "lucide-react";
 import { SHOP_CATEGORIES, SHOP_QUICK_KEYWORDS } from "@/lib/shop-helpers";
+import { resolveShopHeroData } from "@/lib/studio/system-defaults";
+import {
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 
 export interface ShopHeroProps {
   searchQuery: string;
@@ -11,13 +16,17 @@ export interface ShopHeroProps {
   onSearchChange: (value: string) => void;
   onSelectCategory: (categoryId: string) => void;
   onQuickSearchSubmit: () => void;
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
 }
 
-const HIGHLIGHTS = [
-  { icon: Verified, text: "Chính hãng BlinkPay & EZ Wash" },
-  { icon: ShieldCheck, text: "Bảo hành 12/6 tháng, 1 đổi 1 lỗi kỹ thuật" },
-  { icon: Truck, text: "Miễn phí lắp đặt nội thành TP.HCM & Hà Nội" },
-] as const;
+const HIGHLIGHT_ICON_MAP = {
+  verified: Verified,
+  shield: ShieldCheck,
+  truck: Truck,
+} as const;
+const HIGHLIGHT_ICONS = [Verified, ShieldCheck, Truck] as const;
 
 export default function ShopHero({
   searchQuery,
@@ -27,30 +36,57 @@ export default function ShopHero({
   onSearchChange,
   onSelectCategory,
   onQuickSearchSubmit,
+  overrides,
+  onSelectField,
+  activeField,
 }: ShopHeroProps) {
   const hasFilter = searchQuery.trim().length > 0 || selectedCategory !== "all";
+  const data = resolveShopHeroData(overrides);
+
+  const eyebrowAttr = studioEditAttr(onSelectField, "eyebrow", activeField);
+  const titleAttr = studioEditAttr(onSelectField, "title", activeField);
+  const searchAttr = studioEditAttr(onSelectField, "search", activeField);
 
   return (
     <div className="hero-surface">
       <div className="container-site pb-14 pt-12 md:pb-20 md:pt-16">
         <div className="max-w-3xl space-y-5">
-          <p className="eyebrow-pill border border-accent/35 bg-navy-light/90 text-accent">
+          <p
+            className={`eyebrow-pill border border-accent/35 bg-navy-light/90 text-accent ${eyebrowAttr.className}`}
+            onClick={eyebrowAttr.onClick}
+            title={eyebrowAttr.title}
+            data-studio-field={eyebrowAttr["data-studio-field"]}
+          >
             <Verified className="size-4 shrink-0" aria-hidden="true" />
-            Cửa hàng chính hãng · Rửa xe 24h by EZ Wash
+            {data.eyebrow}
           </p>
-          <h1 className="heading-hero">
-            THIẾT BỊ VÀ PHỤ KIỆN CHO ĐIỂM RỬA XE
+          <h1
+            className={`heading-hero ${titleAttr.className}`}
+            onClick={titleAttr.onClick}
+            title={titleAttr.title}
+            data-studio-field={titleAttr["data-studio-field"]}
+          >
+            {data.title}
           </h1>
           <ul className="grid gap-3 pt-1 sm:grid-cols-3">
-            {HIGHLIGHTS.map(({ icon: Icon, text }) => (
-              <li
-                key={text}
-                className="flex items-start gap-2.5 rounded-2xl border border-white/15 bg-navy-light/75 p-3.5 text-sm font-medium text-slate-100"
-              >
-                <Icon className="mt-0.5 size-5 shrink-0 text-cta" aria-hidden="true" />
-                <span>{text}</span>
-              </li>
-            ))}
+            {data.highlights.map((item, idx) => {
+              const Icon =
+                HIGHLIGHT_ICON_MAP[item.icon as keyof typeof HIGHLIGHT_ICON_MAP] ??
+                HIGHLIGHT_ICONS[idx % HIGHLIGHT_ICONS.length];
+              const hlAttr = studioEditAttr(onSelectField, `highlights:${idx}`, activeField);
+              return (
+                <li
+                  key={`${idx}-${item.text}`}
+                  className={`flex items-start gap-2.5 rounded-2xl border border-white/15 bg-navy-light/75 p-3.5 text-sm font-medium text-slate-100 ${hlAttr.className}`}
+                  onClick={hlAttr.onClick}
+                  title={hlAttr.title}
+                  data-studio-field={hlAttr["data-studio-field"]}
+                >
+                  <Icon className="mt-0.5 size-5 shrink-0 text-cta" aria-hidden="true" />
+                  <span>{item.text}</span>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -59,7 +95,10 @@ export default function ShopHero({
             e.preventDefault();
             onQuickSearchSubmit();
           }}
-          className="mt-8 max-w-3xl space-y-3"
+          className={`mt-8 max-w-3xl space-y-3 ${searchAttr.className}`}
+          onClick={searchAttr.onClick}
+          title={searchAttr.title}
+          data-studio-field={searchAttr["data-studio-field"]}
           role="search"
           aria-label="Tìm kiếm nhanh thiết bị và phụ kiện"
         >
@@ -74,7 +113,7 @@ export default function ShopHero({
                   type="search"
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  placeholder="Tìm bộ quét QR BlinkPay, máy cao áp, bọt tuyết hoặc mã SKU..."
+                  placeholder={data.searchPlaceholder}
                   aria-label="Từ khóa tìm kiếm sản phẩm"
                   className="min-h-12 w-full bg-transparent pl-11 pr-10 text-sm text-ink placeholder:text-slate-500 focus:outline-none"
                 />
@@ -108,7 +147,7 @@ export default function ShopHero({
             </div>
 
             <button type="submit" className="btn-cta min-h-12 shrink-0">
-              Tìm thiết bị
+              {data.searchButtonLabel}
             </button>
           </div>
 
@@ -116,7 +155,7 @@ export default function ShopHero({
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center gap-1 font-semibold text-slate-300">
                 <Tag className="size-3.5 text-accent" aria-hidden="true" />
-                Gợi ý nhanh:
+                {data.quickHintLabel}
               </span>
               {SHOP_QUICK_KEYWORDS.map((kw) => {
                 const isSelected = searchQuery.trim().toLowerCase() === kw.toLowerCase();

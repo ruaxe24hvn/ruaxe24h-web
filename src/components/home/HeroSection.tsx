@@ -1,23 +1,28 @@
 import { ArrowRight, Banknote, Phone, QrCode, Radio } from "lucide-react";
 import SmartImage from "@/components/media/SmartImage";
-import { normalizePhoneHref, resolveHeroStats } from "@/lib/page-helpers";
-import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+import { sanitizeStudioHref } from "@/lib/studio/schema";
+import { getHomeHeroDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 import type { SiteSettings } from "@/types/database";
 
 export interface HeroSectionProps {
   settings: SiteSettings;
-  overrides?: Record<string, string>;
+  overrides?: SystemSectionOverrides;
   onSelectField?: (fieldKey: string) => void;
   activeField?: string | null;
 }
 
-const DEFAULT_HERO_IMAGE = "/images/hero-he-thong-rua-xe.jpg";
+const PILL_ICON_MAP = {
+  qr: QrCode,
+  banknote: Banknote,
+  radio: Radio,
+} as const;
 
-const FEATURE_PILLS = [
-  { icon: QrCode, label: "Quét QR mọi ngân hàng" },
-  { icon: Banknote, label: "Tiền về thẳng tài khoản" },
-  { icon: Radio, label: "Giám sát từ xa 24/7" },
-] as const;
+const PILL_ICONS = [QrCode, Banknote, Radio] as const;
 
 export default function HeroSection({
   settings,
@@ -25,43 +30,9 @@ export default function HeroSection({
   onSelectField,
   activeField,
 }: HeroSectionProps) {
-  const stats = resolveHeroStats(settings);
-  const phoneHref = normalizePhoneHref(settings.phone_display);
-  const heroPublicId = pickOverride(
-    overrides,
-    "heroImage",
-    settings.hero_image_public_id?.trim() || DEFAULT_HERO_IMAGE,
-  );
-  const heroAlt = pickOverride(
-    overrides,
-    "heroImageAlt",
-    "Mô phỏng khoang rửa xe tự phục vụ tích hợp bộ điều khiển thanh toán QR Rửa xe 24h by EZ Wash",
-  );
-  const badgeText = pickOverride(overrides, "badge", settings.hero_badge || "EZ WASH × BLINKPAY");
-  const titleText = pickOverride(overrides, "title", "HỆ THỐNG QUẢN LÝ RỬA XE TỰ PHỤC VỤ");
-  const highlightTitleText = pickOverride(
-    overrides,
-    "highlightTitle",
-    "VẬN HÀNH ĐỘC LẬP THEO DÕI TỪ XA",
-  );
-  const subtitleText = pickOverride(
-    overrides,
-    "subtitle",
-    settings.hero_subtitle ||
-      "Khách tự quét mã QR, máy tự vận hành. Doanh thu về trực tiếp tài khoản chủ điểm rửa xe, quản lý mọi nơi trên điện thoại.",
-  );
-  const primaryLabel = pickOverride(
-    overrides,
-    "primaryCtaLabel",
-    "Tính chi phí cho điểm rửa xe của tôi",
-  );
-  const primaryHref = pickOverride(overrides, "primaryCtaHref", "#tu-van");
-  const secondaryLabel = pickOverride(
-    overrides,
-    "secondaryCtaLabel",
-    `Gọi ${settings.phone_display}`,
-  );
-  const secondaryHref = pickOverride(overrides, "secondaryCtaHref", phoneHref);
+  const data = mergeSectionData(getHomeHeroDefaultData(settings), overrides);
+  const primaryHref = sanitizeStudioHref(data.primaryCtaHref, "#tu-van");
+  const secondaryHref = sanitizeStudioHref(data.secondaryCtaHref, "#tu-van");
 
   const badgeEdit = studioEditAttr(onSelectField, "badge", activeField);
   const titleEdit = studioEditAttr(onSelectField, "title", activeField);
@@ -79,45 +50,59 @@ export default function HeroSection({
             className={`eyebrow-pill border border-accent/35 bg-navy-light/90 text-accent ${badgeEdit.className}`.trim()}
           >
             <QrCode className="size-4 shrink-0" aria-hidden="true" />
-            {badgeText}
+            {data.badge}
           </p>
 
           <h1 {...titleEdit} className={`heading-hero ${titleEdit.className}`.trim()}>
-            <span className="block text-white">{titleText}</span>
-            <span className="mt-3.5 block text-cta">{highlightTitleText}</span>
+            <span className="block text-white">{data.title}</span>
+            <span className="mt-3.5 block text-cta">{data.highlightTitle}</span>
           </h1>
 
           <p
             {...subEdit}
             className={`max-w-xl text-base leading-[1.7] text-slate-200 md:text-lg ${subEdit.className}`.trim()}
           >
-            {subtitleText}
+            {data.subtitle}
           </p>
 
           <ul className="flex flex-wrap gap-2.5">
-            {FEATURE_PILLS.map(({ icon: Icon, label }) => (
-              <li
-                key={label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-navy-light/80 px-3.5 py-2 text-xs font-semibold leading-snug text-slate-100 sm:text-sm"
-              >
-                <Icon className="size-4 shrink-0 text-accent" aria-hidden="true" />
-                {label}
-              </li>
-            ))}
+            {data.pills.map((pill, idx) => {
+              const Icon =
+                PILL_ICON_MAP[pill.icon as keyof typeof PILL_ICON_MAP] ??
+                PILL_ICONS[idx % PILL_ICONS.length];
+              const pillEdit = studioEditAttr(onSelectField, `pills:${idx}`, activeField);
+              return (
+                <li
+                  key={`${idx}-${pill.label}`}
+                  {...pillEdit}
+                  className={`inline-flex items-center gap-2 rounded-full border border-white/15 bg-navy-light/80 px-3.5 py-2 text-xs font-semibold leading-snug text-slate-100 sm:text-sm ${pillEdit.className}`.trim()}
+                >
+                  <Icon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+                  {pill.label}
+                </li>
+              );
+            })}
           </ul>
 
           <div className="border-t border-white/15 pt-6">
             <dl className="grid grid-cols-3 gap-3 sm:gap-6">
-              {stats.slice(0, 3).map((item) => (
-                <div key={item.label} className="min-w-0">
-                  <dt className="text-[11px] font-medium leading-snug text-slate-300 sm:text-sm">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-1.5 font-display text-lg font-extrabold leading-tight tracking-normal text-white sm:text-2xl md:text-3xl">
-                    {item.value}
-                  </dd>
-                </div>
-              ))}
+              {data.stats.slice(0, 4).map((item, idx) => {
+                const statEdit = studioEditAttr(onSelectField, `stats:${idx}`, activeField);
+                return (
+                  <div
+                    key={`${idx}-${item.label}`}
+                    {...statEdit}
+                    className={`min-w-0 ${statEdit.className}`.trim()}
+                  >
+                    <dt className="text-[11px] font-medium leading-snug text-slate-300 sm:text-sm">
+                      {item.label}
+                    </dt>
+                    <dd className="mt-1.5 font-display text-lg font-extrabold leading-tight tracking-normal text-white sm:text-2xl md:text-3xl">
+                      {item.value}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
           </div>
 
@@ -127,7 +112,7 @@ export default function HeroSection({
               {...primaryEdit}
               className={`btn-cta w-full sm:w-auto ${primaryEdit.className}`.trim()}
             >
-              {primaryLabel}
+              {data.primaryCtaLabel}
               <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
             </a>
             <a
@@ -136,7 +121,7 @@ export default function HeroSection({
               className={`btn-ghost w-full sm:w-auto ${secondaryEdit.className}`.trim()}
             >
               <Phone className="size-5 shrink-0" aria-hidden="true" />
-              {secondaryLabel}
+              {data.secondaryCtaLabel}
             </a>
           </div>
         </div>
@@ -146,8 +131,8 @@ export default function HeroSection({
           className={`rounded-3xl border border-white/15 bg-navy-light/60 p-3 shadow-xl ${imageEdit.className}`.trim()}
         >
           <SmartImage
-            publicId={heroPublicId}
-            alt={heroAlt}
+            publicId={data.heroImage}
+            alt={data.heroImageAlt}
             width={1200}
             height={900}
             priority

@@ -8,6 +8,7 @@ export interface FaqSectionProps {
   eyebrow?: string;
   title?: string;
   description?: string;
+  emptyText?: string;
   altBg?: boolean;
   disableJsonLd?: boolean;
   onSelectField?: (fieldKey: string) => void;
@@ -23,6 +24,7 @@ export default function FaqSection({
   eyebrow = "Câu hỏi thường gặp",
   title = "GIẢI ĐÁP THẮC MẮC PHỔ BIẾN",
   description = "Tổng hợp những câu hỏi chủ điểm rửa xe thường quan tâm trước khi lắp đặt và vận hành.",
+  emptyText = "Danh sách câu hỏi thường gặp đang được cập nhật.",
   altBg = false,
   disableJsonLd = false,
   onSelectField,
@@ -69,20 +71,24 @@ export default function FaqSection({
         </div>
 
         <div className="mx-auto mt-10 max-w-3xl divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm md:mt-12">
-          {faqs.map((item, idx) => (
-            <details key={item.id} open={idx === 0} className="group">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-bold text-navy transition-colors duration-200 hover:bg-surface-alt [&::-webkit-details-marker]:hidden md:px-6">
-                <span>{item.question}</span>
-                <ChevronDown
-                  className="size-5 shrink-0 text-accent transition-transform duration-200 group-open:rotate-180"
-                  aria-hidden="true"
-                />
-              </summary>
-              <div className="px-5 pb-5 text-sm leading-relaxed text-muted md:px-6 md:text-base">
-                {item.answer}
-              </div>
-            </details>
-          ))}
+          {faqs.length === 0 ? (
+            <p className="p-6 text-center text-sm text-muted">{emptyText}</p>
+          ) : (
+            faqs.map((item, idx) => (
+              <details key={item.id} open={idx === 0} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-bold text-navy transition-colors duration-200 hover:bg-surface-alt [&::-webkit-details-marker]:hidden md:px-6">
+                  <span>{item.question}</span>
+                  <ChevronDown
+                    className="size-5 shrink-0 text-accent transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="px-5 pb-5 text-sm leading-relaxed text-muted md:px-6 md:text-base">
+                  {item.answer}
+                </div>
+              </details>
+            ))
+          )}
         </div>
       </div>
     </div>

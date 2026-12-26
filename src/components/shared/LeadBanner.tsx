@@ -18,6 +18,7 @@ export interface LeadBannerProps {
   payload?: Record<string, unknown> | null;
   departments?: readonly string[];
   submitLabel?: string;
+  hotlineCardLabel?: string;
   onSelectField?: (fieldKey: string) => void;
   activeField?: string | null;
   isStudioPreview?: boolean;
@@ -39,6 +40,7 @@ export default function LeadBanner({
   payload,
   departments,
   submitLabel,
+  hotlineCardLabel = "Hotline & Zalo tư vấn trực tiếp",
   onSelectField,
   activeField,
   isStudioPreview = false,
@@ -65,8 +67,11 @@ export default function LeadBanner({
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-navy-light/70 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  Hotline & Zalo tư vấn trực tiếp
+                <p
+                  {...headerEdit}
+                  className={`text-xs font-semibold uppercase tracking-wider text-accent ${headerEdit.className}`.trim()}
+                >
+                  {hotlineCardLabel}
                 </p>
                 <a
                   href={phoneHref}

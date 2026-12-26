@@ -24,6 +24,12 @@ import {
   type StudioPageStatus,
   type StudioPageType,
 } from "@/lib/studio/schema";
+import {
+  DEFAULT_SYSTEM_PAGE_SEEDS,
+  getSystemPageSeedBySlug,
+  isVirtualSystemPageId,
+} from "@/lib/studio/system-pages";
+import { isSystemPageSlug } from "@/lib/studio/system-sections";
 import { createTemplateBlocks } from "@/lib/studio/templates";
 
 const MAX_REVISIONS_PER_PAGE = 20;
@@ -214,18 +220,78 @@ export async function saveStudioDraftAction(
   }
 
   const d = parsed.data;
-  const { data: existing, error: findError } = await auth.supabase
+  const { data: foundById, error: findError } = await auth.supabase
     .from("studio_pages")
     .select("id, slug, page_type")
     .eq("id", d.pageId)
     .maybeSingle();
 
-  if (findError || !existing) {
+  if (findError) {
     return { ok: false, message: formatStudioActionError(findError, "Không tìm thấy trang Studio cần lưu.") };
   }
 
+  let existing = foundById;
+  const now = new Date().toISOString();
+
+  if (!existing && isSystemPageSlug(d.slug)) {
+    const normalizedSystemSlug = d.slug.trim().toLowerCase();
+    const { data: foundBySlug, error: slugErr } = await auth.supabase
+      .from("studio_pages")
+      .select("id, slug, page_type")
+      .eq("slug", normalizedSystemSlug)
+      .maybeSingle();
+
+    if (slugErr) {
+      return { ok: false, message: formatStudioActionError(slugErr, "Không thể kiểm tra trang hệ thống.") };
+    }
+
+    if (foundBySlug) {
+      existing = foundBySlug;
+    } else {
+      const seed = getSystemPageSeedBySlug(normalizedSystemSlug);
+      const { data: upserted, error: upsertError } = await auth.supabase
+        .from("studio_pages")
+        .upsert(
+          {
+            slug: normalizedSystemSlug,
+            title: d.title || seed?.title || normalizedSystemSlug,
+            page_type: "system",
+            seo_title: nullIfBlank(d.seo_title) ?? seed?.seo_title ?? null,
+            seo_description: nullIfBlank(d.seo_description) ?? seed?.seo_description ?? null,
+            og_image: nullIfBlank(d.og_image),
+            is_indexable: true,
+            status: "draft",
+            draft_blocks: d.draft_blocks,
+            published_blocks: null,
+            updated_at: now,
+          },
+          { onConflict: "slug" },
+        )
+        .select("*")
+        .single();
+
+      if (upsertError || !upserted) {
+        return { ok: false, message: formatStudioActionError(upsertError, "Không thể khởi tạo bản nháp trang hệ thống.") };
+      }
+
+      const record = mapDbRowToRecord(upserted as Record<string, unknown>);
+      revalidatePath("/admin/site-builder");
+      revalidatePath(`/admin/site-builder/preview/${record.id}`);
+      return {
+        ok: true,
+        message: `Đã lưu bản nháp "${d.title}".`,
+        data: record,
+      };
+    }
+  }
+
+  if (!existing) {
+    return { ok: false, message: "Không tìm thấy trang Studio cần lưu." };
+  }
+
+  const isSystem = existing.page_type === "system" || isSystemPageSlug(String(existing.slug));
   let finalSlug = String(existing.slug);
-  if (existing.page_type !== "system") {
+  if (!isSystem) {
     const normalized = normalizeStudioSlug(d.slug);
     if (!normalized || normalized === "/") {
       return { ok: false, message: "Slug trang tùy chỉnh chưa hợp lệ." };
@@ -239,7 +305,6 @@ export async function saveStudioDraftAction(
     finalSlug = normalized;
   }
 
-  const now = new Date().toISOString();
   const { data, error } = await auth.supabase
     .from("studio_pages")
     .update({
@@ -248,11 +313,11 @@ export async function saveStudioDraftAction(
       seo_title: nullIfBlank(d.seo_title),
       seo_description: nullIfBlank(d.seo_description),
       og_image: nullIfBlank(d.og_image),
-      is_indexable: d.is_indexable,
+      is_indexable: isSystem ? true : d.is_indexable,
       draft_blocks: d.draft_blocks,
       updated_at: now,
     })
-    .eq("id", d.pageId)
+    .eq("id", existing.id)
     .select("*")
     .single();
 
@@ -261,7 +326,7 @@ export async function saveStudioDraftAction(
   }
 
   revalidatePath("/admin/site-builder");
-  revalidatePath(`/admin/site-builder/preview/${d.pageId}`);
+  revalidatePath(`/admin/site-builder/preview/${existing.id}`);
   return {
     ok: true,
     message: `Đã lưu bản nháp "${d.title}".`,
@@ -284,18 +349,87 @@ export async function publishStudioPageAction(
   }
 
   const d = parsed.data;
-  const { data: existing, error: findError } = await auth.supabase
+  const { data: foundById, error: findError } = await auth.supabase
     .from("studio_pages")
     .select("id, slug, page_type")
     .eq("id", d.pageId)
     .maybeSingle();
 
-  if (findError || !existing) {
+  if (findError) {
     return { ok: false, message: formatStudioActionError(findError, "Không tìm thấy trang Studio cần xuất bản.") };
   }
 
+  let existing = foundById;
+  const now = new Date().toISOString();
+
+  if (!existing && isSystemPageSlug(d.slug)) {
+    const normalizedSystemSlug = d.slug.trim().toLowerCase();
+    const { data: foundBySlug, error: slugErr } = await auth.supabase
+      .from("studio_pages")
+      .select("id, slug, page_type")
+      .eq("slug", normalizedSystemSlug)
+      .maybeSingle();
+
+    if (slugErr) {
+      return { ok: false, message: formatStudioActionError(slugErr, "Không thể kiểm tra trang hệ thống.") };
+    }
+
+    if (foundBySlug) {
+      existing = foundBySlug;
+    } else {
+      const seed = getSystemPageSeedBySlug(normalizedSystemSlug);
+      const { data: upserted, error: upsertError } = await auth.supabase
+        .from("studio_pages")
+        .upsert(
+          {
+            slug: normalizedSystemSlug,
+            title: d.title || seed?.title || normalizedSystemSlug,
+            page_type: "system",
+            seo_title: nullIfBlank(d.seo_title) ?? seed?.seo_title ?? null,
+            seo_description: nullIfBlank(d.seo_description) ?? seed?.seo_description ?? null,
+            og_image: nullIfBlank(d.og_image),
+            is_indexable: true,
+            status: "published",
+            draft_blocks: d.draft_blocks,
+            published_blocks: d.draft_blocks,
+            updated_at: now,
+            published_at: now,
+          },
+          { onConflict: "slug" },
+        )
+        .select("*")
+        .single();
+
+      if (upsertError || !upserted) {
+        return { ok: false, message: formatStudioActionError(upsertError, "Không thể xuất bản trang hệ thống.") };
+      }
+
+      const record = mapDbRowToRecord(upserted as Record<string, unknown>);
+      const revError = await recordRevisionAndPrune(
+        auth.supabase,
+        record.id,
+        d.draft_blocks,
+        nullIfBlank(d.note) ?? `Xuất bản trang "${d.title}"`,
+      );
+      revalidateStudioPublicCaches([record.slug]);
+      revalidatePath(`/admin/site-builder/preview/${record.id}`);
+      return {
+        ok: true,
+        message: revError
+          ? `Đã xuất bản "${d.title}" (${formatStudioActionError(revError, "chưa lưu được bản sao revision")}).`
+          : `Đã xuất bản "${d.title}" và lưu lịch sử phiên bản (tối đa ${MAX_REVISIONS_PER_PAGE} bản).`,
+        data: record,
+      };
+    }
+  }
+
+  if (!existing) {
+    return { ok: false, message: "Không tìm thấy trang Studio cần xuất bản." };
+  }
+
+  const isSystem = existing.page_type === "system" || isSystemPageSlug(String(existing.slug));
   let finalSlug = String(existing.slug);
-  if (existing.page_type !== "system") {
+  if (!isSystem) {
     const normalized = normalizeStudioSlug(d.slug);
     if (!normalized || normalized === "/") {
       return { ok: false, message: "Slug trang tùy chỉnh chưa hợp lệ." };
@@ -309,7 +443,6 @@ export async function publishStudioPageAction(
     finalSlug = normalized;
   }
 
-  const now = new Date().toISOString();
   const { data, error } = await auth.supabase
     .from("studio_pages")
     .update({
@@ -318,14 +451,14 @@ export async function publishStudioPageAction(
       seo_title: nullIfBlank(d.seo_title),
       seo_description: nullIfBlank(d.seo_description),
       og_image: nullIfBlank(d.og_image),
-      is_indexable: d.is_indexable,
+      is_indexable: isSystem ? true : d.is_indexable,
       status: "published",
       draft_blocks: d.draft_blocks,
       published_blocks: d.draft_blocks,
       updated_at: now,
       published_at: now,
     })
-    .eq("id", d.pageId)
+    .eq("id", existing.id)
     .select("*")
     .single();
 
@@ -335,13 +468,13 @@ export async function publishStudioPageAction(
 
   const revError = await recordRevisionAndPrune(
     auth.supabase,
-    d.pageId,
+    String(existing.id),
     d.draft_blocks,
     nullIfBlank(d.note) ?? `Xuất bản trang "${d.title}"`,
   );
 
   revalidateStudioPublicCaches([String(existing.slug), finalSlug]);
-  revalidatePath(`/admin/site-builder/preview/${d.pageId}`);
+  revalidatePath(`/admin/site-builder/preview/${existing.id}`);
 
   return {
     ok: true,
@@ -418,11 +551,22 @@ export async function duplicateStudioPageAction(
     .eq("id", parsed.data.pageId)
     .maybeSingle();
 
-  if (findError || !source) {
+  if (findError) {
     return { ok: false, message: formatStudioActionError(findError, "Không tìm thấy trang cần nhân bản.") };
   }
 
-  const sourceRecord = mapDbRowToRecord(source as Record<string, unknown>);
+  let sourceRecord: StudioPageRecord | null = source
+    ? mapDbRowToRecord(source as Record<string, unknown>)
+    : null;
+
+  if (!sourceRecord && isVirtualSystemPageId(parsed.data.pageId)) {
+    sourceRecord = DEFAULT_SYSTEM_PAGE_SEEDS.find((s) => s.id === parsed.data.pageId) ?? null;
+  }
+
+  if (!sourceRecord) {
+    return { ok: false, message: "Không tìm thấy trang cần nhân bản." };
+  }
+
   const clonedBlocks = sourceRecord.draft_blocks.map((block) => cloneStudioBlock(block));
 
   const baseName = sourceRecord.slug === "/"
@@ -494,6 +638,14 @@ export async function deleteStudioPageAction(
     return { ok: false, message: "Mã trang không hợp lệ." };
   }
 
+  if (isVirtualSystemPageId(parsed.data.pageId)) {
+    return {
+      ok: false,
+      message:
+        "Không thể xóa trang hệ thống. Hãy dùng nút Chuyển về giao diện gốc (gỡ xuất bản) nếu muốn quay lại giao diện code gốc.",
+    };
+  }
+
   const { data: existing, error: findError } = await auth.supabase
     .from("studio_pages")
     .select("id, slug, title, page_type, status")
@@ -504,8 +656,12 @@ export async function deleteStudioPageAction(
     return { ok: false, message: formatStudioActionError(findError, "Không tìm thấy trang cần xóa.") };
   }
 
-  if (existing.page_type === "system") {
-    return { ok: false, message: "Không thể xóa trang hệ thống (/, /san-pham)." };
+  if (existing.page_type === "system" || isSystemPageSlug(String(existing.slug))) {
+    return {
+      ok: false,
+      message:
+        "Không thể xóa trang hệ thống. Hãy dùng nút Chuyển về giao diện gốc (gỡ xuất bản) nếu muốn quay lại giao diện code gốc.",
+    };
   }
 
   if (existing.status === "published") {

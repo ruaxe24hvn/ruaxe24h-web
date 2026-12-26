@@ -26,13 +26,18 @@ import {
   isPricedProduct,
   resolveShopCategory,
 } from "@/lib/shop-helpers";
-import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+import { getProductConfiguratorDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 
 export type { ConfiguratorProduct };
 
 export interface ProductConfiguratorProps {
   products: readonly ConfiguratorProduct[];
-  overrides?: Record<string, string>;
+  overrides?: SystemSectionOverrides;
   onSelectField?: (fieldKey: string) => void;
   activeField?: string | null;
 }
@@ -194,17 +199,10 @@ export default function ProductConfigurator({
   }
 
   const hasRows = rows.length > 0;
-  const eyebrow = pickOverride(overrides, "eyebrow", "Tự chọn cấu hình theo yêu cầu");
-  const title = pickOverride(overrides, "title", "BẢNG BÁO GIÁ TỰ ĐỘNG THEO THIẾT BỊ");
-  const description = pickOverride(
-    overrides,
-    "description",
-    "Chủ động thêm từng thiết bị, phụ kiện và linh kiện cần dùng từ cửa hàng, điều chỉnh số lượng để hệ thống tự động tính tổng giá theo đơn giá mới nhất.",
-  );
-  const sheetTitle = pickOverride(overrides, "sheetTitle", "Phiếu dự toán cấu hình");
-  const addButtonLabel = pickOverride(overrides, "addButtonLabel", "Thêm thiết bị");
+  const data = mergeSectionData(getProductConfiguratorDefaultData(), overrides);
   const headerEdit = studioEditAttr(onSelectField, "header", activeField);
   const sheetEdit = studioEditAttr(onSelectField, "sheet", activeField);
+  const emptyEdit = studioEditAttr(onSelectField, "empty_state", activeField);
 
   return (
     <div className="bg-surface-alt py-14 md:py-20">
@@ -215,13 +213,13 @@ export default function ProductConfigurator({
         >
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <Calculator className="size-4 shrink-0 text-accent" aria-hidden="true" />
-            {eyebrow}
+            {data.eyebrow}
           </p>
           <h2 className="heading-section mt-4 text-navy">
-            {title}
+            {data.title}
           </h2>
           <p className="mt-4 text-base leading-[1.7] text-muted">
-            {description}
+            {data.description}
           </p>
         </div>
 
@@ -237,10 +235,10 @@ export default function ProductConfigurator({
               </span>
               <div>
                 <h3 className="font-display text-base font-extrabold uppercase tracking-wide sm:text-lg">
-                  {sheetTitle}
+                  {data.sheetTitle}
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  {BRAND.fullName} · Đơn giá đồng bộ trực tiếp từ Cửa hàng
+                  {BRAND.fullName} · {data.sheetSubtitle}
                 </p>
               </div>
             </div>
@@ -256,7 +254,7 @@ export default function ProductConfigurator({
                     onClick={handleClearAll}
                     className="inline-flex min-h-11 items-center rounded-xl px-3 text-xs font-semibold text-slate-200 transition-colors duration-200 hover:bg-navy-light hover:text-cta"
                   >
-                    Xóa tất cả
+                    {data.clearButtonLabel}
                   </button>
                 </>
               ) : (
@@ -266,7 +264,7 @@ export default function ProductConfigurator({
                   className="btn-cta px-4 text-sm"
                 >
                   <Plus className="size-4 shrink-0" aria-hidden="true" />
-                  {addButtonLabel}
+                  {data.addButtonLabel}
                 </button>
               )}
             </div>
@@ -274,15 +272,15 @@ export default function ProductConfigurator({
 
           {/* Nội dung bảng báo giá */}
           {!hasRows ? (
-            <div className="px-5 py-12 text-center sm:px-8 sm:py-16">
+            <div {...emptyEdit} className={`px-5 py-12 text-center sm:px-8 sm:py-16 ${emptyEdit.className}`.trim()}>
               <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-navy">
                 <FileSpreadsheet className="size-7 text-accent" aria-hidden="true" />
               </span>
               <h4 className="mt-4 font-display text-lg font-extrabold text-navy">
-                Bảng báo giá đang trống
+                {data.emptyTitle}
               </h4>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-                Nhấn nút bên dưới để chọn từng thiết bị, phụ kiện hoặc linh kiện bạn muốn lắp đặt. Hệ thống sẽ tự động tổng hợp số lượng và thành tiền.
+                {data.emptyDescription}
               </p>
               <button
                 type="button"
@@ -290,7 +288,7 @@ export default function ProductConfigurator({
                 className="btn-cta mt-6"
               >
                 <Plus className="size-5 shrink-0" aria-hidden="true" />
-                Thêm thiết bị / linh kiện vào báo giá
+                {data.emptyButtonLabel}
               </button>
             </div>
           ) : (
@@ -474,7 +472,7 @@ export default function ProductConfigurator({
                   className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-navy/35 bg-white px-4 text-sm font-bold text-navy transition-colors duration-200 hover:border-navy hover:bg-accent-soft sm:w-auto"
                 >
                   <Plus className="size-4 text-accent" aria-hidden="true" />
-                  Thêm thiết bị / linh kiện khác
+                  {data.addMoreButtonLabel}
                 </button>
               </div>
             </>
@@ -483,9 +481,9 @@ export default function ProductConfigurator({
           {/* Chân phiếu báo giá: Tự động tổng giá & Gửi yêu cầu */}
           <div className="border-t border-line bg-navy px-5 py-5 text-white sm:px-6 sm:py-6">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-              <div>
+              <div {...emptyEdit} className={emptyEdit.className}>
                 <p className="text-xs font-bold uppercase tracking-wider text-accent">
-                  Tổng cộng tạm tính
+                  {data.totalLabel}
                   {hasRows ? ` (${rows.length} hạng mục · ${totalUnits} sản phẩm)` : ""}
                 </p>
                 <p className="mt-1 font-display text-2xl font-extrabold text-cta tabular-nums sm:text-3xl">
@@ -503,7 +501,7 @@ export default function ProductConfigurator({
                   </p>
                 ) : (
                   <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    Đơn giá tự động cập nhật theo thông tin sản phẩm trong Cửa hàng.
+                    {data.totalNote}
                   </p>
                 )}
               </div>
@@ -514,7 +512,7 @@ export default function ProductConfigurator({
                   className="btn-ghost w-full text-sm sm:w-auto"
                 >
                   <ShoppingBag className="size-4 shrink-0 text-accent" aria-hidden="true" />
-                  Xem Cửa hàng
+                  {data.shopButtonLabel}
                 </Link>
                 <button
                   type="button"
@@ -522,7 +520,7 @@ export default function ProductConfigurator({
                   disabled={!hasRows}
                   className="btn-cta w-full disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-slate-300 disabled:shadow-none sm:w-auto"
                 >
-                  Nhận báo giá chi tiết
+                  {data.quoteButtonLabel}
                   <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
                 </button>
               </div>

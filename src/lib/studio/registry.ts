@@ -3,11 +3,16 @@ import {
   type StudioBlock,
   type StudioFreeformBlockType,
 } from "@/lib/studio/schema";
+import { getSystemSectionDefaultData } from "@/lib/studio/system-defaults";
 import {
-  HOME_SYSTEM_SECTION_KEYS,
-  PRODUCT_SYSTEM_SECTION_KEYS,
+  getSystemSectionKeysForSlug,
+  isOverrideItemArray,
+  isStringArray,
   SYSTEM_SECTION_META,
+  type StudioSystemData,
+  type SystemPageSlug,
   type SystemSectionKey,
+  type SystemSectionOverrides,
 } from "@/lib/studio/system-sections";
 
 export interface StudioBlockMeta {
@@ -113,10 +118,9 @@ export function createSystemSectionBlock(sectionKey: SystemSectionKey): StudioBl
   };
 }
 
-/** Trả về đúng 8 slide giao diện thật mặc định cho `/` hoặc `/san-pham`. */
-export function getDefaultSystemSlides(slug: "/" | "/san-pham"): StudioBlock[] {
-  const keys = slug === "/" ? HOME_SYSTEM_SECTION_KEYS : PRODUCT_SYSTEM_SECTION_KEYS;
-  return keys.map((key) => createSystemSectionBlock(key));
+/** Trả về danh sách slide giao diện thật mặc định cho 8 trang hệ thống. */
+export function getDefaultSystemSlides(slug: SystemPageSlug): StudioBlock[] {
+  return getSystemSectionKeysForSlug(slug).map((key) => createSystemSectionBlock(key));
 }
 
 /** Khởi tạo 1 block tự do mới với dữ liệu mẫu sạch theo thương hiệu Rửa xe 24h by EZ Wash. */
@@ -465,7 +469,7 @@ export function cloneStudioBlock(block: StudioBlock): StudioBlock {
         id: newId,
         props: {
           sectionKey: block.props.sectionKey,
-          overrides: { ...block.props.overrides },
+          overrides: JSON.parse(JSON.stringify(block.props.overrides)) as SystemSectionOverrides,
         },
       };
   }
@@ -474,7 +478,11 @@ export function cloneStudioBlock(block: StudioBlock): StudioBlock {
 export function getBlockSummary(block: StudioBlock): string {
   if (block.type === "system_section") {
     const ov = block.props.overrides;
-    const customTitle = ov.title?.trim() || ov.heroImageAlt?.trim() || ov.badge?.trim();
+    const customTitle =
+      (typeof ov.title === "string" && ov.title.trim()) ||
+      (typeof ov.heroImageAlt === "string" && ov.heroImageAlt.trim()) ||
+      (typeof ov.badge === "string" && ov.badge.trim()) ||
+      "";
     if (customTitle) return customTitle;
     return SYSTEM_SECTION_META[block.props.sectionKey].shortDesc;
   }
@@ -503,20 +511,72 @@ function shorten(text: string, fallback: string, max = 46): string {
   return cleaned.length > max ? `${cleaned.slice(0, max)}…` : cleaned;
 }
 
+function previewValue(val: unknown): string {
+  if (typeof val === "string") return val.trim();
+  if (typeof val === "number" || typeof val === "boolean") return String(val);
+  if (isStringArray(val)) return val.length > 0 ? `${val.length} dòng nội dung` : "";
+  if (isOverrideItemArray(val)) return val.length > 0 ? `${val.length} mục` : "";
+  return "";
+}
+
 /** Danh sách thành phần con trên từng slide dùng cho cột phải drill-down 2 cấp. */
-export function getBlockSections(block: StudioBlock): StudioBlockSectionDef[] {
+export function getBlockSections(
+  block: StudioBlock,
+  systemData?: StudioSystemData,
+): StudioBlockSectionDef[] {
   switch (block.type) {
     case "system_section": {
       const meta = SYSTEM_SECTION_META[block.props.sectionKey];
       const ov = block.props.overrides;
+      const defaults = systemData
+        ? getSystemSectionDefaultData(block.props.sectionKey, systemData)
+        : undefined;
+
       return meta.groups.map((group) => {
+        if (group.list) {
+          const overrideList = ov[group.list.overrideKey];
+          const defaultList = defaults?.[group.list.overrideKey];
+          if (isOverrideItemArray(overrideList) && overrideList.length > 0) {
+            return {
+              key: group.key,
+              label: `${group.label} (${overrideList.length})`,
+              preview: `Đã tùy chỉnh · ${overrideList.length} ${group.list.itemLabel}`,
+            };
+          }
+          if (Array.isArray(defaultList)) {
+            return {
+              key: group.key,
+              label: `${group.label} (${defaultList.length})`,
+              preview: `Mặc định gốc · ${defaultList.length} ${group.list.itemLabel}`,
+            };
+          }
+          return {
+            key: group.key,
+            label: group.label,
+            preview: "Danh sách có thể chỉnh sửa",
+          };
+        }
+
         const firstCustom = group.previewKeys
-          .map((k) => ov[k]?.trim() ?? "")
+          .map((k) => previewValue(ov[k]))
           .find((val) => val.length > 0);
+        if (firstCustom) {
+          return {
+            key: group.key,
+            label: group.label,
+            preview: shorten(firstCustom, "Đã tùy chỉnh"),
+          };
+        }
+
+        const firstDefault = defaults
+          ? group.previewKeys.map((k) => previewValue(defaults[k])).find((val) => val.length > 0)
+          : undefined;
         return {
           key: group.key,
           label: group.label,
-          preview: firstCustom ? shorten(firstCustom, "Đã tùy chỉnh") : "Đang dùng nội dung gốc",
+          preview: firstDefault
+            ? shorten(firstDefault, "Đang dùng nội dung gốc")
+            : "Đang dùng nội dung gốc",
         };
       });
     }

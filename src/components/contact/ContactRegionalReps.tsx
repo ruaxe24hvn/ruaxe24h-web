@@ -1,21 +1,45 @@
 import { MessageCircle, Phone, UserCheck } from "lucide-react";
 import type { ResolvedRegionalRep } from "@/lib/contact-helpers";
+import { getContactRegionalRepsDefaultData } from "@/lib/studio/system-defaults";
+import {
+  mergeSectionData,
+  studioEditAttr,
+  type SystemSectionOverrides,
+} from "@/lib/studio/system-sections";
 
-export default function ContactRegionalReps({ reps }: { reps: readonly ResolvedRegionalRep[] }) {
+export interface ContactRegionalRepsProps {
+  reps: readonly ResolvedRegionalRep[];
+  overrides?: SystemSectionOverrides;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+}
+
+export default function ContactRegionalReps({
+  reps,
+  overrides,
+  onSelectField,
+  activeField,
+}: ContactRegionalRepsProps) {
+  const data = mergeSectionData(getContactRegionalRepsDefaultData(), overrides);
+
+  const headerAttr = studioEditAttr(onSelectField, "header", activeField);
+  const buttonsAttr = studioEditAttr(onSelectField, "buttons", activeField);
+
   return (
     <div className="bg-surface-alt py-14 md:py-20">
       <div className="container-site">
-        <div className="max-w-2xl">
+        <div
+          className={`max-w-2xl ${headerAttr.className}`}
+          onClick={headerAttr.onClick}
+          title={headerAttr.title}
+          data-studio-field={headerAttr["data-studio-field"]}
+        >
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <UserCheck className="size-4 text-accent" aria-hidden="true" />
-            Đồng hành tận nơi
+            {data.eyebrow}
           </p>
-          <h2 className="heading-section mt-4 text-navy">
-            ĐẠI DIỆN KHU VỰC
-          </h2>
-          <p className="mt-2.5 text-base leading-relaxed text-muted">
-            Liên hệ trực tiếp phụ trách khu vực để được tư vấn mặt bằng, lịch giao hàng và lắp đặt trọn gói.
-          </p>
+          <h2 className="heading-section mt-4 text-navy">{data.title}</h2>
+          <p className="mt-2.5 text-base leading-relaxed text-muted">{data.description}</p>
         </div>
 
         <ul className="mt-10 grid gap-6 md:grid-cols-3">
@@ -35,14 +59,19 @@ export default function ContactRegionalReps({ reps }: { reps: readonly ResolvedR
                   </div>
                 </div>
                 <p className="mt-4 text-sm text-muted">
-                  Hotline phụ trách: <strong className="text-navy">{rep.phoneDisplay}</strong>
+                  {data.hotlineLabelPrefix} <strong className="text-navy">{rep.phoneDisplay}</strong>
                 </p>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-2.5">
+              <div
+                className={`mt-6 grid grid-cols-2 gap-2.5 ${buttonsAttr.className}`}
+                onClick={buttonsAttr.onClick}
+                title={buttonsAttr.title}
+                data-studio-field={buttonsAttr["data-studio-field"]}
+              >
                 <a href={rep.phoneHref} className="btn-cta w-full px-3 text-sm">
                   <Phone className="size-4" aria-hidden="true" />
-                  Gọi ngay
+                  {data.callButtonLabel}
                 </a>
                 <a
                   href={rep.zaloHref}
@@ -51,7 +80,7 @@ export default function ContactRegionalReps({ reps }: { reps: readonly ResolvedR
                   className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border-2 border-navy bg-white px-3 text-sm font-bold text-navy transition-colors duration-200 hover:bg-navy hover:text-white"
                 >
                   <MessageCircle className="size-4" aria-hidden="true" />
-                  Nhắn Zalo
+                  {data.zaloButtonLabel}
                 </a>
               </div>
             </li>
