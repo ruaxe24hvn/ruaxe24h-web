@@ -1,5 +1,6 @@
 import { ChevronDown, HelpCircle } from "lucide-react";
 import { safeJsonLd } from "@/lib/page-helpers";
+import { studioEditAttr } from "@/lib/studio/system-sections";
 import type { FaqItem } from "@/types/database";
 
 export interface FaqSectionProps {
@@ -8,6 +9,9 @@ export interface FaqSectionProps {
   title?: string;
   description?: string;
   altBg?: boolean;
+  disableJsonLd?: boolean;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
 }
 
 /**
@@ -20,27 +24,40 @@ export default function FaqSection({
   title = "GIẢI ĐÁP THẮC MẮC PHỔ BIẾN",
   description = "Tổng hợp những câu hỏi chủ điểm rửa xe thường quan tâm trước khi lắp đặt và vận hành.",
   altBg = false,
+  disableJsonLd = false,
+  onSelectField,
+  activeField,
 }: FaqSectionProps) {
-  if (faqs.length === 0) return null;
+  if (faqs.length === 0 && !onSelectField) return null;
 
-  const jsonLd = safeJsonLd({
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  });
+  const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+
+  const jsonLd =
+    !disableJsonLd && faqs.length > 0
+      ? safeJsonLd({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+        })
+      : null;
 
   return (
     <div className={altBg ? "bg-surface-alt" : "bg-white"}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      {jsonLd ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      ) : null}
       <div className="container-site py-14 md:py-20">
-        <div className="mx-auto max-w-2xl text-center">
+        <div
+          {...headerEdit}
+          className={`mx-auto max-w-2xl text-center ${headerEdit.className}`.trim()}
+        >
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <HelpCircle className="size-4 shrink-0 text-accent" aria-hidden="true" />
             {eyebrow}

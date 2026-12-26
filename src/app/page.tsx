@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import CashlessChartSection from "@/components/home/CashlessChartSection";
 import HeroSection from "@/components/home/HeroSection";
@@ -8,19 +9,68 @@ import StationsSection from "@/components/home/StationsSection";
 import SectionGate from "@/components/layout/SectionGate";
 import FaqSection from "@/components/shared/FaqSection";
 import LeadBanner from "@/components/shared/LeadBanner";
+import { BRAND, SITE_URL } from "@/lib/default-data";
 import { pickSection } from "@/lib/page-helpers";
 import { getFaqs, getPageSectionsMap, getSiteSettings, getStations } from "@/lib/queries";
+import { resolveMediaUrl, resolveOgImageHref } from "@/lib/site-meta";
+import { getPublishedStudioPage } from "@/lib/studio/get-published-page";
+import StudioRenderer from "@/lib/studio/StudioRenderer";
+
+const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
+
+export async function generateMetadata(): Promise<Metadata> {
+  const studioPage = await getPublishedStudioPage("/");
+  if (!studioPage) return {};
+
+  const settings = await getSiteSettings();
+  const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim() || BRAND.fullName;
+  const seoTitle = studioPage.seo_title?.trim() || "";
+  const seoDesc = studioPage.seo_description?.trim() || settings.site_description;
+  const ogImageUrl = resolveMediaUrl(
+    studioPage.og_image,
+    resolveOgImageHref(settings),
+    "f_auto,q_auto,w_1200,h_630,c_fill",
+  );
+
+  return {
+    ...(seoTitle ? { title: { absolute: seoTitle } } : {}),
+    ...(studioPage.seo_description?.trim() ? { description: seoDesc } : {}),
+    alternates: { canonical: "/" },
+    robots: studioPage.is_indexable
+      ? { index: true, follow: true, googleBot: { index: true, follow: true } }
+      : { index: false, follow: true, googleBot: { index: false, follow: true } },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      url: RESOLVED_SITE_URL,
+      siteName: fullName,
+      title: seoTitle || fullName,
+      description: seoDesc,
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: seoTitle || fullName }],
+    },
+  };
+}
 
 export default async function HomePage() {
   "use cache";
   cacheLife("hours");
 
-  const [settings, sections, stations, faqs] = await Promise.all([
+  const [studioPage, settings, sections, stations, faqs] = await Promise.all([
+    getPublishedStudioPage("/"),
     getSiteSettings(),
     getPageSectionsMap("home"),
     getStations(),
     getFaqs("home"),
   ]);
+  if (studioPage) {
+    return (
+      <StudioRenderer
+        blocks={studioPage.published_blocks}
+        pageSlug="/"
+        systemData={{ settings, homeSections: sections, stations, homeFaqs: faqs }}
+      />
+    );
+  }
 
   const heroSec = pickSection(sections, "home", "hero");
   const modelsSec = pickSection(sections, "home", "models");

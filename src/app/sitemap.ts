@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { SITE_URL } from "@/lib/default-data";
 import { getPosts, getProducts } from "@/lib/queries";
+import { getPublishedIndexableStudioPages } from "@/lib/studio/get-published-page";
+import { STUDIO_PAGES_TAG } from "@/lib/studio/schema";
 
 const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 
@@ -29,9 +31,13 @@ function toDate(value: string | null | undefined, fallback: Date): Date {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
-  cacheTag("products", "posts");
+  cacheTag("products", "posts", STUDIO_PAGES_TAG);
 
-  const [products, posts] = await Promise.all([getProducts(), getPosts()]);
+  const [products, posts, studioPages] = await Promise.all([
+    getProducts(),
+    getPosts(),
+    getPublishedIndexableStudioPages(),
+  ]);
   const now = new Date();
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map(({ path, changeFrequency, priority }) => ({
@@ -39,6 +45,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
     changeFrequency,
     priority,
+  }));
+
+  const studioEntries: MetadataRoute.Sitemap = studioPages.map((page) => ({
+    url:
+      page.slug === "/"
+        ? RESOLVED_SITE_URL
+        : `${RESOLVED_SITE_URL}/${encodeURIComponent(page.slug.replace(/^\/+/, ""))}`,
+    lastModified: toDate(page.updated_at ?? page.published_at, now),
+    changeFrequency: "weekly",
+    priority: 0.8,
   }));
 
   const productEntries: MetadataRoute.Sitemap = products
@@ -60,7 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
   const seen = new Set<string>();
-  return [...staticEntries, ...productEntries, ...postEntries].filter((entry) => {
+  return [...staticEntries, ...studioEntries, ...productEntries, ...postEntries].filter((entry) => {
     if (seen.has(entry.url)) return false;
     seen.add(entry.url);
     return true;

@@ -1,4 +1,11 @@
 import { ArrowRight, TrendingUp } from "lucide-react";
+import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+
+export interface CashlessChartSectionProps {
+  overrides?: Record<string, string>;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+}
 
 const CHART_BARS = [
   { year: "2021", index: 22, label: "1,0×", highlight: false },
@@ -27,28 +34,64 @@ const METRIC_CARDS = [
   },
 ] as const;
 
-export default function CashlessChartSection() {
+export default function CashlessChartSection({
+  overrides,
+  onSelectField,
+  activeField,
+}: CashlessChartSectionProps = {}) {
+  const eyebrow = pickOverride(overrides, "eyebrow", "Xu hướng thanh toán không tiền mặt");
+  const title = pickOverride(overrides, "title", "KHÁCH HÀNG ĐÃ SẴN SÀNG QUÉT QR MỖI NGÀY");
+  const description = pickOverride(
+    overrides,
+    "description",
+    "Thanh toán bằng mã QR đang trở thành thói quen mặc định tại các dịch vụ tự phục vụ, giúp chủ điểm tối ưu vận hành và doanh thu.",
+  );
+  const chartTitle = pickOverride(
+    overrides,
+    "chartTitle",
+    "Đà tăng trưởng giao dịch QR tại Việt Nam (2021 – 2026)",
+  );
+  const chartNote = pickOverride(
+    overrides,
+    "chartNote",
+    "Ghi chú: Biểu đồ minh họa xu hướng tăng trưởng thanh toán không tiền mặt qua QR giai đoạn 2021–2026 tại Việt Nam, số liệu mang tính tham khảo thị trường.",
+  );
+  const ctaDescription = pickOverride(
+    overrides,
+    "ctaDescription",
+    "Nâng cấp điểm rửa xe sang thanh toán QR ngay hôm nay để không bỏ lỡ nhóm khách hàng không dùng tiền mặt.",
+  );
+  const ctaLabel = pickOverride(overrides, "ctaLabel", "Nhận tư vấn ngay");
+  const ctaHref = pickOverride(overrides, "ctaHref", "#tu-van");
+
+  const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+  const chartEdit = studioEditAttr(onSelectField, "chart", activeField);
+  const ctaEdit = studioEditAttr(onSelectField, "cta", activeField);
+
   return (
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
-        <div className="max-w-2xl">
+        <div {...headerEdit} className={`max-w-2xl ${headerEdit.className}`.trim()}>
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <TrendingUp className="size-4 shrink-0 text-accent" aria-hidden="true" />
-            Xu hướng thanh toán không tiền mặt
+            {eyebrow}
           </p>
           <h2 className="heading-section mt-4 text-navy">
-            KHÁCH HÀNG ĐÃ SẴN SÀNG QUÉT QR MỖI NGÀY
+            {title}
           </h2>
           <p className="mt-4 text-base leading-[1.7] text-muted">
-            Thanh toán bằng mã QR đang trở thành thói quen mặc định tại các dịch vụ tự phục vụ, giúp chủ điểm tối ưu vận hành và doanh thu.
+            {description}
           </p>
         </div>
 
         <div className="mt-10 grid gap-6 md:mt-12 lg:grid-cols-[1.85fr_1fr] lg:items-stretch">
           <div className="flex flex-col justify-between rounded-3xl border border-accent/20 bg-accent-soft/60 p-5 sm:p-6 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-base font-extrabold uppercase leading-snug text-navy md:text-lg">
-                Đà tăng trưởng giao dịch QR tại Việt Nam (2021 – 2026)
+              <h3
+                {...chartEdit}
+                className={`font-display text-base font-extrabold uppercase leading-snug text-navy md:text-lg ${chartEdit.className}`.trim()}
+              >
+                {chartTitle}
               </h3>
               <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy">
                 Đơn vị: Chỉ số tăng trưởng
@@ -81,8 +124,8 @@ export default function CashlessChartSection() {
               ))}
             </div>
 
-            <p className="mt-6 text-xs leading-relaxed text-muted">
-              Ghi chú: Biểu đồ minh họa xu hướng tăng trưởng thanh toán không tiền mặt qua QR giai đoạn 2021–2026 tại Việt Nam, số liệu mang tính tham khảo thị trường.
+            <p {...chartEdit} className={`mt-6 text-xs leading-relaxed text-muted ${chartEdit.className}`.trim()}>
+              {chartNote}
             </p>
           </div>
 
@@ -95,15 +138,15 @@ export default function CashlessChartSection() {
               </div>
             ))}
 
-            <div className="mt-auto rounded-2xl bg-navy p-5 text-white">
+            <div {...ctaEdit} className={`mt-auto rounded-2xl bg-navy p-5 text-white ${ctaEdit.className}`.trim()}>
               <p className="text-sm font-semibold leading-relaxed text-slate-200">
-                Nâng cấp điểm rửa xe sang thanh toán QR ngay hôm nay để không bỏ lỡ nhóm khách hàng không dùng tiền mặt.
+                {ctaDescription}
               </p>
               <a
-                href="#tu-van"
+                href={ctaHref}
                 className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-cta transition-colors duration-200 hover:text-white"
               >
-                Nhận tư vấn ngay
+                {ctaLabel}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </a>
             </div>

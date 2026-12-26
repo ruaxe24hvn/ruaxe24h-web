@@ -26,11 +26,15 @@ import {
   isPricedProduct,
   resolveShopCategory,
 } from "@/lib/shop-helpers";
+import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
 
 export type { ConfiguratorProduct };
 
 export interface ProductConfiguratorProps {
   products: readonly ConfiguratorProduct[];
+  overrides?: Record<string, string>;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
 }
 
 interface QuoteRow {
@@ -42,7 +46,12 @@ interface QuoteRow {
 
 const MAX_QTY = 99;
 
-export default function ProductConfigurator({ products }: ProductConfiguratorProps) {
+export default function ProductConfigurator({
+  products,
+  overrides,
+  onSelectField,
+  activeField,
+}: ProductConfiguratorProps) {
   const router = useRouter();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [orderIds, setOrderIds] = useState<string[]>([]);
@@ -185,33 +194,50 @@ export default function ProductConfigurator({ products }: ProductConfiguratorPro
   }
 
   const hasRows = rows.length > 0;
+  const eyebrow = pickOverride(overrides, "eyebrow", "Tự chọn cấu hình theo yêu cầu");
+  const title = pickOverride(overrides, "title", "BẢNG BÁO GIÁ TỰ ĐỘNG THEO THIẾT BỊ");
+  const description = pickOverride(
+    overrides,
+    "description",
+    "Chủ động thêm từng thiết bị, phụ kiện và linh kiện cần dùng từ cửa hàng, điều chỉnh số lượng để hệ thống tự động tính tổng giá theo đơn giá mới nhất.",
+  );
+  const sheetTitle = pickOverride(overrides, "sheetTitle", "Phiếu dự toán cấu hình");
+  const addButtonLabel = pickOverride(overrides, "addButtonLabel", "Thêm thiết bị");
+  const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+  const sheetEdit = studioEditAttr(onSelectField, "sheet", activeField);
 
   return (
     <div className="bg-surface-alt py-14 md:py-20">
       <div className="container-site">
-        <div className="mx-auto max-w-3xl text-center">
+        <div
+          {...headerEdit}
+          className={`mx-auto max-w-3xl text-center ${headerEdit.className}`.trim()}
+        >
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <Calculator className="size-4 shrink-0 text-accent" aria-hidden="true" />
-            Tự chọn cấu hình theo yêu cầu
+            {eyebrow}
           </p>
           <h2 className="heading-section mt-4 text-navy">
-            BẢNG BÁO GIÁ TỰ ĐỘNG THEO THIẾT BỊ
+            {title}
           </h2>
           <p className="mt-4 text-base leading-[1.7] text-muted">
-            Chủ động thêm từng thiết bị, phụ kiện và linh kiện cần dùng từ cửa hàng, điều chỉnh số lượng để hệ thống tự động tính tổng giá theo đơn giá mới nhất.
+            {description}
           </p>
         </div>
 
         <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
           {/* Đầu phiếu báo giá */}
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-navy px-5 py-4 text-white sm:px-6 sm:py-5">
+          <div
+            {...sheetEdit}
+            className={`flex flex-wrap items-center justify-between gap-4 bg-navy px-5 py-4 text-white sm:px-6 sm:py-5 ${sheetEdit.className}`.trim()}
+          >
             <div className="flex items-center gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-navy-light text-cta">
                 <FileSpreadsheet className="size-5" aria-hidden="true" />
               </span>
               <div>
                 <h3 className="font-display text-base font-extrabold uppercase tracking-wide sm:text-lg">
-                  Phiếu dự toán cấu hình
+                  {sheetTitle}
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-300">
                   {BRAND.fullName} · Đơn giá đồng bộ trực tiếp từ Cửa hàng
@@ -240,7 +266,7 @@ export default function ProductConfigurator({ products }: ProductConfiguratorPro
                   className="btn-cta px-4 text-sm"
                 >
                   <Plus className="size-4 shrink-0" aria-hidden="true" />
-                  Thêm thiết bị
+                  {addButtonLabel}
                 </button>
               )}
             </div>

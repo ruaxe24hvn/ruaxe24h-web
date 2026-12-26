@@ -9,14 +9,54 @@ import {
   Wrench,
 } from "lucide-react";
 import { normalizePhoneHref } from "@/lib/page-helpers";
+import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
 import type { SiteSettings } from "@/types/database";
 
 export interface JourneySectionProps {
   settings: SiteSettings;
+  overrides?: Record<string, string>;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
 }
 
-export default function JourneySection({ settings }: JourneySectionProps) {
+export default function JourneySection({
+  settings,
+  overrides,
+  onSelectField,
+  activeField,
+}: JourneySectionProps) {
   const phoneHref = normalizePhoneHref(settings.phone_display);
+  const eyebrow = pickOverride(overrides, "eyebrow", "Quy trình khép kín");
+  const title = pickOverride(overrides, "title", "HÀNH TRÌNH TRIỂN KHAI TỪ A ĐẾN Z");
+  const description = pickOverride(
+    overrides,
+    "description",
+    "Mọi khâu từ thiết bị, lắp đặt, kết nối ngân hàng đến vận hành từ xa đều được chuẩn hóa đồng bộ.",
+  );
+
+  const cta1Eyebrow = pickOverride(overrides, "ctaCard1Eyebrow", "Bắt đầu triển khai");
+  const cta1Title = pickOverride(overrides, "ctaCard1Title", "NHẬN BÁO GIÁ LẮP ĐẶT");
+  const cta1Desc = pickOverride(
+    overrides,
+    "ctaCard1Description",
+    "Gửi thông tin số lượng máy và khu vực để nhận phương án thiết bị cùng chi phí trọn gói trong ngày.",
+  );
+  const cta1Label = pickOverride(overrides, "ctaCard1Label", "Nhận báo giá lắp đặt");
+  const cta1Href = pickOverride(overrides, "ctaCard1Href", "#tu-van");
+
+  const cta2Eyebrow = pickOverride(overrides, "ctaCard2Eyebrow", "Tư vấn trực tiếp");
+  const cta2Title = pickOverride(overrides, "ctaCard2Title", "MUỐN TRAO ĐỔI NGAY?");
+  const cta2Desc = pickOverride(
+    overrides,
+    "ctaCard2Description",
+    "Gọi trực tiếp đội ngũ kỹ thuật và kinh doanh EZ Wash để được giải đáp nhanh về máy 1 pha/3 pha và mặt bằng.",
+  );
+  const cta2Label = pickOverride(overrides, "ctaCard2Label", `Gọi ${settings.phone_display}`);
+  const cta2Href = pickOverride(overrides, "ctaCard2Href", phoneHref);
+
+  const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+  const cta1Edit = studioEditAttr(onSelectField, "cta_card_1", activeField);
+  const cta2Edit = studioEditAttr(onSelectField, "cta_card_2", activeField);
 
   const steps = [
     {
@@ -60,20 +100,23 @@ export default function JourneySection({ settings }: JourneySectionProps) {
   return (
     <div className="bg-navy py-14 text-white md:py-20">
       <div className="container-site">
-        <div className="mx-auto max-w-2xl text-center">
+        <div
+          {...headerEdit}
+          className={`mx-auto max-w-2xl text-center ${headerEdit.className}`.trim()}
+        >
           <p className="eyebrow-pill bg-navy-light text-accent">
-            Quy trình khép kín
+            {eyebrow}
           </p>
           <h2 className="heading-section mt-4">
-            HÀNH TRÌNH TRIỂN KHAI TỪ A ĐẾN Z
+            {title}
           </h2>
           <p className="mt-4 text-base leading-[1.7] text-slate-200">
-            Mọi khâu từ thiết bị, lắp đặt, kết nối ngân hàng đến vận hành từ xa đều được chuẩn hóa đồng bộ.
+            {description}
           </p>
         </div>
 
         <ol className="mt-10 grid gap-5 md:mt-12 md:grid-cols-2 lg:grid-cols-3">
-          {steps.map(({ num, icon: Icon, title, desc }) => (
+          {steps.map(({ num, icon: Icon, title: stepTitle, desc }) => (
             <li
               key={num}
               className="flex flex-col rounded-2xl border border-white/10 bg-navy-light/70 p-6 transition-colors duration-200 hover:border-accent/40"
@@ -84,45 +127,51 @@ export default function JourneySection({ settings }: JourneySectionProps) {
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold leading-snug text-white">{title}</h3>
+              <h3 className="mt-4 font-display text-lg font-bold leading-snug text-white">{stepTitle}</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-200">{desc}</p>
             </li>
           ))}
         </ol>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <div className="flex flex-col justify-between rounded-3xl bg-cta p-6 text-navy shadow-md md:p-8">
+          <div
+            {...cta1Edit}
+            className={`flex flex-col justify-between rounded-3xl bg-cta p-6 text-navy shadow-md md:p-8 ${cta1Edit.className}`.trim()}
+          >
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.06em] text-navy/80">Bắt đầu triển khai</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.06em] text-navy/80">{cta1Eyebrow}</p>
               <h3 className="mt-2 font-display text-2xl font-extrabold uppercase leading-snug tracking-[-0.01em]">
-                NHẬN BÁO GIÁ LẮP ĐẶT
+                {cta1Title}
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-navy/90 md:text-base">
-                Gửi thông tin số lượng máy và khu vực để nhận phương án thiết bị cùng chi phí trọn gói trong ngày.
+                {cta1Desc}
               </p>
             </div>
             <a
-              href="#tu-van"
+              href={cta1Href}
               className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-bold text-white transition-colors duration-200 hover:bg-navy-light sm:w-fit"
             >
-              Nhận báo giá lắp đặt
+              {cta1Label}
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </a>
           </div>
 
-          <div className="flex flex-col justify-between rounded-3xl bg-white p-6 text-navy shadow-md md:p-8">
+          <div
+            {...cta2Edit}
+            className={`flex flex-col justify-between rounded-3xl bg-white p-6 text-navy shadow-md md:p-8 ${cta2Edit.className}`.trim()}
+          >
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.06em] text-muted">Tư vấn trực tiếp</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.06em] text-muted">{cta2Eyebrow}</p>
               <h3 className="mt-2 font-display text-2xl font-extrabold uppercase leading-snug tracking-[-0.01em]">
-                MUỐN TRAO ĐỔI NGAY?
+                {cta2Title}
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-muted md:text-base">
-                Gọi trực tiếp đội ngũ kỹ thuật và kinh doanh EZ Wash để được giải đáp nhanh về máy 1 pha/3 pha và mặt bằng.
+                {cta2Desc}
               </p>
             </div>
-            <a href={phoneHref} className="btn-cta mt-6 w-full sm:w-fit">
+            <a href={cta2Href} className="btn-cta mt-6 w-full sm:w-fit">
               <Phone className="size-5 shrink-0" aria-hidden="true" />
-              Gọi {settings.phone_display}
+              {cta2Label}
             </a>
           </div>
         </div>

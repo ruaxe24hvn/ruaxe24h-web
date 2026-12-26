@@ -1,4 +1,11 @@
 import { Cpu, Droplets, Gauge, PackageCheck, Sparkles, Wind, Wrench, Zap } from "lucide-react";
+import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+
+export interface SystemOverviewSectionProps {
+  overrides?: Record<string, string>;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+}
 
 const SYSTEM_ITEMS = [
   {
@@ -45,26 +52,42 @@ const SYSTEM_ITEMS = [
   },
 ] as const;
 
-export default function SystemOverviewSection() {
+export default function SystemOverviewSection({
+  overrides,
+  onSelectField,
+  activeField,
+}: SystemOverviewSectionProps = {}) {
+  const eyebrow = pickOverride(overrides, "eyebrow", "Trọn bộ 6 thiết bị hệ thống");
+  const title = pickOverride(overrides, "title", "HỆ THỐNG RỬA XE TỰ PHỤC VỤ ĐỒNG BỘ");
+  const compatNote = overrides?.compatNote?.trim() || "";
+  const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+
   return (
     <div className="bg-white py-14 md:py-20">
       <div className="container-site">
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+        <div
+          {...headerEdit}
+          className={`grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end ${headerEdit.className}`.trim()}
+        >
           <div>
             <p className="eyebrow-pill bg-accent-soft text-navy">
               <PackageCheck className="size-4 text-accent" aria-hidden="true" />
-              Trọn bộ 6 thiết bị hệ thống
+              {eyebrow}
             </p>
             <h2 className="heading-section mt-4 text-navy">
-              HỆ THỐNG RỬA XE TỰ PHỤC VỤ ĐỒNG BỘ
+              {title}
             </h2>
           </div>
           <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface-alt p-4 text-sm leading-relaxed text-ink">
             <Zap className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
-            <span>
-              Bộ điều khiển <strong>BlinkPay</strong> tương thích linh hoạt cả máy rửa xe <strong>1 pha</strong> lẫn{" "}
-              <strong>3 pha</strong> — có thể lắp thêm cho điểm sẵn có hoặc đầu tư trọn bộ 6 nhóm thiết bị.
-            </span>
+            {compatNote ? (
+              <span>{compatNote}</span>
+            ) : (
+              <span>
+                Bộ điều khiển <strong>BlinkPay</strong> tương thích linh hoạt cả máy rửa xe <strong>1 pha</strong> lẫn{" "}
+                <strong>3 pha</strong> — có thể lắp thêm cho điểm sẵn có hoặc đầu tư trọn bộ 6 nhóm thiết bị.
+              </span>
+            )}
           </p>
         </div>
 

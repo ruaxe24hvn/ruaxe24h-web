@@ -1,4 +1,11 @@
 import { Banknote, Building2, Headset, Landmark, MonitorSmartphone, QrCode } from "lucide-react";
+import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+
+export interface WhyChooseSectionProps {
+  overrides?: Record<string, string>;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+}
 
 const REASONS = [
   {
@@ -39,25 +46,41 @@ const REASONS = [
   },
 ] as const;
 
-export default function WhyChooseSection() {
+export default function WhyChooseSection({
+  overrides,
+  onSelectField,
+  activeField,
+}: WhyChooseSectionProps = {}) {
+  const eyebrow = pickOverride(overrides, "eyebrow", "Ưu thế khác biệt");
+  const title = pickOverride(overrides, "title", "6 LÝ DO CHỦ ĐIỂM CHỌN BLINKPAY");
+  const description = pickOverride(
+    overrides,
+    "description",
+    "Được thiết kế riêng cho môi trường ẩm ướt ngoài trời và nhu cầu vận hành không người trực của mô hình rửa xe tự phục vụ tại Việt Nam.",
+  );
+  const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+
   return (
     <div className="bg-navy py-14 text-white md:py-20">
       <div className="container-site">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-          <div className="space-y-4 lg:sticky lg:top-28">
+          <div
+            {...headerEdit}
+            className={`space-y-4 lg:sticky lg:top-28 ${headerEdit.className}`.trim()}
+          >
             <p className="eyebrow-pill bg-navy-light text-accent">
-              Ưu thế khác biệt
+              {eyebrow}
             </p>
             <h2 className="heading-section">
-              6 LÝ DO CHỦ ĐIỂM CHỌN BLINKPAY
+              {title}
             </h2>
             <p className="text-base leading-relaxed text-slate-200">
-              Được thiết kế riêng cho môi trường ẩm ướt ngoài trời và nhu cầu vận hành không người trực của mô hình rửa xe tự phục vụ tại Việt Nam.
+              {description}
             </p>
           </div>
 
           <ol className="grid gap-4 sm:grid-cols-2">
-            {REASONS.map(({ num, icon: Icon, title, desc }) => (
+            {REASONS.map(({ num, icon: Icon, title: reasonTitle, desc }) => (
               <li
                 key={num}
                 className="flex flex-col rounded-2xl border border-white/10 bg-navy-light/70 p-6 transition-colors duration-200 hover:border-accent/40"
@@ -68,7 +91,7 @@ export default function WhyChooseSection() {
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                 </div>
-                <h3 className="mt-4 text-base font-extrabold text-white md:text-lg">{title}</h3>
+                <h3 className="mt-4 text-base font-extrabold text-white md:text-lg">{reasonTitle}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-200">{desc}</p>
               </li>
             ))}

@@ -1,4 +1,11 @@
 import { CheckCircle2, LayoutDashboard, Smartphone, UserCheck } from "lucide-react";
+import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
+
+export interface SoftwareSectionProps {
+  overrides?: Record<string, string>;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
+}
 
 const SOFTWARE_SIDES = [
   {
@@ -29,25 +36,41 @@ const SOFTWARE_SIDES = [
   },
 ] as const;
 
-export default function SoftwareSection() {
+export default function SoftwareSection({
+  overrides,
+  onSelectField,
+  activeField,
+}: SoftwareSectionProps = {}) {
+  const eyebrow = pickOverride(overrides, "eyebrow", "Phần mềm vận hành đồng bộ");
+  const title = pickOverride(overrides, "title", "TỐI ƯU CHO CẢ KHÁCH RỬA XE LẪN CHỦ ĐIỂM");
+  const description = pickOverride(
+    overrides,
+    "description",
+    "Khách hàng thao tác đơn giản trong vài giây, còn chủ đầu tư kiểm soát toàn bộ điểm rửa xe từ xa.",
+  );
+  const headerEdit = studioEditAttr(onSelectField, "header", activeField);
+
   return (
     <div className="bg-surface-alt py-14 md:py-20">
       <div className="container-site">
-        <div className="mx-auto max-w-2xl text-center">
+        <div
+          {...headerEdit}
+          className={`mx-auto max-w-2xl text-center ${headerEdit.className}`.trim()}
+        >
           <p className="eyebrow-pill bg-accent-soft text-navy">
             <UserCheck className="size-4 text-accent" aria-hidden="true" />
-            Phần mềm vận hành đồng bộ
+            {eyebrow}
           </p>
           <h2 className="heading-section mt-4 text-navy">
-            TỐI ƯU CHO CẢ KHÁCH RỬA XE LẪN CHỦ ĐIỂM
+            {title}
           </h2>
           <p className="mt-4 text-base leading-[1.7] text-muted">
-            Khách hàng thao tác đơn giản trong vài giây, còn chủ đầu tư kiểm soát toàn bộ điểm rửa xe từ xa.
+            {description}
           </p>
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {SOFTWARE_SIDES.map(({ key, icon: Icon, badge, title, accentBg, points }) => (
+          {SOFTWARE_SIDES.map(({ key, icon: Icon, badge, title: cardTitle, accentBg, points }) => (
             <article
               key={key}
               className="flex flex-col rounded-3xl border border-line bg-white p-6 shadow-sm md:p-8"
@@ -58,7 +81,7 @@ export default function SoftwareSection() {
                 </span>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-muted">{badge}</p>
-                  <h3 className="text-xl font-extrabold text-navy md:text-2xl">{title}</h3>
+                  <h3 className="text-xl font-extrabold text-navy md:text-2xl">{cardTitle}</h3>
                 </div>
               </div>
 

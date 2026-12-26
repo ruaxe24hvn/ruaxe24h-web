@@ -5,10 +5,14 @@ import { MapPin, RotateCcw } from "lucide-react";
 import StationsCarousel from "@/components/home/StationsCarousel";
 import { STATIONS_MAP_EMBED_URL } from "@/lib/default-data";
 import { getRegionLabel, getStationRegion, STATION_REGIONS, type StationRegion } from "@/lib/station-regions";
+import { pickOverride, studioEditAttr } from "@/lib/studio/system-sections";
 import type { Station } from "@/types/database";
 
 export interface StationsSectionProps {
   stations: readonly Station[];
+  overrides?: Record<string, string>;
+  onSelectField?: (fieldKey: string) => void;
+  activeField?: string | null;
 }
 
 type RegionFilter = StationRegion | "all";
@@ -28,7 +32,12 @@ function buildMapUrl(filter: RegionFilter): string {
   return `https://www.google.com/maps?${view}&hl=vi&output=embed`;
 }
 
-export default function StationsSection({ stations }: StationsSectionProps) {
+export default function StationsSection({
+  stations,
+  overrides,
+  onSelectField,
+  activeField,
+}: StationsSectionProps) {
   const [filter, setFilter] = useState<RegionFilter>("all");
   // Bản đồ các miền đã xem, miền vừa chọn nằm cuối và phủ lên trên. Giữ lại để không phải tải lại iframe.
   const [mapStack, setMapStack] = useState<readonly RegionFilter[]>(["all"]);
@@ -36,6 +45,15 @@ export default function StationsSection({ stations }: StationsSectionProps) {
   // Tăng số này để tạo lại iframe của một miền, đưa bản đồ về trạng thái ban đầu.
   const [mapVersions, setMapVersions] = useState<Partial<Record<RegionFilter, number>>>({});
   const visibleStations = filter === "all" ? stations : stations.filter((st) => getStationRegion(st) === filter);
+
+  const eyebrow = pickOverride(overrides, "eyebrow", "Mạng lưới thực tế toàn quốc");
+  const title = pickOverride(overrides, "title", "60+ ĐIỂM RỬA XE ĐANG VẬN HÀNH ỔN ĐỊNH");
+  const description = pickOverride(
+    overrides,
+    "description",
+    "Hệ thống thanh toán QR BlinkPay đã được lắp đặt và vận hành xuyên suốt từ Bắc vào Nam, đáp ứng tốt điều kiện ngoài trời và lưu lượng cao.",
+  );
+  const headerEdit = studioEditAttr(onSelectField, "header", activeField);
 
   function selectFilter(id: RegionFilter) {
     setFilter(id);
@@ -58,16 +76,18 @@ export default function StationsSection({ stations }: StationsSectionProps) {
       <div className="container-site">
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <p className="eyebrow-pill bg-accent-soft text-navy">
-              <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
-              Mạng lưới thực tế toàn quốc
-            </p>
-            <h2 className="heading-section mt-4 text-navy">
-              60+ ĐIỂM RỬA XE ĐANG VẬN HÀNH ỔN ĐỊNH
-            </h2>
-            <p className="mt-4 max-w-xl text-base leading-[1.7] text-muted">
-              Hệ thống thanh toán QR BlinkPay đã được lắp đặt và vận hành xuyên suốt từ Bắc vào Nam, đáp ứng tốt điều kiện ngoài trời và lưu lượng cao.
-            </p>
+            <div {...headerEdit} className={headerEdit.className}>
+              <p className="eyebrow-pill bg-accent-soft text-navy">
+                <MapPin className="size-4 shrink-0 text-accent" aria-hidden="true" />
+                {eyebrow}
+              </p>
+              <h2 className="heading-section mt-4 text-navy">
+                {title}
+              </h2>
+              <p className="mt-4 max-w-xl text-base leading-[1.7] text-muted">
+                {description}
+              </p>
+            </div>
             <div role="group" aria-label="Lọc điểm rửa xe theo miền" className="mt-6 grid grid-cols-2 gap-2.5 text-sm font-semibold sm:gap-3">
               {FILTERS.map((f) => {
                 const active = filter === f.id;

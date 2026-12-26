@@ -12,6 +12,9 @@ import FaqSection from "@/components/shared/FaqSection";
 import { BRAND, SITE_URL } from "@/lib/default-data";
 import { pickSection, safeJsonLd } from "@/lib/page-helpers";
 import { getFaqs, getPageSectionsMap, getProducts, getSiteSettings } from "@/lib/queries";
+import { resolveMediaUrl } from "@/lib/site-meta";
+import { getPublishedStudioPage } from "@/lib/studio/get-published-page";
+import StudioRenderer from "@/lib/studio/StudioRenderer";
 
 const RESOLVED_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL).replace(/\/$/, "");
 const PAGE_TITLE = "Bộ điều khiển thanh toán QR BlinkPay cho máy rửa xe tự phục vụ";
@@ -19,8 +22,36 @@ const PAGE_DESC =
   "Bộ điều khiển thanh toán QR BlinkPay từ 5.000.000 đ/máy, tương thích máy rửa xe 1 pha và 3 pha. Tiền về thẳng tài khoản, giám sát từ xa 24/7, bảo hành 12 tháng.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const [settings, studioPage] = await Promise.all([
+    getSiteSettings(),
+    getPublishedStudioPage("/san-pham"),
+  ]);
   const fullName = `${settings.brand_name} ${settings.brand_tagline}`.trim();
+
+  if (studioPage) {
+    const title = studioPage.seo_title?.trim() || PAGE_TITLE;
+    const description = studioPage.seo_description?.trim() || PAGE_DESC;
+    const ogImg = studioPage.og_image?.trim()
+      ? resolveMediaUrl(studioPage.og_image, BRAND.logo, "f_auto,q_auto,w_1200,h_630,c_fill")
+      : BRAND.logo;
+    return {
+      title,
+      description,
+      alternates: { canonical: "/san-pham" },
+      robots: studioPage.is_indexable
+        ? { index: true, follow: true, googleBot: { index: true, follow: true } }
+        : { index: false, follow: true, googleBot: { index: false, follow: true } },
+      openGraph: {
+        type: "website",
+        locale: "vi_VN",
+        url: `${RESOLVED_SITE_URL}/san-pham`,
+        siteName: fullName,
+        title: `${title} | ${fullName}`,
+        description,
+        images: [{ url: ogImg, width: 1200, height: 630, alt: title }],
+      },
+    };
+  }
 
   return {
     title: PAGE_TITLE,
@@ -42,12 +73,22 @@ export default async function SanPhamPage() {
   "use cache";
   cacheLife("hours");
 
-  const [settings, sections, products, faqs] = await Promise.all([
+  const [studioPage, settings, sections, products, faqs] = await Promise.all([
+    getPublishedStudioPage("/san-pham"),
     getSiteSettings(),
     getPageSectionsMap("product"),
     getProducts(),
     getFaqs("product"),
   ]);
+  if (studioPage) {
+    return (
+      <StudioRenderer
+        blocks={studioPage.published_blocks}
+        pageSlug="/san-pham"
+        systemData={{ settings, products, productFaqs: faqs }}
+      />
+    );
+  }
 
   const configuratorProducts: ConfiguratorProduct[] = products.map((p) => ({
     id: p.id,
