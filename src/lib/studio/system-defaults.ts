@@ -1,4 +1,12 @@
 import {
+  BANK,
+  BRAND,
+  DEFAULT_HERO_IMAGE,
+  NAP,
+  PRICING,
+  SITE_DOMAIN,
+} from "@/lib/default-data";
+import {
   normalizePhoneHref,
   pickSection,
   resolveHeroStats,
@@ -55,7 +63,7 @@ function mergeArrayWithLegacy<T extends StudioOverrideItem>(
 
 /* ─────────────────────────── 1. Trang chủ (/) — 8 slide ─────────────────────────── */
 
-export const DEFAULT_HOME_HERO_IMAGE = "/images/hero-he-thong-rua-xe.jpg";
+export const DEFAULT_HOME_HERO_IMAGE = DEFAULT_HERO_IMAGE;
 
 export function getHomeHeroDefaultData(settings: SiteSettings) {
   const baseStats = resolveHeroStats(settings);
@@ -72,7 +80,7 @@ export function getHomeHeroDefaultData(settings: SiteSettings) {
     secondaryCtaHref: normalizePhoneHref(settings.phone_display),
     heroImage: settings.hero_image_public_id?.trim() || DEFAULT_HOME_HERO_IMAGE,
     heroImageAlt:
-      "Mô phỏng khoang rửa xe tự phục vụ tích hợp bộ điều khiển thanh toán QR Rửa xe 24h by EZ Wash",
+      `Mô phỏng khoang rửa xe tự phục vụ tích hợp bộ điều khiển thanh toán QR ${BRAND.fullName}`,
     pills: [
       { icon: "qr", label: "Quét QR mọi ngân hàng" },
       { icon: "banknote", label: "Tiền về thẳng tài khoản" },
@@ -194,7 +202,7 @@ export function getHomeJourneyDefaultData(settings: SiteSettings) {
       {
         num: "01 / 06",
         icon: "cpu",
-        title: "Thiết bị QR BlinkPay",
+        title: `Thiết bị QR ${BRAND.paymentPartner}`,
         desc: "Bộ điều khiển chuyên dụng chống ẩm, tương thích máy rửa xe 1 pha và 3 pha, lắp gọn an toàn.",
       },
       {
@@ -248,7 +256,7 @@ export function getHomeStationsDefaultData() {
     eyebrow: "Mạng lưới thực tế toàn quốc",
     title: "60+ ĐIỂM RỬA XE ĐANG VẬN HÀNH ỔN ĐỊNH",
     description:
-      "Hệ thống thanh toán QR BlinkPay đã được lắp đặt và vận hành xuyên suốt từ Bắc vào Nam, đáp ứng tốt điều kiện ngoài trời và lưu lượng cao.",
+      `Hệ thống thanh toán QR ${BRAND.paymentPartner} đã được lắp đặt và vận hành xuyên suốt từ Bắc vào Nam, đáp ứng tốt điều kiện ngoài trời và lưu lượng cao.`,
     allFilterLabel: "Toàn quốc",
     resetMapLabel: "Đặt lại",
     emptyText: "Danh sách các điểm rửa xe tiêu biểu đang được cập nhật.",
@@ -312,7 +320,7 @@ export function getHomeLeadFormDefaultData() {
     eyebrow: "Tư vấn & khảo sát miễn phí",
     title: "NHẬN PHƯƠNG ÁN LẮP ĐẶT CHO ĐIỂM RỬA XE CỦA BẠN",
     description:
-      "Để lại thông tin, đội ngũ kỹ thuật Rửa xe 24h by EZ Wash sẽ liên hệ tư vấn cấu hình phù hợp nhất với mặt bằng và số lượng máy của bạn.",
+      `Để lại thông tin, đội ngũ kỹ thuật ${BRAND.fullName} sẽ liên hệ tư vấn cấu hình phù hợp nhất với mặt bằng và số lượng máy của bạn.`,
     hotlineCardLabel: "Hotline & Zalo tư vấn trực tiếp",
     submitLabel: "Gửi yêu cầu tư vấn miễn phí",
   };
@@ -322,18 +330,18 @@ export function getHomeLeadFormDefaultData() {
 
 export function getProductHeroDefaultData(settings: SiteSettings) {
   return {
-    badge: "Thiết bị BlinkPay · Chuẩn rửa xe tự phục vụ",
+    badge: `Thiết bị ${BRAND.paymentPartner} · Chuẩn rửa xe tự phục vụ`,
     title: "BỘ ĐIỀU KHIỂN THANH TOÁN QR CHO MÁY RỬA XE",
     description:
       "Nâng cấp máy rửa xe 1 pha hoặc 3 pha sang vận hành tự phục vụ 24/7. Khách quét VietQR trên mọi ứng dụng ngân hàng, tiền về thẳng tài khoản chủ điểm ngay lập tức.",
     priceLabel: "Chi phí thiết bị",
-    priceValue: "Từ 5.000.000 đ / máy",
+    priceValue: `${PRICING[0].prefix} ${PRICING[0].price} ${PRICING[0].unit}`,
     primaryCtaLabel: "Nhận báo giá",
     primaryCtaHref: "/lien-he#form-lien-he",
     secondaryCtaLabel: "Chọn cấu hình",
     secondaryCtaHref: "#cau-hinh",
     heroImage: settings.hero_image_public_id?.trim() || DEFAULT_HOME_HERO_IMAGE,
-    heroImageAlt: "Bộ điều khiển thanh toán QR BlinkPay cho máy rửa xe tự phục vụ",
+    heroImageAlt: `Bộ điều khiển thanh toán QR ${BRAND.paymentPartner} cho máy rửa xe tự phục vụ`,
   };
 }
 
@@ -342,13 +350,13 @@ export function getProductSystemOverviewDefaultData() {
     eyebrow: "Trọn bộ 6 thiết bị hệ thống",
     title: "HỆ THỐNG RỬA XE TỰ PHỤC VỤ ĐỒNG BỘ",
     compatNote:
-      "Bộ điều khiển BlinkPay tương thích linh hoạt cả máy rửa xe 1 pha lẫn 3 pha — có thể lắp thêm cho điểm sẵn có hoặc đầu tư trọn bộ 6 nhóm thiết bị.",
+      `Bộ điều khiển ${BRAND.paymentPartner} tương thích linh hoạt cả máy rửa xe 1 pha lẫn 3 pha — có thể lắp thêm cho điểm sẵn có hoặc đầu tư trọn bộ 6 nhóm thiết bị.`,
     items: [
       {
         code: "01",
         icon: "cpu",
         name: "Bộ điều khiển QR",
-        tag: "BlinkPay v1, v1.2, v2",
+        tag: `${BRAND.paymentPartner} v1, v1.2, v2`,
         desc: "Hiển thị mã VietQR động, đếm thời gian rửa tự động, chống ẩm ngoài trời và kết nối quản lý từ xa.",
       },
       {
@@ -356,7 +364,7 @@ export function getProductSystemOverviewDefaultData() {
         icon: "gauge",
         name: "Máy rửa xe cao áp",
         tag: "1 pha / 3 pha",
-        desc: "Đáp ứng áp lực xịt rửa ổn định cho xe máy và ô tô, dễ dàng đấu nối trực tiếp với bộ điều khiển BlinkPay.",
+        desc: `Đáp ứng áp lực xịt rửa ổn định cho xe máy và ô tô, dễ dàng đấu nối trực tiếp với bộ điều khiển ${BRAND.paymentPartner}.`,
       },
       {
         code: "03",
@@ -466,8 +474,8 @@ export function getProductWhyChooseDefaultData() {
       {
         num: "06",
         icon: "headset",
-        title: "Bảo hành BlinkPay 12 tháng & Hỗ trợ 24/7",
-        desc: "Bảo hành chính hãng 12 tháng cho thiết bị BlinkPay, 1 đổi 1 khi lỗi kỹ thuật và đội ngũ hỗ trợ túc trực 24/7.",
+        title: `Bảo hành ${BRAND.paymentPartner} 12 tháng & Hỗ trợ 24/7`,
+        desc: `Bảo hành chính hãng 12 tháng cho thiết bị ${BRAND.paymentPartner}, 1 đổi 1 khi lỗi kỹ thuật và đội ngũ hỗ trợ túc trực 24/7.`,
       },
     ],
   };
@@ -513,7 +521,7 @@ export function getProductPaymentTermsDefaultData(settings: SiteSettings) {
     eyebrow: "Thanh toán linh hoạt",
     title: "PHƯƠNG ÁN THANH TOÁN",
     description:
-      "Chọn phương án thanh toán phù hợp tiến độ triển khai của bạn. Hóa đơn và hợp đồng đầy đủ theo pháp nhân Công ty TNHH EZ Wash.",
+      `Chọn phương án thanh toán phù hợp tiến độ triển khai của bạn. Hóa đơn và hợp đồng đầy đủ theo pháp nhân ${NAP.legalName}.`,
     plan1Badge: "Phương án 1 · Linh hoạt theo tiến độ",
     plan1Title: "Đặt cọc 30% — Thanh toán 70% sau nghiệm thu",
     plan1Bullets: [
@@ -527,7 +535,7 @@ export function getProductPaymentTermsDefaultData(settings: SiteSettings) {
       "Nhận ưu đãi chiết khấu trực tiếp trên đơn hàng và ưu tiên lịch giao lắp đặt nhanh.",
     plan2Bullets: [] as string[],
     plan2Footnote:
-      "Áp dụng cho đơn hàng đặt trực tiếp qua Công ty TNHH EZ Wash — xuất đầy đủ chứng từ và bảo hành 12 tháng.",
+      `Áp dụng cho đơn hàng đặt trực tiếp qua ${NAP.legalName} — xuất đầy đủ chứng từ và bảo hành 12 tháng.`,
   };
 }
 
@@ -545,14 +553,14 @@ export function getProductFaqDefaultData() {
 
 export function getShopHeroDefaultData() {
   return {
-    eyebrow: "Cửa hàng chính hãng · Rửa xe 24h by EZ Wash",
+    eyebrow: `Cửa hàng chính hãng · ${BRAND.fullName}`,
     title: "THIẾT BỊ VÀ PHỤ KIỆN CHO ĐIỂM RỬA XE",
     highlights: [
-      { icon: "verified", text: "Chính hãng BlinkPay & EZ Wash" },
+      { icon: "verified", text: `Chính hãng ${BRAND.paymentPartner} & EZ Wash` },
       { icon: "shield", text: "Bảo hành 12/6 tháng, 1 đổi 1 lỗi kỹ thuật" },
       { icon: "truck", text: "Miễn phí lắp đặt nội thành TP.HCM & Hà Nội" },
     ],
-    searchPlaceholder: "Tìm bộ quét QR BlinkPay, máy cao áp, bọt tuyết hoặc mã SKU...",
+    searchPlaceholder: `Tìm bộ quét QR ${BRAND.paymentPartner}, máy cao áp, bọt tuyết hoặc mã SKU...`,
     searchButtonLabel: "Tìm thiết bị",
     quickHintLabel: "Gợi ý nhanh:",
   };
@@ -612,7 +620,7 @@ export function getShopOrderStepsDefaultData() {
         step: "Bước 02",
         icon: "clipboard",
         title: "Gửi đơn & xác nhận cọc 30%",
-        desc: "Điền thông tin nhận hàng, chuyển khoản đặt cọc 30% qua MB Bank (VietQR tự động) để giữ hàng và chốt lịch.",
+        desc: `Điền thông tin nhận hàng, chuyển khoản đặt cọc 30% qua ${BANK.bankName} (VietQR tự động) để giữ hàng và chốt lịch.`,
       },
       {
         step: "Bước 03",
@@ -644,7 +652,7 @@ export function getShopCatalogDefaultData() {
     allTabLabel: "Tất cả",
     emptyTitle: "Không tìm thấy thiết bị khớp bộ lọc hiện tại",
     emptyDescription:
-      "Thử bỏ dấu tiếng Việt, tìm theo mã dòng máy (ví dụ: BlinkPay, 3 pha, bọt tuyết) hoặc xem toàn bộ danh mục bên dưới.",
+      `Thử bỏ dấu tiếng Việt, tìm theo mã dòng máy (ví dụ: ${BRAND.paymentPartner}, 3 pha, bọt tuyết) hoặc xem toàn bộ danh mục bên dưới.`,
     resetLabel: "Đặt lại bộ lọc",
   };
 }
@@ -666,13 +674,13 @@ export function getBlogHeroDefaultData() {
     eyebrow: "Kiến thức vận hành rửa xe tự phục vụ",
     title: "CẨM NANG ĐẦU TƯ & VẬN HÀNH TRẠM RỬA XE 24/7",
     description:
-      "Tổng hợp bài viết chuyên sâu về chi phí đầu tư, kỹ thuật đấu nối BlinkPay, quản trị dòng tiền QR và kinh nghiệm thực tế từ các chủ điểm rửa xe.",
+      `Tổng hợp bài viết chuyên sâu về chi phí đầu tư, kỹ thuật đấu nối ${BRAND.paymentPartner}, quản trị dòng tiền QR và kinh nghiệm thực tế từ các chủ điểm rửa xe.`,
     statPostsLabel: "Bài viết chuyên sâu",
     statTopicsLabel: "Chủ đề hệ thống",
     featuredBadge: "Bài viết nổi bật",
     featuredCtaLabel: "Đọc bài viết nổi bật",
     featuredImage: "",
-    featuredImageAlt: "Bài viết nổi bật Rửa xe 24h",
+    featuredImageAlt: `Bài viết nổi bật ${BRAND.name}`,
   };
 }
 
@@ -712,7 +720,7 @@ export function getReviewsHeroDefaultData(settings: SiteSettings) {
   return {
     eyebrow: "Phản hồi thực tế từ chủ điểm rửa xe",
     title: "ĐÁNH GIÁ KHÁCH HÀNG & ĐIỂM VẬN HÀNH THỰC TẾ",
-    description: `Trải nghiệm thực tế từ các chủ điểm rửa xe tự phục vụ đã triển khai hệ thống thanh toán QR BlinkPay cùng ${settings.brand_name}.`,
+    description: `Trải nghiệm thực tế từ các chủ điểm rửa xe tự phục vụ đã triển khai hệ thống thanh toán QR ${BRAND.paymentPartner} cùng ${settings.brand_name}.`,
     ratingBoxLabel: "Đánh giá trên Google Maps",
     mapsButtonLabel: "Xem hồ sơ trên Google Maps",
     mapsButtonHref: settings.maps_url,
@@ -768,7 +776,7 @@ export function getReviewsGoogleMapsDefaultData(settings: SiteSettings) {
   return {
     eyebrow: "Xác thực vị trí & đánh giá trên Google Maps",
     title: "GHÉ THĂM VĂN PHÒNG HOẶC TRẢI NGHIỆM TRẠM MẪU THỰC TẾ",
-    description: `${settings.legal_name} — ${settings.address}. Đặt lịch xem trực tiếp bộ điều khiển QR BlinkPay và nhận tư vấn phương án đầu tư cho mặt bằng của bạn.`,
+    description: `${settings.legal_name} — ${settings.address}. Đặt lịch xem trực tiếp bộ điều khiển QR ${BRAND.paymentPartner} và nhận tư vấn phương án đầu tư cho mặt bằng của bạn.`,
     mapsButtonLabel: "Mở trên Google Maps",
     mapsButtonHref: settings.maps_url,
     consultButtonLabel: "Đặt lịch tư vấn miễn phí",
@@ -784,7 +792,7 @@ export function getContactInfoCardsDefaultData(settings: SiteSettings) {
     eyebrow: `Kết nối trực tiếp cùng ${settings.legal_name}`,
     title: "LIÊN HỆ TƯ VẤN & LẮP ĐẶT HỆ THỐNG RỬA XE 24H",
     description:
-      "Đội ngũ kinh doanh và kỹ thuật luôn sẵn sàng hỗ trợ dự toán chi phí, khảo sát mặt bằng và tư vấn lắp đặt thiết bị QR BlinkPay trên toàn quốc.",
+      `Đội ngũ kinh doanh và kỹ thuật luôn sẵn sàng hỗ trợ dự toán chi phí, khảo sát mặt bằng và tư vấn lắp đặt thiết bị QR ${BRAND.paymentPartner} trên toàn quốc.`,
     phoneCardTitle: "Điện thoại & Zalo",
     phoneCaption: "Tư vấn nhanh qua cuộc gọi hoặc Zalo",
     emailCardTitle: "Email chính thức",
@@ -843,7 +851,7 @@ export function getWarrantyPolicyHeaderDefaultData(settings: SiteSettings) {
     breadcrumbCurrent: "Chính sách bảo hành",
     eyebrow: "Cam kết chất lượng & hậu mãi",
     title: "Chính sách bảo hành, giao hàng và thanh toán",
-    description: `Chính sách thống nhất áp dụng cho toàn bộ bộ điều khiển QR BlinkPay, thiết bị trạm rửa và phụ kiện do ${settings.legal_name} cung cấp.`,
+    description: `Chính sách thống nhất áp dụng cho toàn bộ bộ điều khiển QR ${BRAND.paymentPartner}, thiết bị trạm rửa và phụ kiện do ${settings.legal_name} cung cấp.`,
   };
 }
 
@@ -852,11 +860,11 @@ export function getWarrantyPolicyTermsDefaultData(settings: SiteSettings) {
     clauses: [
       {
         title: "1. Thời hạn bảo hành và chính sách 1 đổi 1",
-        body: "Bộ điều khiển thanh toán QR BlinkPay được bảo hành chính hãng 12 tháng. Các thiết bị và phụ kiện khác trong hệ thống trạm rửa xe tự phục vụ được bảo hành 6 tháng. Trong thời hạn bảo hành, áp dụng chính sách 1 đổi 1 khi phát sinh lỗi kỹ thuật từ nhà sản xuất nhằm đảm bảo điểm rửa xe vận hành liên tục không gián đoạn.",
+        body: `Bộ điều khiển thanh toán QR ${BRAND.paymentPartner} được bảo hành chính hãng 12 tháng. Các thiết bị và phụ kiện khác trong hệ thống trạm rửa xe tự phục vụ được bảo hành 6 tháng. Trong thời hạn bảo hành, áp dụng chính sách 1 đổi 1 khi phát sinh lỗi kỹ thuật từ nhà sản xuất nhằm đảm bảo điểm rửa xe vận hành liên tục không gián đoạn.`,
       },
       {
         title: "2. Điều kiện áp dụng và trường hợp ngoài phạm vi bảo hành",
-        body: "Sản phẩm được bảo hành miễn phí khi còn thời hạn bảo hành, có đầy đủ tem hoặc số seri xác thực từ Công ty TNHH EZ Wash và hư hỏng do lỗi linh kiện hoặc sản xuất. Bảo hành không áp dụng đối với hư hỏng do đấu nối sai điện áp không theo hướng dẫn kỹ thuật, va đập cơ học mạnh, ngập nước vượt chuẩn bảo vệ, thiên tai hoặc tự ý tháo mở can thiệp bo mạch khi chưa có xác nhận của kỹ thuật viên.",
+        body: `Sản phẩm được bảo hành miễn phí khi còn thời hạn bảo hành, có đầy đủ tem hoặc số seri xác thực từ ${NAP.legalName} và hư hỏng do lỗi linh kiện hoặc sản xuất. Bảo hành không áp dụng đối với hư hỏng do đấu nối sai điện áp không theo hướng dẫn kỹ thuật, va đập cơ học mạnh, ngập nước vượt chuẩn bảo vệ, thiên tai hoặc tự ý tháo mở can thiệp bo mạch khi chưa có xác nhận của kỹ thuật viên.`,
       },
       {
         title: "3. Chính sách giao hàng và lắp đặt toàn quốc",
@@ -914,7 +922,7 @@ export function getPrivacyPolicyTermsDefaultData(settings: SiteSettings) {
     clauses: [
       {
         title: "1. Đơn vị kiểm soát và xử lý dữ liệu cá nhân",
-        body: `Website ruaxe24h.vn do ${settings.legal_name} (Mã số thuế: ${settings.tax_id}, địa chỉ: ${settings.address}) trực tiếp quản lý và vận hành. Chúng tôi cam kết bảo vệ dữ liệu cá nhân của khách hàng tuân thủ quy định pháp luật Việt Nam hiện hành, bao gồm Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.`,
+        body: `Website ${SITE_DOMAIN} do ${settings.legal_name} (Mã số thuế: ${settings.tax_id}, địa chỉ: ${settings.address}) trực tiếp quản lý và vận hành. Chúng tôi cam kết bảo vệ dữ liệu cá nhân của khách hàng tuân thủ quy định pháp luật Việt Nam hiện hành, bao gồm Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.`,
       },
       {
         title: "2. Loại dữ liệu cá nhân được thu thập",

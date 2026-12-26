@@ -1,4 +1,4 @@
-import { HERO_STATS, PRICING } from "@/lib/default-data";
+import { HERO_STATS, NAP, PRICING } from "@/lib/default-data";
 import type { HeroStat, PageSectionRow, PageSectionsMap, PricingAddon, SiteSettings } from "@/types/database";
 
 export interface PricingCardItem {
@@ -23,7 +23,7 @@ export function pickSection(
 
 export function normalizePhoneHref(phoneDisplay: string): string {
   const digits = phoneDisplay.replace(/\D/g, "");
-  return `tel:${digits || "0818050721"}`;
+  return digits ? `tel:${digits}` : NAP.phoneHref;
 }
 
 export function formatVnd(amount: number): string {

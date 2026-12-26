@@ -36,9 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(seoTitle ? { title: { absolute: seoTitle } } : {}),
     ...(studioPage.seo_description?.trim() ? { description: seoDesc } : {}),
     alternates: { canonical: "/" },
-    robots: studioPage.is_indexable
-      ? { index: true, follow: true, googleBot: { index: true, follow: true } }
-      : { index: false, follow: true, googleBot: { index: false, follow: true } },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
     openGraph: {
       type: "website",
       locale: "vi_VN",

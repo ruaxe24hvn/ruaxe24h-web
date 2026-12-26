@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import {
   ArrowRight,
   FileText,
-  Globe,
   HelpCircle,
   Home,
   Inbox,
@@ -14,6 +13,7 @@ import {
   Monitor,
   Package,
   Phone,
+  Settings,
   Smartphone,
   Sparkles,
   Star,
@@ -25,7 +25,7 @@ import { loadAdminAccounts } from "@/app/admin/actions/users";
 import { AdminPageSkeleton } from "@/components/admin/AdminFeedback";
 import { createSupabaseAdmin } from "@/lib/admin-auth";
 import { ADMIN_CARD, formatDateTimeVi } from "@/lib/admin-helpers";
-import { DEFAULT_PAGE_SECTIONS } from "@/lib/default-data";
+import { DEFAULT_GLOBAL_SECTIONS } from "@/lib/default-data";
 import { getSiteSettings } from "@/lib/queries";
 import { resolveSiteTitle } from "@/lib/site-meta";
 import type { Lead, PageSectionRow, SiteSettings } from "@/types/database";
@@ -34,12 +34,6 @@ export const metadata: Metadata = {
   title: "Tổng quan",
 };
 
-const DEFAULT_GLOBAL_SECTIONS: readonly PageSectionRow[] = [
-  { key: "global_header", page: "global", label: "Header đầu trang", sort_order: 1, show_desktop: true, show_mobile: true },
-  { key: "global_footer", page: "global", label: "Footer chân trang", sort_order: 2, show_desktop: true, show_mobile: true },
-  { key: "global_floating", page: "global", label: "Nút liên hệ nổi", sort_order: 3, show_desktop: true, show_mobile: true },
-];
-
 const LEAD_STATUS_META: Record<string, { label: string; cls: string }> = {
   new: { label: "Mới", cls: "bg-cta/20 text-navy" },
   contacted: { label: "Đã gọi", cls: "bg-accent-soft text-navy" },
@@ -47,7 +41,7 @@ const LEAD_STATUS_META: Record<string, { label: string; cls: string }> = {
 };
 
 const STUDIO_SHORTCUTS = [
-  { href: "/admin/site-builder?page=branding", label: "Nhận diện & SEO", desc: "Favicon, title, MXH", icon: Globe },
+  { href: "/admin/settings", label: "Cài đặt chung", desc: "Favicon, NAP, Header/Footer", icon: Settings },
   { href: "/admin/site-builder?page=home", label: "Trang chủ", desc: "Hero, mô hình, bảng giá", icon: Home },
   { href: "/admin/site-builder?page=product", label: "Sản phẩm", desc: "Cấu hình & ưu đãi", icon: Sparkles },
   { href: "/admin/site-builder?page=shop", label: "Cửa hàng", desc: "Thiết bị & linh kiện", icon: Store },
@@ -75,8 +69,9 @@ async function OverviewContent() {
   let videosCount = 0;
   let faqsCount = 0;
 
-  const baseSections: PageSectionRow[] = [...DEFAULT_GLOBAL_SECTIONS, ...DEFAULT_PAGE_SECTIONS];
-  const sectionsMap = new Map<string, PageSectionRow>(baseSections.map((s) => [s.key, s]));
+  const sectionsMap = new Map<string, PageSectionRow>(
+    DEFAULT_GLOBAL_SECTIONS.map((s) => [s.key, { ...s }]),
+  );
 
   if (supabase) {
     const [
@@ -106,7 +101,10 @@ async function OverviewContent() {
       supabase.from("reviews").select("id", { count: "exact", head: true }),
       supabase.from("videos").select("id", { count: "exact", head: true }),
       supabase.from("faqs").select("id", { count: "exact", head: true }).in("scope", ["home", "product", "shop"]),
-      supabase.from("page_sections").select("key, page, label, sort_order, show_desktop, show_mobile"),
+      supabase
+        .from("page_sections")
+        .select("key, page, label, sort_order, show_desktop, show_mobile")
+        .eq("page", "global"),
     ]);
 
     if (settingsRes.data) {
@@ -124,7 +122,9 @@ async function OverviewContent() {
 
     for (const row of (secRes.data as PageSectionRow[] | null) ?? []) {
       const existing = sectionsMap.get(row.key);
-      sectionsMap.set(row.key, { ...(existing ?? row), ...row });
+      if (existing) {
+        sectionsMap.set(row.key, { ...existing, ...row });
+      }
     }
   }
 
@@ -199,7 +199,7 @@ async function OverviewContent() {
         <Link href="/admin/products" className={`${ADMIN_CARD} group flex flex-col justify-between transition-colors hover:border-accent`}>
           <div className="flex items-start justify-between gap-2">
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Sản phẩm & Cửa hàng</dt>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Sản phẩm & Bảng giá</dt>
               <dd className="mt-1 text-3xl font-extrabold text-navy">
                 {productsActive}
                 <span className="ml-1 text-base font-bold text-muted">/ {productsTotal}</span>
@@ -234,10 +234,10 @@ async function OverviewContent() {
           </p>
         </Link>
 
-        <Link href="/admin/site-builder?page=sections" className={`${ADMIN_CARD} group flex flex-col justify-between transition-colors hover:border-accent`}>
+        <Link href="/admin/settings" className={`${ADMIN_CARD} group flex flex-col justify-between transition-colors hover:border-accent`}>
           <div className="flex items-start justify-between gap-2">
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Khối giao diện đang bật</dt>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Khung toàn trang</dt>
               <dd className="mt-1 flex items-center gap-3 text-lg font-extrabold text-navy">
                 <span className="inline-flex items-center gap-1">
                   <Monitor className="size-4 text-accent" aria-hidden="true" />
@@ -250,11 +250,11 @@ async function OverviewContent() {
               </dd>
             </div>
             <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-              <Layers className="size-5" aria-hidden="true" />
+              <Settings className="size-5" aria-hidden="true" />
             </span>
           </div>
           <p className="mt-3 flex items-center justify-between text-xs font-semibold text-muted">
-            <span>Kiểm soát trong EZ Wash Studio</span>
+            <span>Header · Footer · Nút nổi</span>
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </p>
         </Link>
@@ -357,7 +357,7 @@ async function OverviewContent() {
                 <p className="mt-1 text-xs text-muted">Tóm tắt cấu hình SEO & NAP hiện tại.</p>
               </div>
               <Link
-                href="/admin/site-builder?page=branding"
+                href="/admin/settings"
                 className="shrink-0 text-xs font-bold text-accent hover:text-navy"
               >
                 Chỉnh sửa →

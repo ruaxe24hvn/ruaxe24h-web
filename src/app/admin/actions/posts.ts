@@ -37,7 +37,6 @@ function revalidatePosts(slug?: string) {
   revalidatePath("/admin");
   revalidatePath("/admin/site-builder");
   revalidatePath("/admin/posts");
-  revalidatePath("/admin/pages");
 }
 
 export async function savePostAction(raw: PostInput): Promise<ActionResult<Post>> {

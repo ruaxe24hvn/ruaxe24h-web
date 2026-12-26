@@ -42,7 +42,6 @@ function revalidateProducts(slug?: string) {
   revalidatePath("/admin");
   revalidatePath("/admin/site-builder");
   revalidatePath("/admin/products");
-  revalidatePath("/admin/pages");
 }
 
 export async function saveProductAction(raw: ProductInput): Promise<ActionResult<Product>> {

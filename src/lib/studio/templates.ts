@@ -1,3 +1,4 @@
+import { BRAND, NAP, PRICING } from "@/lib/default-data";
 import { createDefaultBlock } from "@/lib/studio/registry";
 import { generateStudioId, type StudioBlock } from "@/lib/studio/schema";
 
@@ -20,7 +21,7 @@ export const STUDIO_TEMPLATES: readonly StudioTemplateMeta[] = [
   {
     id: "sales_landing",
     name: "Landing Page bán hàng / ưu đãi",
-    description: "Hero ưu đãi, lợi thế BlinkPay, bảng giá, quy trình lắp 3–5 ngày, FAQ và form đăng ký.",
+    description: `Hero ưu đãi, lợi thế ${BRAND.paymentPartner}, bảng giá, quy trình lắp 3–5 ngày, FAQ và form đăng ký.`,
     blockCount: 6,
   },
   {
@@ -47,11 +48,11 @@ export function createTemplateBlocks(templateId: StudioTemplateId): StudioBlock[
     if (hero.type === "hero") {
       hero.props = {
         ...hero.props,
-        eyebrow: "ƯU ĐÃI LẮP ĐẶT BLINKPAY",
+        eyebrow: `ƯU ĐÃI LẮP ĐẶT ${BRAND.paymentPartner.toUpperCase()}`,
         title: "NÂNG CẤP TRẠM RỬA XE TỰ PHỤC VỤ",
         highlightText: "THANH TOÁN QR TRONG 3–5 NGÀY",
         description:
-          "Đầu tư gọn từ 5.000.000 đ/máy. Thanh toán trước 100% nhận chiết khấu trực tiếp và ưu tiên lịch giao lắp nhanh trên toàn quốc.",
+          `Đầu tư gọn từ ${PRICING[0].price}/máy. Thanh toán trước 100% nhận chiết khấu trực tiếp và ưu tiên lịch giao lắp nhanh trên toàn quốc.`,
         primaryCtaLabel: "Nhận ưu đãi ngay",
         primaryCtaHref: "#dang-ky",
         secondaryCtaLabel: "Xem thiết bị",
@@ -63,8 +64,8 @@ export function createTemplateBlocks(templateId: StudioTemplateId): StudioBlock[
     if (features.type === "feature_grid") {
       features.props = {
         ...features.props,
-        eyebrow: "Vì sao chọn Rửa xe 24h",
-        title: "4 LÝ DO CHỦ ĐIỂM TIN DÙNG BLINKPAY",
+        eyebrow: `Vì sao chọn ${BRAND.name}`,
+        title: `4 LÝ DO CHỦ ĐIỂM TIN DÙNG ${BRAND.paymentPartner.toUpperCase()}`,
         columns: 4,
         theme: "soft",
         items: [
@@ -102,10 +103,10 @@ export function createTemplateBlocks(templateId: StudioTemplateId): StudioBlock[
         eyebrow: "Giữ suất ưu đãi lắp đặt",
         title: "ĐĂNG KÝ TƯ VẤN & NHẬN BÁO GIÁ CHI TIẾT",
         description:
-          "Điền thông tin để chuyên viên Công ty TNHH EZ Wash tư vấn phương án tối ưu cho điểm rửa xe của bạn.",
+          `Điền thông tin để chuyên viên ${NAP.legalName} tư vấn phương án tối ưu cho điểm rửa xe của bạn.`,
         leadType: "quote",
         submitLabel: "Nhận báo giá ưu đãi",
-        prefillNote: "Tôi quan tâm gói ưu đãi lắp đặt bộ điều khiển QR BlinkPay.",
+        prefillNote: `Tôi quan tâm gói ưu đãi lắp đặt bộ điều khiển QR ${BRAND.paymentPartner}.`,
         theme: "navy",
       };
     }
@@ -123,11 +124,11 @@ export function createTemplateBlocks(templateId: StudioTemplateId): StudioBlock[
   if (hero.type === "hero") {
     hero.props = {
       ...hero.props,
-      eyebrow: "DỊCH VỤ RỬA XE 24H BY EZ WASH",
+      eyebrow: `DỊCH VỤ ${BRAND.fullName.toUpperCase()}`,
       title: "GIẢI PHÁP TRỌN BỘ CHO ĐIỂM RỬA XE",
       highlightText: "VẬN HÀNH ĐỘC LẬP TỪ XA",
       description:
-        "Từ thiết bị thanh toán QR BlinkPay, máy rửa cao áp đến quy trình lắp đặt và bảo hành 12 tháng — tất cả được chuẩn hóa bởi Công ty TNHH EZ Wash.",
+        `Từ thiết bị thanh toán QR ${BRAND.paymentPartner}, máy rửa cao áp đến quy trình lắp đặt và bảo hành 12 tháng — tất cả được chuẩn hóa bởi ${NAP.legalName}.`,
       primaryCtaLabel: "Đặt lịch khảo sát",
       primaryCtaHref: "/lien-he",
       secondaryCtaLabel: "Xem đánh giá thực tế",
@@ -159,10 +160,10 @@ export function createTemplateBlocks(templateId: StudioTemplateId): StudioBlock[
       ...mediaLeft.props,
       eyebrow: "Cam kết đồng hành",
       title: "LẮP ĐẶT CHUẨN KỸ THUẬT, BẢO HÀNH RÕ RÀNG",
-      body: "Hơn 60 điểm vận hành đang sử dụng hệ thống Rửa xe 24h by EZ Wash. Chúng tôi chuẩn hóa sơ đồ đấu nối an toàn điện nước và bàn giao tài liệu hướng dẫn dễ hiểu.",
+      body: `Hơn 60 điểm vận hành đang sử dụng hệ thống ${BRAND.fullName}. Chúng tôi chuẩn hóa sơ đồ đấu nối an toàn điện nước và bàn giao tài liệu hướng dẫn dễ hiểu.`,
       bullets: [
         "Miễn phí lắp đặt nội thành TP.HCM & Hà Nội.",
-        "Bảo hành BlinkPay 12 tháng, 1 đổi 1 lỗi kỹ thuật.",
+        `Bảo hành ${BRAND.paymentPartner} 12 tháng, 1 đổi 1 lỗi kỹ thuật.`,
         "Hỗ trợ kỹ thuật trực tiếp qua hotline và Zalo 24/7.",
       ],
       ctaLabel: "Xem điểm đang vận hành",
@@ -182,7 +183,7 @@ export function createTemplateBlocks(templateId: StudioTemplateId): StudioBlock[
   if (cta.type === "cta") {
     cta.props = {
       ...cta.props,
-      eyebrow: "Liên hệ Công ty TNHH EZ Wash",
+      eyebrow: `Liên hệ ${NAP.legalName}`,
       title: "CẦN TƯ VẤN PHƯƠNG ÁN PHÙ HỢP MẶT BẰNG?",
       description:
         "Trao đổi trực tiếp cùng đội ngũ kỹ thuật để nhận sơ đồ bố trí và dự toán chi phí sát thực tế.",

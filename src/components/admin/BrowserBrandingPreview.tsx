@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Globe, Lock, Plus, Search, X } from "lucide-react";
+import { BRAND, SITE_URL } from "@/lib/default-data";
 import {
   DEFAULT_TITLE_SUFFIX,
   normalizeTitleTemplate,
@@ -51,13 +52,11 @@ export default function BrowserBrandingPreview({
   siteDescription,
   faviconPublicId,
 }: BrowserBrandingPreviewProps) {
-  const fullName = `${brandName} ${brandTagline}`.trim() || "Rửa xe 24h by EZ Wash";
+  const fullName = `${brandName} ${brandTagline}`.trim() || BRAND.fullName;
   const effectiveTitle = siteTitle.trim() || `${fullName} | ${DEFAULT_TITLE_SUFFIX}`;
   const effectiveTemplate = normalizeTitleTemplate(siteTitleTemplate, fullName);
   const sampleSubTitle = effectiveTemplate.replace("%s", "Sản phẩm");
-  const effectiveDesc =
-    siteDescription.trim() ||
-    "Giải pháp trọn bộ cho điểm rửa xe tự phục vụ: bộ điều khiển BlinkPay thanh toán QR, máy rửa cao áp, bọt tuyết, máy hút bụi.";
+  const effectiveDesc = siteDescription.trim() || BRAND.description;
   const faviconHref = resolveMediaUrl(
     faviconPublicId,
     "/favicon.ico",
@@ -88,7 +87,7 @@ export default function BrowserBrandingPreview({
         <div className="flex items-center gap-2 bg-white px-3 py-2">
           <div className="flex flex-1 items-center gap-1.5 rounded-full border border-line bg-surface-alt px-3 py-1 text-xs text-muted">
             <Lock className="size-3 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span className="truncate">https://ruaxe24h.vn</span>
+            <span className="truncate">{SITE_URL}</span>
           </div>
         </div>
         <div className="border-t border-line bg-white px-4 py-3 text-xs text-muted">
@@ -116,7 +115,7 @@ export default function BrowserBrandingPreview({
               <p className="truncate text-xs font-semibold text-navy">{fullName}</p>
               <p className="flex items-center gap-1 truncate text-[11px] text-muted">
                 <Globe className="size-3 shrink-0" aria-hidden="true" />
-                https://ruaxe24h.vn
+                {SITE_URL}
               </p>
             </div>
           </div>

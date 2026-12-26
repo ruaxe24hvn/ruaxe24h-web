@@ -66,10 +66,9 @@ export default async function CuaHangPage() {
   "use cache";
   cacheLife("hours");
 
-  const [studioPage, settings, sections, products, faqs] = await Promise.all([
+  const [studioPage, settings, products, faqs] = await Promise.all([
     getPublishedStudioPage("/cua-hang"),
     getSiteSettings(),
-    getPageSectionsMap("shop"),
     getProducts(),
     getFaqs("shop"),
   ]);
@@ -98,6 +97,7 @@ export default async function CuaHangPage() {
     );
   }
 
+  const sections = await getPageSectionsMap("shop");
   const faqSec = pickSection(sections, "shop", "faq");
 
   return (

@@ -38,9 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       alternates: { canonical: "/san-pham" },
-      robots: studioPage.is_indexable
-        ? { index: true, follow: true, googleBot: { index: true, follow: true } }
-        : { index: false, follow: true, googleBot: { index: false, follow: true } },
+      robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
       openGraph: {
         type: "website",
         locale: "vi_VN",
@@ -73,10 +71,9 @@ export default async function SanPhamPage() {
   "use cache";
   cacheLife("hours");
 
-  const [studioPage, settings, sections, products, faqs] = await Promise.all([
+  const [studioPage, settings, products, faqs] = await Promise.all([
     getPublishedStudioPage("/san-pham"),
     getSiteSettings(),
-    getPageSectionsMap("product"),
     getProducts(),
     getFaqs("product"),
   ]);
@@ -89,6 +86,8 @@ export default async function SanPhamPage() {
       />
     );
   }
+
+  const sections = await getPageSectionsMap("product");
 
   const configuratorProducts: ConfiguratorProduct[] = products.map((p) => ({
     id: p.id,

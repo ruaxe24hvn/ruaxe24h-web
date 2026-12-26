@@ -1,6 +1,17 @@
 import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
-import { BANK, BRAND, DEFAULT_PAGE_SECTIONS, HERO_STATS, NAP, PRICING, PRODUCT_GROUPS, SOCIAL_LINKS } from "@/lib/default-data";
+import {
+  BANK,
+  BASE_DEVICE_PRICE,
+  BRAND,
+  DEFAULT_GLOBAL_SECTIONS,
+  DEFAULT_PAGE_SECTIONS,
+  HERO_STATS,
+  NAP,
+  PRICING,
+  PRODUCT_GROUPS,
+  SOCIAL_LINKS,
+} from "@/lib/default-data";
 import { createSupabasePublic } from "@/lib/supabase/server";
 import type { FaqItem, PageSectionRow, PageSectionsMap, Post, PricingAddon, PricingPackage, Product, Review, SiteSettings, Station, VideoItem } from "@/types/database";
 
@@ -20,12 +31,6 @@ const DEFAULT_SETTINGS: SiteSettings = {
   hero_subtitle: "Khách tự quét QR, tự rửa xe. Chủ điểm nhận tiền ngay vào tài khoản ngân hàng, không cần nhân viên thu ngân.",
   hero_stats: HERO_STATS.map((s) => ({ value: s.value, label: s.label })),
 };
-
-const DEFAULT_GLOBAL: PageSectionRow[] = [
-  { key: "global_header", page: "global", label: "Header", sort_order: 1, show_desktop: true, show_mobile: true },
-  { key: "global_footer", page: "global", label: "Footer", sort_order: 2, show_desktop: true, show_mobile: true },
-  { key: "global_floating", page: "global", label: "Nút liên hệ nổi", sort_order: 3, show_desktop: true, show_mobile: true },
-];
 
 const DEFAULT_PRICING: PricingPackage[] = PRICING.map((p, i) => ({
   id: `default-pricing-${i + 1}`, slug: `goi-${i + 1}`, name: p.name, badge: null, price: null,
@@ -50,8 +55,8 @@ const DEFAULT_PRODUCTS: Product[] = PRODUCT_GROUPS.map((g, i) => ({
   category: DEFAULT_CATEGORY_IDS[i] ?? "phu-kien-linh-kien",
   short_desc: g.detail || null,
   description: g.detail || null,
-  price: i === 0 ? 5000000 : null,
-  price_label: i === 0 ? "Từ 5.000.000 đ / máy" : "Liên hệ báo giá",
+  price: i === 0 ? BASE_DEVICE_PRICE : null,
+  price_label: i === 0 ? `${PRICING[0].prefix} ${PRICING[0].price} ${PRICING[0].unit}` : "Liên hệ báo giá",
   unit: i === 5 ? "bộ" : "máy",
   specs: null,
   image_public_id: null,
@@ -82,7 +87,7 @@ export const getSiteSettings = cache(fetchSiteSettings);
 
 async function fetchPageSectionsMap(pageKey: string): Promise<PageSectionsMap> {
   "use cache"; cacheLife("minutes"); cacheTag("page_sections", `page_sections:${pageKey}`);
-  const fb = toSectionMap(pageKey === "global" ? DEFAULT_GLOBAL : DEFAULT_PAGE_SECTIONS.filter((s) => s.page === pageKey));
+  const fb = toSectionMap(pageKey === "global" ? DEFAULT_GLOBAL_SECTIONS : DEFAULT_PAGE_SECTIONS.filter((s) => s.page === pageKey));
   return withDb(fb, async (sb) => {
     const { data, error } = await sb.from("page_sections").select("*").eq("page", pageKey).order("sort_order", { ascending: true });
     return error || !data?.length ? fb : toSectionMap(data as PageSectionRow[]);

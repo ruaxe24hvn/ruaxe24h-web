@@ -70,13 +70,13 @@ export async function generateMetadata(): Promise<Metadata> {
 async function fetchBlogData() {
   "use cache";
   cacheLife("hours");
-  const [studioPage, settings, sections, posts, roadmapPosts] = await Promise.all([
+  const [studioPage, settings, posts, roadmapPosts] = await Promise.all([
     getPublishedStudioPage("/bai-viet"),
     getSiteSettings(),
-    getPageSectionsMap("blog"),
     getPosts(),
     getRoadmapPosts(),
   ]);
+  const sections: PageSectionsMap = studioPage ? {} : await getPageSectionsMap("blog");
   return { studioPage, settings, sections, posts, roadmapPosts };
 }
 

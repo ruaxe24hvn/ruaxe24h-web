@@ -5,6 +5,7 @@ import { Monitor, Smartphone } from "lucide-react";
 import { toggleSectionVisibilityAction } from "@/app/admin/actions/sections";
 import { AdminFeedback, type FeedbackState } from "@/components/admin/AdminFeedback";
 import { ADMIN_CARD } from "@/lib/admin-helpers";
+import type { GlobalSectionKey } from "@/lib/default-data";
 import type { PageSectionRow } from "@/types/database";
 
 function ToggleSwitch({
@@ -39,51 +40,48 @@ function ToggleSwitch({
   );
 }
 
-interface PageSectionStripProps {
-  title?: string;
-  description?: string;
-  sections: readonly PageSectionRow[];
-  onSectionUpdated: (updated: PageSectionRow) => void;
-}
-
-export default function PageSectionStrip({
-  title = "Bật / tắt nhanh từng khối hiển thị trên trang",
-  description = "Thứ tự từ trên xuống dưới đúng theo bố cục ngoài website. Gạt công tắc để ẩn/hiện độc lập trên Máy tính và Di động.",
-  sections,
-  onSectionUpdated,
-}: PageSectionStripProps) {
+export default function GlobalChromeSwitches({
+  initialSections,
+}: {
+  initialSections: readonly PageSectionRow[];
+}) {
+  const [sections, setSections] = useState<PageSectionRow[]>([...initialSections]);
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleToggle(sec: PageSectionRow, field: "show_desktop" | "show_mobile") {
     const updated: PageSectionRow = { ...sec, [field]: !sec[field] };
     setFeedback(null);
-    onSectionUpdated(updated);
+    setSections((prev) => prev.map((item) => (item.key === sec.key ? updated : item)));
     startTransition(async () => {
       const res = await toggleSectionVisibilityAction({
-        key: updated.key,
-        page: updated.page,
+        key: updated.key as GlobalSectionKey,
+        page: "global",
         label: updated.label,
         sort_order: updated.sort_order,
         show_desktop: updated.show_desktop,
         show_mobile: updated.show_mobile,
       });
       setFeedback({ ok: res.ok, message: res.message });
-      if (!res.ok) onSectionUpdated(sec);
+      if (!res.ok) {
+        setSections((prev) => prev.map((item) => (item.key === sec.key ? sec : item)));
+      }
     });
   }
-
-  if (sections.length === 0) return null;
 
   return (
     <section className={`${ADMIN_CARD} overflow-hidden p-0`}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-alt px-5 py-3.5">
         <div>
-          <h3 className="text-sm font-extrabold text-navy">{title}</h3>
-          <p className="mt-0.5 text-xs text-muted">{description}</p>
+          <h2 className="text-base font-extrabold text-navy">
+            Hiển thị khung toàn trang (Header / Footer / Nút nổi)
+          </h2>
+          <p className="mt-0.5 text-xs text-muted">
+            Bật/tắt độc lập trên Máy tính và Di động cho 3 thành phần dùng chung toàn website (lưu trực tiếp vào bảng page_sections).
+          </p>
         </div>
         <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy shadow-xs">
-          {sections.length} khối
+          {sections.length} thành phần
         </span>
       </div>
 
@@ -94,42 +92,18 @@ export default function PageSectionStrip({
       ) : null}
 
       <ul className="divide-y divide-line">
-        {sections.map((sec, idx) => (
+        {sections.map((sec) => (
           <li
             key={sec.key}
-            className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-xs font-extrabold text-accent">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-navy">{sec.label}</p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                  <span
-                    className={`rounded-full px-2 py-0.5 ${
-                      sec.show_desktop
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-500"
-                    }`}
-                  >
-                    {sec.show_desktop ? "Desktop: Hiện" : "Desktop: Ẩn"}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 ${
-                      sec.show_mobile
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-slate-500"
-                    }`}
-                  >
-                    {sec.show_mobile ? "Mobile: Hiện" : "Mobile: Ẩn"}
-                  </span>
-                </div>
-              </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-navy">{sec.label}</p>
+              <p className="font-mono text-xs text-muted">{sec.key}</p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5">
-              <label className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-navy">
+            <div className="flex flex-wrap items-center gap-6">
+              <label className="inline-flex min-h-11 items-center gap-2.5 text-xs font-bold text-navy">
                 <Monitor className="size-4 text-accent" aria-hidden="true" />
                 <span>Máy tính</span>
                 <ToggleSwitch
@@ -139,7 +113,7 @@ export default function PageSectionStrip({
                   onToggle={() => handleToggle(sec, "show_desktop")}
                 />
               </label>
-              <label className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-navy">
+              <label className="inline-flex min-h-11 items-center gap-2.5 text-xs font-bold text-navy">
                 <Smartphone className="size-4 text-accent" aria-hidden="true" />
                 <span>Di động</span>
                 <ToggleSwitch

@@ -69,10 +69,9 @@ export default async function DanhGiaPage() {
   "use cache";
   cacheLife("hours");
 
-  const [studioPage, settings, sections, stations, reviews, videos] = await Promise.all([
+  const [studioPage, settings, stations, reviews, videos] = await Promise.all([
     getPublishedStudioPage("/danh-gia"),
     getSiteSettings(),
-    getPageSectionsMap("reviews"),
     getStations(),
     getReviews(),
     getVideos(),
@@ -100,6 +99,7 @@ export default async function DanhGiaPage() {
     );
   }
 
+  const sections = await getPageSectionsMap("reviews");
   const sec = (name: string) => pickSection(sections, "reviews", name);
   const heroSec = sec("hero");
   const stationsSec = sec("featured_stations");

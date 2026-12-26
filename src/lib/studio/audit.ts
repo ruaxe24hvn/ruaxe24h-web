@@ -1,3 +1,4 @@
+import { NAP } from "@/lib/default-data";
 import { getBlockDisplayMeta } from "@/lib/studio/registry";
 import type { StudioBlock } from "@/lib/studio/schema";
 
@@ -227,7 +228,7 @@ export function runPrePublishAudit(input: StudioAuditInput): StudioAuditResult {
         id: `legacy-seo-${pat.label}`,
         level: "error",
         label: `Phát hiện thông tin liên hệ cũ trong SEO (${pat.label})`,
-        detail: "Vui lòng cập nhật sang Hotline 0818.050.721 / email info@ezwash.vn.",
+        detail: `Vui lòng cập nhật sang Hotline ${NAP.phoneDisplay} / email ${NAP.email}.`,
       });
     }
   }
@@ -243,7 +244,7 @@ export function runPrePublishAudit(input: StudioAuditInput): StudioAuditResult {
           id: `legacy-${blk.id}-${pat.label}`,
           level: "error",
           label: `Thông tin liên hệ cũ tại "${meta.label}" (${pat.label})`,
-          detail: "Vui lòng thay bằng Hotline 0818.050.721 / email info@ezwash.vn.",
+          detail: `Vui lòng thay bằng Hotline ${NAP.phoneDisplay} / email ${NAP.email}.`,
           blockId: blk.id,
         });
       }

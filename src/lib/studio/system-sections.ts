@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { BRAND, NAP } from "@/lib/default-data";
 import type {
   StudioOverrideItem,
   StudioOverridePrimitive,
@@ -458,7 +459,7 @@ export const SYSTEM_SECTION_META: Record<SystemSectionKey, SystemSectionMeta> = 
             ctaLabel: "Nhận tư vấn mô hình",
             ctaHref: "#tu-van",
             image: "",
-            imageAlt: "Mô hình rửa xe tự phục vụ Rửa xe 24h",
+            imageAlt: `Mô hình rửa xe tự phục vụ ${BRAND.name}`,
           },
         },
       },
@@ -527,7 +528,7 @@ export const SYSTEM_SECTION_META: Record<SystemSectionKey, SystemSectionMeta> = 
           ],
           newItemTemplate: {
             icon: "check",
-            text: "Cam kết dịch vụ rõ ràng từ Công ty TNHH EZ Wash.",
+            text: `Cam kết dịch vụ rõ ràng từ ${NAP.legalName}.`,
           },
         },
       },
@@ -775,7 +776,7 @@ export const SYSTEM_SECTION_META: Record<SystemSectionKey, SystemSectionMeta> = 
     key: "product.hero",
     pageSlug: "/san-pham",
     anchorId: "hero-san-pham",
-    label: "Hero sản phẩm BlinkPay",
+    label: `Hero sản phẩm ${BRAND.paymentPartner}`,
     shortDesc: "Khối mở đầu trang /san-pham với nhãn thiết bị, mức giá khởi điểm, 2 CTA và ảnh.",
     groups: [
       {
@@ -881,7 +882,7 @@ export const SYSTEM_SECTION_META: Record<SystemSectionKey, SystemSectionMeta> = 
             icon: "wrench",
             name: "Thiết bị mở rộng mới",
             tag: "Tùy chọn theo điểm",
-            desc: "Mô tả ngắn công năng và khả năng đấu nối cùng BlinkPay.",
+            desc: `Mô tả ngắn công năng và khả năng đấu nối cùng ${BRAND.paymentPartner}.`,
           },
         },
       },
@@ -971,7 +972,7 @@ export const SYSTEM_SECTION_META: Record<SystemSectionKey, SystemSectionMeta> = 
     key: "product.why_choose",
     pageSlug: "/san-pham",
     anchorId: "ly-do",
-    label: "6 lý do chọn BlinkPay",
+    label: `6 lý do chọn ${BRAND.paymentPartner}`,
     shortDesc: "Khối Navy liệt kê 6 ưu thế khác biệt của bộ điều khiển thanh toán QR.",
     groups: [
       {
@@ -1004,7 +1005,7 @@ export const SYSTEM_SECTION_META: Record<SystemSectionKey, SystemSectionMeta> = 
           newItemTemplate: {
             num: "07",
             icon: "qr",
-            title: "Ưu thế mới của BlinkPay",
+            title: `Ưu thế mới của ${BRAND.paymentPartner}`,
             desc: "Mô tả ngắn gọn giá trị mang lại cho chủ điểm rửa xe.",
           },
         },

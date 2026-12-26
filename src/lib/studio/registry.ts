@@ -1,3 +1,4 @@
+import { BRAND, DEFAULT_HERO_IMAGE, NAP, PRICING } from "@/lib/default-data";
 import {
   generateStudioId,
   type StudioBlock,
@@ -44,7 +45,7 @@ export const STUDIO_BLOCK_LIST: readonly StudioBlockMeta[] = [
   {
     type: "pricing",
     label: "Bảng giá / gói thiết bị",
-    shortDesc: "So sánh các gói BlinkPay, nổi bật gói đề xuất, dẫn /lien-he.",
+    shortDesc: `So sánh các gói ${BRAND.paymentPartner}, nổi bật gói đề xuất, dẫn /lien-he.`,
     category: "Chuyển đổi",
   },
   {
@@ -62,7 +63,7 @@ export const STUDIO_BLOCK_LIST: readonly StudioBlockMeta[] = [
   {
     type: "cta",
     label: "Banner kêu gọi (CTA)",
-    shortDesc: "Khối chốt chuyển đổi kèm Hotline & Zalo 0818.050.721.",
+    shortDesc: `Khối chốt chuyển đổi kèm Hotline & Zalo ${NAP.phoneDisplay}.`,
     category: "Chuyển đổi",
   },
   {
@@ -123,7 +124,7 @@ export function getDefaultSystemSlides(slug: SystemPageSlug): StudioBlock[] {
   return getSystemSectionKeysForSlug(slug).map((key) => createSystemSectionBlock(key));
 }
 
-/** Khởi tạo 1 block tự do mới với dữ liệu mẫu sạch theo thương hiệu Rửa xe 24h by EZ Wash. */
+/** Khởi tạo 1 block tự do mới với dữ liệu mẫu sạch theo thương hiệu mặc định. */
 export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
   switch (type) {
     case "hero":
@@ -133,17 +134,17 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
         visibleDesktop: true,
         visibleMobile: true,
         props: {
-          eyebrow: "RỬA XE 24H BY EZ WASH",
+          eyebrow: BRAND.fullName.toUpperCase(),
           title: "HỆ THỐNG RỬA XE TỰ PHỤC VỤ",
           highlightText: "THANH TOÁN QR VẬN HÀNH 24/7",
           description:
             "Khách tự quét mã QR thanh toán, máy tự vận hành không cần nhân viên trực. Tiền về thẳng tài khoản ngân hàng chủ điểm rửa xe.",
           primaryCtaLabel: "Nhận báo giá lắp đặt",
           primaryCtaHref: "/lien-he",
-          secondaryCtaLabel: "Xem thiết bị BlinkPay",
+          secondaryCtaLabel: `Xem thiết bị ${BRAND.paymentPartner}`,
           secondaryCtaHref: "/san-pham",
-          imagePublicId: "/images/hero-he-thong-rua-xe.jpg",
-          imageAlt: "Hệ thống rửa xe tự phục vụ thanh toán QR của Rửa xe 24h by EZ Wash",
+          imagePublicId: DEFAULT_HERO_IMAGE,
+          imageAlt: `Hệ thống rửa xe tự phục vụ thanh toán QR của ${BRAND.fullName}`,
           theme: "navy",
         },
       };
@@ -157,7 +158,7 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
         props: {
           eyebrow: "Vận hành tinh gọn",
           title: "TIỀN VỀ THẲNG TÀI KHOẢN, THEO DÕI TỪ XA",
-          body: "Bộ điều khiển BlinkPay kết nối trực tiếp với máy rửa xe cao áp, bọt tuyết hoặc máy hút bụi. Chủ điểm kiểm tra doanh thu, số lượt quét và trạng thái thiết bị ngay trên điện thoại.",
+          body: `Bộ điều khiển ${BRAND.paymentPartner} kết nối trực tiếp với máy rửa xe cao áp, bọt tuyết hoặc máy hút bụi. Chủ điểm kiểm tra doanh thu, số lượt quét và trạng thái thiết bị ngay trên điện thoại.`,
           bullets: [
             "Tương thích máy 1 pha và 3 pha phổ biến tại Việt Nam.",
             "Thanh toán QR tự động qua VietQR, VNPAY và Bảo Kim.",
@@ -165,8 +166,8 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
           ],
           ctaLabel: "Tìm hiểu giải pháp",
           ctaHref: "/san-pham",
-          imagePublicId: "/images/hero-he-thong-rua-xe.jpg",
-          imageAlt: "Lắp đặt bộ điều khiển QR BlinkPay cho trạm rửa xe tự phục vụ",
+          imagePublicId: DEFAULT_HERO_IMAGE,
+          imageAlt: `Lắp đặt bộ điều khiển QR ${BRAND.paymentPartner} cho trạm rửa xe tự phục vụ`,
           imagePosition: "right",
           theme: "white",
         },
@@ -202,7 +203,7 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
               id: generateStudioId("fi"),
               badge: "Hậu mãi",
               title: "Bảo hành rõ ràng",
-              description: "Bảo hành BlinkPay 12 tháng, 1 đổi 1 khi phát sinh lỗi kỹ thuật.",
+              description: `Bảo hành ${BRAND.paymentPartner} 12 tháng, 1 đổi 1 khi phát sinh lỗi kỹ thuật.`,
             },
           ],
         },
@@ -216,7 +217,7 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
         visibleMobile: true,
         props: {
           eyebrow: "Chi phí minh bạch",
-          title: "GÓI TRIỂN KHAI THIẾT BỊ BLINKPAY",
+          title: `GÓI TRIỂN KHAI THIẾT BỊ ${BRAND.paymentPartner.toUpperCase()}`,
           description: "Đặt cọc 30%, 70% còn lại thanh toán sau khi chạy thử nghiệm thu tại điểm.",
           theme: "white",
           plans: [
@@ -224,13 +225,13 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
               id: generateStudioId("pl"),
               name: "Điểm khởi động",
               badge: "1 máy",
-              price: "5.000.000 đ",
-              unit: "/ máy",
+              price: PRICING[0].price,
+              unit: PRICING[0].unit,
               description: "Phù hợp nâng cấp nhanh máy rửa xe hoặc máy hút bụi sẵn có.",
               features: [
-                "01 bộ điều khiển QR BlinkPay",
-                "Phí phần mềm 50.000 đ / tháng",
-                "Phí giao dịch 0,8% / giao dịch",
+                `01 bộ điều khiển QR ${BRAND.paymentPartner}`,
+                `Phí phần mềm ${PRICING[1].price} ${PRICING[1].unit}`,
+                `Phí giao dịch ${PRICING[2].price} ${PRICING[2].unit}`,
                 "Bảo hành 12 tháng lỗi kỹ thuật",
               ],
               highlighted: false,
@@ -291,7 +292,7 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
               id: generateStudioId("st"),
               stepLabel: "Bước 1",
               title: "Khảo sát & chọn cấu hình",
-              description: "Tư vấn số lượng bộ BlinkPay phù hợp với máy 1 pha hoặc 3 pha hiện có.",
+              description: `Tư vấn số lượng bộ ${BRAND.paymentPartner} phù hợp với máy 1 pha hoặc 3 pha hiện có.`,
             },
             {
               id: generateStudioId("st"),
@@ -342,9 +343,9 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
             },
             {
               id: generateStudioId("fq"),
-              question: "Thiết bị BlinkPay được bảo hành như thế nào?",
+              question: `Thiết bị ${BRAND.paymentPartner} được bảo hành như thế nào?`,
               answer:
-                "Bộ điều khiển BlinkPay được bảo hành 12 tháng, các sản phẩm khác 6 tháng, hỗ trợ 1 đổi 1 đối với lỗi kỹ thuật.",
+                `Bộ điều khiển ${BRAND.paymentPartner} được bảo hành 12 tháng, các sản phẩm khác 6 tháng, hỗ trợ 1 đổi 1 đối với lỗi kỹ thuật.`,
             },
           ],
         },
@@ -381,7 +382,7 @@ export function createDefaultBlock(type: StudioFreeformBlockType): StudioBlock {
           eyebrow: "Tư vấn miễn phí",
           title: "ĐĂNG KÝ NHẬN BÁO GIÁ & KHẢO SÁT MẶT BẰNG",
           description:
-            "Để lại số điện thoại và số lượng máy dự kiến. Chuyên viên Công ty TNHH EZ Wash sẽ liên hệ hỗ trợ nhanh nhất.",
+            `Để lại số điện thoại và số lượng máy dự kiến. Chuyên viên ${NAP.legalName} sẽ liên hệ hỗ trợ nhanh nhất.`,
           leadType: "consultation",
           submitLabel: "Gửi yêu cầu tư vấn miễn phí",
           prefillNote: "",

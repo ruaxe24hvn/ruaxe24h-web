@@ -1,3 +1,4 @@
+import { BRAND, NAP } from "@/lib/default-data";
 import { getDefaultSystemSlides } from "@/lib/studio/registry";
 import type { StudioPageRecord } from "@/lib/studio/schema";
 import { SYSTEM_PAGE_SLUGS } from "@/lib/studio/system-sections";
@@ -10,9 +11,9 @@ export const DEFAULT_SYSTEM_PAGE_SEEDS: readonly StudioPageRecord[] = [
     slug: "/",
     title: "Trang chủ",
     page_type: "system",
-    seo_title: "Rửa xe 24h by EZ Wash | Giải pháp rửa xe tự phục vụ thanh toán QR",
+    seo_title: `${BRAND.fullName} | Giải pháp rửa xe tự phục vụ thanh toán QR`,
     seo_description:
-      "Hệ thống quản lý rửa xe tự phục vụ BlinkPay: khách tự quét mã QR, tiền về thẳng tài khoản chủ điểm rửa xe, theo dõi doanh thu từ xa 24/7.",
+      `Hệ thống quản lý rửa xe tự phục vụ ${BRAND.paymentPartner}: khách tự quét mã QR, tiền về thẳng tài khoản chủ điểm rửa xe, theo dõi doanh thu từ xa 24/7.`,
     og_image: null,
     is_indexable: true,
     status: "draft",
@@ -26,9 +27,9 @@ export const DEFAULT_SYSTEM_PAGE_SEEDS: readonly StudioPageRecord[] = [
     slug: "/san-pham",
     title: "Sản phẩm",
     page_type: "system",
-    seo_title: "Bộ điều khiển BlinkPay thanh toán QR cho máy rửa xe | Rửa xe 24h",
+    seo_title: `Bộ điều khiển ${BRAND.paymentPartner} thanh toán QR cho máy rửa xe | ${BRAND.name}`,
     seo_description:
-      "Thiết bị BlinkPay gắn trực tiếp lên máy rửa xe 1 pha hoặc 3 pha, giao và lắp đặt toàn quốc 3–5 ngày, bảo hành 12 tháng.",
+      `Thiết bị ${BRAND.paymentPartner} gắn trực tiếp lên máy rửa xe 1 pha hoặc 3 pha, giao và lắp đặt toàn quốc 3–5 ngày, bảo hành 12 tháng.`,
     og_image: null,
     is_indexable: true,
     status: "draft",
@@ -42,9 +43,9 @@ export const DEFAULT_SYSTEM_PAGE_SEEDS: readonly StudioPageRecord[] = [
     slug: "/cua-hang",
     title: "Cửa hàng thiết bị",
     page_type: "system",
-    seo_title: "Cửa hàng thiết bị và phụ kiện rửa xe tự phục vụ | Rửa xe 24h by EZ Wash",
+    seo_title: `Cửa hàng thiết bị và phụ kiện rửa xe tự phục vụ | ${BRAND.fullName}`,
     seo_description:
-      "Cửa hàng thiết bị chính hãng BlinkPay & EZ Wash: bộ quét mã QR, máy cao áp, bình bọt tuyết, phụ kiện lắp đặt và linh kiện thay thế. Bảo hành 12/6 tháng 1 đổi 1.",
+      `Cửa hàng thiết bị chính hãng ${BRAND.paymentPartner} & EZ Wash: bộ quét mã QR, máy cao áp, bình bọt tuyết, phụ kiện lắp đặt và linh kiện thay thế. Bảo hành 12/6 tháng 1 đổi 1.`,
     og_image: null,
     is_indexable: true,
     status: "draft",
@@ -58,9 +59,9 @@ export const DEFAULT_SYSTEM_PAGE_SEEDS: readonly StudioPageRecord[] = [
     slug: "/bai-viet",
     title: "Bài viết & Kiến thức",
     page_type: "system",
-    seo_title: "Bài viết & Cẩm nang vận hành điểm rửa xe tự phục vụ | Rửa xe 24h by EZ Wash",
+    seo_title: `Bài viết & Cẩm nang vận hành điểm rửa xe tự phục vụ | ${BRAND.fullName}`,
     seo_description:
-      "Kiến thức thực tế về đầu tư điểm rửa xe tự phục vụ 24/7, lắp đặt thanh toán QR BlinkPay, tối ưu chi phí và quản lý doanh thu từ xa.",
+      `Kiến thức thực tế về đầu tư điểm rửa xe tự phục vụ 24/7, lắp đặt thanh toán QR ${BRAND.paymentPartner}, tối ưu chi phí và quản lý doanh thu từ xa.`,
     og_image: null,
     is_indexable: true,
     status: "draft",
@@ -74,9 +75,9 @@ export const DEFAULT_SYSTEM_PAGE_SEEDS: readonly StudioPageRecord[] = [
     slug: "/danh-gia",
     title: "Đánh giá khách hàng",
     page_type: "system",
-    seo_title: "Đánh giá khách hàng & Điểm rửa xe vận hành thực tế | Rửa xe 24h by EZ Wash",
+    seo_title: `Đánh giá khách hàng & Điểm rửa xe vận hành thực tế | ${BRAND.fullName}`,
     seo_description:
-      "Phản hồi thực tế từ các chủ điểm rửa xe tự phục vụ sử dụng hệ thống thanh toán QR BlinkPay, điểm tiêu biểu và đánh giá Google Maps.",
+      `Phản hồi thực tế từ các chủ điểm rửa xe tự phục vụ sử dụng hệ thống thanh toán QR ${BRAND.paymentPartner}, điểm tiêu biểu và đánh giá Google Maps.`,
     og_image: null,
     is_indexable: true,
     status: "draft",
@@ -90,9 +91,9 @@ export const DEFAULT_SYSTEM_PAGE_SEEDS: readonly StudioPageRecord[] = [
     slug: "/lien-he",
     title: "Liên hệ & Báo giá",
     page_type: "system",
-    seo_title: "Liên hệ tư vấn & lắp đặt thiết bị rửa xe tự phục vụ | Rửa xe 24h by EZ Wash",
+    seo_title: `Liên hệ tư vấn & lắp đặt thiết bị rửa xe tự phục vụ | ${BRAND.fullName}`,
     seo_description:
-      "Liên hệ Công ty TNHH EZ Wash (Rửa xe 24h) qua Hotline/Zalo 0818.050.721 hoặc email info@ezwash.vn. 4 bộ phận hỗ trợ và 3 đại diện khu vực toàn quốc.",
+      `Liên hệ ${NAP.legalName} (${BRAND.name}) qua Hotline/Zalo ${NAP.phoneDisplay} hoặc email ${NAP.email}. 4 bộ phận hỗ trợ và 3 đại diện khu vực toàn quốc.`,
     og_image: null,
     is_indexable: true,
     status: "draft",
@@ -106,9 +107,9 @@ export const DEFAULT_SYSTEM_PAGE_SEEDS: readonly StudioPageRecord[] = [
     slug: "/chinh-sach-bao-hanh",
     title: "Chính sách bảo hành",
     page_type: "system",
-    seo_title: "Chính sách bảo hành, giao hàng và thanh toán | Rửa xe 24h by EZ Wash",
+    seo_title: `Chính sách bảo hành, giao hàng và thanh toán | ${BRAND.fullName}`,
     seo_description:
-      "Chính sách bảo hành BlinkPay 12 tháng, thiết bị khác 6 tháng, 1 đổi 1 lỗi kỹ thuật; giao lắp đặt 3–5 ngày toàn quốc và đặt cọc 30% của Công ty TNHH EZ Wash.",
+      `Chính sách bảo hành ${BRAND.paymentPartner} 12 tháng, thiết bị khác 6 tháng, 1 đổi 1 lỗi kỹ thuật; giao lắp đặt 3–5 ngày toàn quốc và đặt cọc 30% của ${NAP.legalName}.`,
     og_image: null,
     is_indexable: true,
     status: "draft",
@@ -122,9 +123,9 @@ export const DEFAULT_SYSTEM_PAGE_SEEDS: readonly StudioPageRecord[] = [
     slug: "/chinh-sach-bao-mat",
     title: "Chính sách bảo mật",
     page_type: "system",
-    seo_title: "Chính sách bảo mật dữ liệu cá nhân | Rửa xe 24h by EZ Wash",
+    seo_title: `Chính sách bảo mật dữ liệu cá nhân | ${BRAND.fullName}`,
     seo_description:
-      "Chính sách bảo mật và xử lý dữ liệu cá nhân của Công ty TNHH EZ Wash (Rửa xe 24h) tuân thủ Nghị định 13/2023/NĐ-CP.",
+      `Chính sách bảo mật và xử lý dữ liệu cá nhân của ${NAP.legalName} (${BRAND.name}) tuân thủ Nghị định 13/2023/NĐ-CP.`,
     og_image: null,
     is_indexable: true,
     status: "draft",

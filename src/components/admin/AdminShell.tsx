@@ -16,6 +16,7 @@ import {
   Package,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   ShieldCheck,
   Users,
   X,
@@ -61,20 +62,63 @@ function setSidebarCollapsed(next: boolean) {
   window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
 }
 
-const ADMIN_NAV: ReadonlyArray<{
+interface AdminNavItem {
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
   exact: boolean;
   permission: AdminPermission;
+}
+
+const ADMIN_NAV_GROUPS: ReadonlyArray<{
+  key: string;
+  label: string;
+  items: readonly AdminNavItem[];
 }> = [
-  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true, permission: "view_overview" },
-  { href: "/admin/leads", label: "Khách hàng & Đơn hàng", icon: Inbox, exact: false, permission: "manage_leads" },
-  { href: "/admin/site-builder", label: "EZ Wash Studio", icon: Layers, exact: false, permission: "manage_site" },
-  { href: "/admin/products", label: "Sản phẩm & Cửa hàng", icon: Package, exact: false, permission: "manage_products" },
-  { href: "/admin/posts", label: "Bài viết", icon: FileText, exact: false, permission: "manage_content" },
-  { href: "/admin/content", label: "Điểm lắp · Đánh giá · Video · FAQ", icon: LayoutGrid, exact: false, permission: "manage_content" },
-  { href: "/admin/users", label: "Tài khoản & Phân quyền", icon: Users, exact: false, permission: "manage_users" },
+  {
+    key: "overview-leads",
+    label: "Tổng quan & Khách hàng",
+    items: [
+      { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true, permission: "view_overview" },
+      { href: "/admin/leads", label: "Khách hàng & Đơn hàng", icon: Inbox, exact: false, permission: "manage_leads" },
+    ],
+  },
+  {
+    key: "studio",
+    label: "Studio Giao diện",
+    items: [
+      { href: "/admin/site-builder", label: "Studio Giao diện", icon: Layers, exact: false, permission: "manage_site" },
+    ],
+  },
+  {
+    key: "products-pricing",
+    label: "Sản phẩm & Bảng giá",
+    items: [
+      { href: "/admin/products", label: "Sản phẩm & Bảng giá", icon: Package, exact: false, permission: "manage_products" },
+    ],
+  },
+  {
+    key: "posts",
+    label: "Bài viết",
+    items: [
+      { href: "/admin/posts", label: "Bài viết", icon: FileText, exact: false, permission: "manage_content" },
+    ],
+  },
+  {
+    key: "community",
+    label: "Nội dung cộng đồng",
+    items: [
+      { href: "/admin/content", label: "Nội dung cộng đồng", icon: LayoutGrid, exact: false, permission: "manage_content" },
+    ],
+  },
+  {
+    key: "settings-users",
+    label: "Cài đặt & Tài khoản",
+    items: [
+      { href: "/admin/settings", label: "Cài đặt", icon: Settings, exact: false, permission: "manage_site" },
+      { href: "/admin/users", label: "Tài khoản & Phân quyền", icon: Users, exact: false, permission: "manage_users" },
+    ],
+  },
 ];
 
 export interface AdminShellProps {
@@ -124,7 +168,10 @@ export default function AdminShell({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const visibleNav = ADMIN_NAV.filter((item) => hasAdminPermission(permissions, item.permission));
+  const visibleGroups = ADMIN_NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => hasAdminPermission(permissions, item.permission)),
+  })).filter((group) => group.items.length > 0);
   const isActive = (href: string, exact: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -178,29 +225,38 @@ export default function AdminShell({
       </div>
 
       <nav aria-label="Menu quản trị" className={`flex-1 overflow-y-auto py-4 ${compact ? "px-2" : "px-3"}`}>
-        <ul className="space-y-1">
-          {visibleNav.map(({ href, label, icon: Icon, exact }) => {
-            const active = isActive(href, exact);
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={() => setDrawerOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  title={compact ? label : undefined}
-                  className={`flex min-h-11 items-center rounded-xl py-2 text-sm font-semibold transition-colors duration-200 ${
-                    compact ? "justify-center px-0" : "gap-2.5 px-3"
-                  } ${
-                    active ? "bg-cta text-navy shadow-sm" : "text-slate-100 hover:bg-navy-light hover:text-white"
-                  }`}
-                >
-                  <Icon className={`size-4 shrink-0 ${active ? "text-navy" : "text-accent"}`} aria-hidden="true" />
-                  <span className={compact ? "sr-only" : "leading-snug"}>{label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="space-y-3">
+          {visibleGroups.map((group, groupIndex) => (
+            <div
+              key={group.key}
+              className={groupIndex > 0 ? "border-t border-navy-light/70 pt-3" : ""}
+            >
+              <ul className="space-y-1">
+                {group.items.map(({ href, label, icon: Icon, exact }) => {
+                  const active = isActive(href, exact);
+                  return (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        onClick={() => setDrawerOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        title={compact ? label : undefined}
+                        className={`flex min-h-11 items-center rounded-xl py-2 text-sm font-semibold transition-colors duration-200 ${
+                          compact ? "justify-center px-0" : "gap-2.5 px-3"
+                        } ${
+                          active ? "bg-cta text-navy shadow-sm" : "text-slate-100 hover:bg-navy-light hover:text-white"
+                        }`}
+                      >
+                        <Icon className={`size-4 shrink-0 ${active ? "text-navy" : "text-accent"}`} aria-hidden="true" />
+                        <span className={compact ? "sr-only" : "leading-snug"}>{label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       </nav>
 
       <div className={`space-y-2 border-t border-navy-light ${compact ? "p-2" : "p-3"}`}>

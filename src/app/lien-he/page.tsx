@@ -69,10 +69,9 @@ export default async function LienHePage() {
   "use cache";
   cacheLife("hours");
 
-  const [studioPage, settings, sections] = await Promise.all([
+  const [studioPage, settings] = await Promise.all([
     getPublishedStudioPage("/lien-he"),
     getSiteSettings(),
-    getPageSectionsMap("contact"),
   ]);
 
   const jsonLd = safeJsonLd({
@@ -121,6 +120,7 @@ export default async function LienHePage() {
     );
   }
 
+  const sections = await getPageSectionsMap("contact");
   const departments = resolveDepartments(settings);
   const regionalReps = resolveRegionalReps(settings);
   const deptNames = departments.map((d) => d.name);

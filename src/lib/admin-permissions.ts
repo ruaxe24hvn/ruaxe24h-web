@@ -51,13 +51,13 @@ export const ADMIN_PERMISSION_META: Record<
     routes: "/admin/leads",
   },
   manage_site: {
-    label: "EZ Wash Studio",
-    description: "Chỉnh giao diện, Favicon, Tiêu đề, Hero, ảnh & bật/tắt khối.",
-    routes: "/admin/site-builder",
+    label: "Studio Giao diện & Cài đặt",
+    description: "Chỉnh giao diện Studio, cài đặt chung, Favicon, NAP và bật/tắt Header/Footer/Nút nổi.",
+    routes: "/admin/site-builder, /admin/settings",
   },
   manage_products: {
-    label: "Quản lý Sản phẩm",
-    description: "Thêm, sửa, xóa thiết bị, phụ kiện và giá tại Cửa hàng.",
+    label: "Sản phẩm & Bảng giá",
+    description: "Thêm, sửa, xóa thiết bị, phụ kiện, gói lắp đặt và tùy chọn bảng giá.",
     routes: "/admin/products",
   },
   manage_content: {

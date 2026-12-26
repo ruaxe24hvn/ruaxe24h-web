@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { executeResilientWrite, formatDbError, nullIfBlank, requireAdmin, type ActionResult } from "@/lib/admin-auth";
+import { NAP } from "@/lib/default-data";
 
 const statSchema = z.object({
   value: z.string().trim().min(1).max(40),
@@ -71,16 +72,13 @@ const settingsSchema = z.object({
   google_review_count: z.number().int().min(0).max(100000).nullable().optional(),
 });
 
-const settingsPatchSchema = settingsSchema.partial();
-
 export type SiteSettingsInput = z.infer<typeof settingsSchema>;
-export type SiteSettingsPatchInput = z.input<typeof settingsPatchSchema>;
 
 function toE164(phoneDisplay: string): string {
   const digits = phoneDisplay.replace(/\D/g, "");
   if (digits.startsWith("84")) return `+${digits}`;
   if (digits.startsWith("0")) return `+84${digits.slice(1)}`;
-  return digits ? `+${digits}` : "+84818050721";
+  return digits ? `+${digits}` : NAP.phoneE164;
 }
 
 function revalidateSettingsPaths() {
@@ -90,7 +88,6 @@ function revalidateSettingsPaths() {
   revalidatePath("/admin");
   revalidatePath("/admin/site-builder");
   revalidatePath("/admin/settings");
-  revalidatePath("/admin/pages");
 }
 
 function readExistingSocialLinks(row: unknown): Record<string, string | null> {
@@ -182,114 +179,4 @@ export async function updateSiteSettingsAction(raw: SiteSettingsInput): Promise<
 
   revalidateSettingsPaths();
   return { ok: true, message: "Đã lưu cấu hình chung và làm mới dữ liệu toàn trang." };
-}
-
-/**
- * Lưu nhanh từng nhóm trường từ trình chỉnh sửa trực quan `/admin/pages`
- * mà không ghi đè các nhóm dữ liệu khác của `site_settings`.
- */
-export async function updateSiteSettingsPatchAction(
-  raw: SiteSettingsPatchInput,
-): Promise<ActionResult> {
-  const auth = await requireAdmin("manage_site");
-  if (!auth.ok) return auth;
-
-  const parsed = settingsPatchSchema.safeParse(raw);
-  if (!parsed.success) {
-    return {
-      ok: false,
-      message: parsed.error.issues[0]?.message ?? "Dữ liệu cập nhật chưa hợp lệ.",
-    };
-  }
-
-  const d = parsed.data;
-  const { data: existing } = await auth.supabase
-    .from("site_settings")
-    .select("id, social_links")
-    .limit(1)
-    .maybeSingle();
-
-  const payload: Record<string, unknown> = {
-    updated_at: new Date().toISOString(),
-  };
-
-  if (d.brand_name !== undefined) payload.brand_name = d.brand_name;
-  if (d.brand_tagline !== undefined) payload.brand_tagline = d.brand_tagline;
-  if (d.site_description !== undefined) payload.site_description = d.site_description;
-  if (d.legal_name !== undefined) payload.legal_name = d.legal_name;
-  if (d.tax_id !== undefined) payload.tax_id = d.tax_id;
-  if (d.address !== undefined) payload.address = d.address;
-  if (d.street !== undefined) payload.street = d.street;
-  if (d.ward !== undefined) payload.ward = d.ward;
-  if (d.city !== undefined) payload.city = d.city;
-  if (d.maps_url !== undefined) payload.maps_url = d.maps_url;
-  if (d.phone_display !== undefined) {
-    payload.phone_display = d.phone_display;
-    payload.phone_e164 = toE164(d.phone_display);
-  }
-  if (d.email !== undefined) payload.email = d.email;
-  if (d.office_hours !== undefined) payload.office_hours = d.office_hours;
-  if (d.support_hours !== undefined) payload.support_hours = d.support_hours;
-  if (d.bank_name !== undefined) payload.bank_name = d.bank_name;
-  if (d.bank_account_number !== undefined) payload.bank_account_number = d.bank_account_number;
-  if (d.bank_account_holder !== undefined) payload.bank_account_holder = d.bank_account_holder;
-  if (d.hero_badge !== undefined) payload.hero_badge = nullIfBlank(d.hero_badge);
-  if (d.hero_title !== undefined) payload.hero_title = nullIfBlank(d.hero_title);
-  if (d.hero_subtitle !== undefined) payload.hero_subtitle = nullIfBlank(d.hero_subtitle);
-  if (d.hero_stats !== undefined) {
-    payload.hero_stats = d.hero_stats;
-    payload.stats = d.hero_stats;
-  }
-  if (d.pricing !== undefined) payload.pricing = d.pricing;
-  if (d.full_payment_promo !== undefined) payload.full_payment_promo = nullIfBlank(d.full_payment_promo);
-  if (d.departments !== undefined) payload.departments = d.departments;
-  if (d.regional_reps !== undefined) payload.regional_reps = d.regional_reps;
-  if (d.hero_image_public_id !== undefined) payload.hero_image_public_id = nullIfBlank(d.hero_image_public_id);
-  if (d.og_image_public_id !== undefined) payload.og_image_public_id = nullIfBlank(d.og_image_public_id);
-  if (d.site_title !== undefined) payload.site_title = nullIfBlank(d.site_title);
-  if (d.site_title_template !== undefined) payload.site_title_template = nullIfBlank(d.site_title_template);
-  if (d.favicon_public_id !== undefined) payload.favicon_public_id = nullIfBlank(d.favicon_public_id);
-  if (d.google_rating !== undefined) payload.google_rating = d.google_rating;
-  if (d.google_review_count !== undefined) payload.google_review_count = d.google_review_count;
-
-  if (d.zalo_url !== undefined) payload.zalo_url = d.zalo_url;
-  if (d.facebook_url !== undefined) payload.facebook_url = nullIfBlank(d.facebook_url);
-  if (d.tiktok_url !== undefined) payload.tiktok_url = nullIfBlank(d.tiktok_url);
-  if (d.youtube_url !== undefined) payload.youtube_url = nullIfBlank(d.youtube_url);
-
-  const shouldMergeSocial =
-    d.zalo_url !== undefined ||
-    d.facebook_url !== undefined ||
-    d.tiktok_url !== undefined ||
-    d.youtube_url !== undefined ||
-    d.site_title !== undefined ||
-    d.site_title_template !== undefined ||
-    d.favicon_public_id !== undefined;
-
-  if (shouldMergeSocial) {
-    const mergedSocial: Record<string, string | null> = {
-      ...readExistingSocialLinks(existing),
-    };
-    if (d.zalo_url !== undefined) mergedSocial.zalo = nullIfBlank(d.zalo_url);
-    if (d.facebook_url !== undefined) mergedSocial.facebook = nullIfBlank(d.facebook_url);
-    if (d.tiktok_url !== undefined) mergedSocial.tiktok = nullIfBlank(d.tiktok_url);
-    if (d.youtube_url !== undefined) mergedSocial.youtube = nullIfBlank(d.youtube_url);
-    if (d.site_title !== undefined) mergedSocial._site_title = nullIfBlank(d.site_title);
-    if (d.site_title_template !== undefined) mergedSocial._site_title_template = nullIfBlank(d.site_title_template);
-    if (d.favicon_public_id !== undefined) mergedSocial._favicon_public_id = nullIfBlank(d.favicon_public_id);
-    payload.social_links = mergedSocial;
-  }
-
-  const targetId = (existing?.id as string | undefined) ?? (d.id && d.id !== "default" ? d.id : undefined);
-
-  const { error } = await executeResilientWrite(payload, async (body) =>
-    targetId
-      ? auth.supabase.from("site_settings").update(body).eq("id", targetId).select("id").maybeSingle()
-      : auth.supabase.from("site_settings").insert(body).select("id").maybeSingle(),
-  );
-
-  if (error) return { ok: false, message: formatDbError(error, "Không thể lưu thay đổi.") };
-
-  revalidateSettingsPaths();
-  return { ok: true, message: "Đã lưu thay đổi và làm mới cache trang web." };
 }

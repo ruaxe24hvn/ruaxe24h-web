@@ -4,6 +4,9 @@
  */
 
 export const SITE_URL = "https://www.ruaxe24h.vn";
+export const SITE_DOMAIN = "ruaxe24h.vn";
+export const DEFAULT_HERO_IMAGE = "/images/hero-he-thong-rua-xe.jpg";
+export const BASE_DEVICE_PRICE = 5_000_000;
 
 export const BRAND = {
   name: "Rửa xe 24h",
@@ -130,7 +133,21 @@ const mk = (page: string, entries: readonly [string, string][]): PageSection[] =
     key: `${page}_${key}`, page, label, sort_order: i + 1, show_desktop: true, show_mobile: true,
   }));
 
-/** Cấu hình bật/tắt từng khối cho máy tính và di động (quản lý ở /admin). */
+export const GLOBAL_SECTION_KEYS = [
+  "global_header",
+  "global_footer",
+  "global_floating",
+] as const;
+
+export type GlobalSectionKey = (typeof GLOBAL_SECTION_KEYS)[number];
+
+export const DEFAULT_GLOBAL_SECTIONS: readonly PageSection[] = [
+  { key: "global_header", page: "global", label: "Header đầu trang", sort_order: 1, show_desktop: true, show_mobile: true },
+  { key: "global_footer", page: "global", label: "Footer chân trang", sort_order: 2, show_desktop: true, show_mobile: true },
+  { key: "global_floating", page: "global", label: "Nút liên hệ nổi", sort_order: 3, show_desktop: true, show_mobile: true },
+];
+
+/** Cấu hình bật/tắt từng khối cho máy tính và di động (dùng làm fallback khi trang chưa xuất bản từ Studio). */
 export const DEFAULT_PAGE_SECTIONS: readonly PageSection[] = [
   ...mk("home", [["hero", "Hero"], ["models", "Mô hình vận hành"], ["pricing", "Chi phí minh bạch"], ["journey", "Hành trình triển khai"], ["stations", "Điểm vận hành"], ["cashless_chart", "Xu hướng thanh toán QR"], ["faq", "Câu hỏi thường gặp"], ["lead_form", "Form tư vấn"]]),
   ...mk("product", [["hero", "Hero sản phẩm"], ["system_overview", "Tổng quan hệ thống"], ["configurator", "Chọn cấu hình"], ["accessories", "Phụ kiện nổi bật"], ["why_choose", "Lý do chọn BlinkPay"], ["software", "Phần mềm quản lý"], ["payment_terms", "Phương án thanh toán"], ["faq", "Câu hỏi thường gặp"]]),
@@ -139,7 +156,3 @@ export const DEFAULT_PAGE_SECTIONS: readonly PageSection[] = [
   ...mk("reviews", [["hero", "Hero đánh giá"], ["featured_stations", "Điểm tiêu biểu"], ["social_channels", "Kênh kết nối"], ["all_reviews", "Tất cả đánh giá"], ["videos", "Video thực tế"], ["google_maps", "Bản đồ Google Maps"]]),
   ...mk("contact", [["info_cards", "Thông tin liên hệ"], ["departments", "Bộ phận hỗ trợ"], ["regional_reps", "Đại diện khu vực"], ["office_map", "Bản đồ văn phòng"], ["contact_form", "Form liên hệ"]]),
 ];
-
-export function getSection(key: string): PageSection | undefined {
-  return DEFAULT_PAGE_SECTIONS.find((s) => s.key === key);
-}

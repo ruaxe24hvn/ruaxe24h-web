@@ -30,7 +30,6 @@ function revalidateContent(table: "stations" | "reviews" | "videos" | "faqs", sc
   revalidatePath("/admin");
   revalidatePath("/admin/site-builder");
   revalidatePath("/admin/content");
-  revalidatePath("/admin/pages");
 }
 
 export async function saveStationAction(raw: StationInput): Promise<ActionResult<Station>> {

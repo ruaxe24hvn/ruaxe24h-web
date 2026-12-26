@@ -27,6 +27,21 @@ const nextConfig: NextConfig = {
         destination: "/bai-viet",
         statusCode: 301,
       },
+      {
+        source: "/admin/pages",
+        destination: "/admin/site-builder",
+        permanent: false,
+      },
+      {
+        source: "/admin/sections",
+        destination: "/admin/site-builder",
+        permanent: false,
+      },
+      {
+        source: "/admin/pricing",
+        destination: "/admin/products?tab=pricing",
+        permanent: false,
+      },
     ];
   },
   async headers() {
