@@ -223,7 +223,7 @@ async function DraftPreviewLoader({
   }
 
   if (!data) {
-    if (!hasServiceRole && auth.userId === "admin-direct") {
+    if (!hasServiceRole && auth.userId === "admin") {
       return (
         <div className="mx-auto max-w-xl px-6 py-20">
           <div role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-6 text-red-950 shadow-sm">

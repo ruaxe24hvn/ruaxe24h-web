@@ -9,6 +9,7 @@ import {
   type AdminPermission,
   type AdminRoleKey,
 } from "@/lib/admin-permissions";
+import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/admin-session";
 import { getSupabaseEnvConfig } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -21,7 +22,8 @@ export interface ActionResult<T = undefined> {
 }
 
 export interface AdminSessionInfo {
-  mode: "direct" | "account";
+  authenticated: boolean;
+  mode: "primary" | "account" | "unauthenticated";
   email: string;
   fullName: string;
   role: AdminRoleKey;
@@ -138,38 +140,50 @@ async function findAccountByEmail(email: string): Promise<AdminAccountRecord | n
   return null;
 }
 
+const UNAUTHENTICATED_SESSION: AdminSessionInfo = {
+  authenticated: false,
+  mode: "unauthenticated",
+  email: "",
+  fullName: "",
+  role: "custom",
+  roleLabel: "",
+  permissions: [],
+  isActive: false,
+};
+
 /**
- * Đọc phiên quản trị hiện tại:
- * - Nếu KHÔNG có cookie phiên Supabase (`sb-*`) -> chế độ truy cập trực tiếp (toàn quyền).
- * - Nếu CÓ cookie phiên -> xác thực qua Supabase Auth và đối chiếu phân quyền trong `admin_accounts`.
+ * Đọc phiên quản trị hiện tại (bắt buộc đăng nhập):
+ * 1. Ưu tiên cookie phiên ký HMAC của tài khoản quản trị chính (`admin`).
+ * 2. Hoặc xác thực qua Supabase Auth (`sb-*`) và đối chiếu phân quyền trong `admin_accounts`.
+ * 3. Không có phiên hợp lệ -> `authenticated: false`.
  */
 export async function getCurrentAdminSession(): Promise<AdminSessionInfo> {
   const cookieStore = await cookies();
-  const hasSupabaseCookie = cookieStore.getAll().some((c) => c.name.startsWith("sb-"));
+  const primaryToken = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
+  if (primaryToken) {
+    const primary = await verifyAdminSessionToken(primaryToken);
+    if (primary) {
+      return {
+        authenticated: true,
+        mode: "primary",
+        email: primary.u,
+        fullName: `Quản trị viên (${primary.u})`,
+        role: "super_admin",
+        roleLabel: getRoleMeta("super_admin").label,
+        permissions: ALL_ADMIN_PERMISSIONS,
+        isActive: true,
+      };
+    }
+  }
 
+  const hasSupabaseCookie = cookieStore.getAll().some((c) => c.name.startsWith("sb-"));
   if (!hasSupabaseCookie) {
-    return {
-      mode: "direct",
-      email: "",
-      fullName: "Quản trị trực tiếp",
-      role: "super_admin",
-      roleLabel: "Quản trị trực tiếp",
-      permissions: ALL_ADMIN_PERMISSIONS,
-      isActive: true,
-    };
+    return UNAUTHENTICATED_SESSION;
   }
 
   const supabase = await createSupabaseServer();
   if (!supabase) {
-    return {
-      mode: "direct",
-      email: "",
-      fullName: "Quản trị trực tiếp",
-      role: "super_admin",
-      roleLabel: "Quản trị trực tiếp",
-      permissions: ALL_ADMIN_PERMISSIONS,
-      isActive: true,
-    };
+    return UNAUTHENTICATED_SESSION;
   }
 
   const {
@@ -177,20 +191,13 @@ export async function getCurrentAdminSession(): Promise<AdminSessionInfo> {
   } = await supabase.auth.getUser();
 
   if (!user?.email) {
-    return {
-      mode: "direct",
-      email: "",
-      fullName: "Quản trị trực tiếp",
-      role: "super_admin",
-      roleLabel: "Quản trị trực tiếp",
-      permissions: ALL_ADMIN_PERMISSIONS,
-      isActive: true,
-    };
+    return UNAUTHENTICATED_SESSION;
   }
 
   const account = await findAccountByEmail(user.email);
   if (!account) {
     return {
+      authenticated: true,
       mode: "account",
       email: user.email,
       fullName: user.email,
@@ -202,6 +209,7 @@ export async function getCurrentAdminSession(): Promise<AdminSessionInfo> {
   }
 
   return {
+    authenticated: true,
     mode: "account",
     email: account.email,
     fullName: account.full_name || account.email,
@@ -219,7 +227,14 @@ export async function requireAdmin(
 > {
   const session = await getCurrentAdminSession();
 
-  if (session.mode === "account" && !session.isActive) {
+  if (!session.authenticated) {
+    return {
+      ok: false,
+      message: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại tài khoản quản trị.",
+    };
+  }
+
+  if (!session.isActive) {
     return { ok: false, message: "Tài khoản quản trị này đang bị tạm khóa." };
   }
 
@@ -235,7 +250,7 @@ export async function requireAdmin(
     return { ok: false, message: "Chưa cấu hình kết nối Supabase trên máy chủ." };
   }
 
-  return { ok: true, supabase, userId: session.email || "admin-direct" };
+  return { ok: true, supabase, userId: session.email || "admin" };
 }
 
 export function formatDbError(error: PostgrestError | null, fallback: string): string {

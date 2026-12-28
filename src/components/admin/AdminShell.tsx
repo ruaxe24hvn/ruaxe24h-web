@@ -133,9 +133,9 @@ export interface AdminShellProps {
 export default function AdminShell({
   userEmail,
   userName = "",
-  userRoleLabel = "Quản trị trực tiếp",
+  userRoleLabel = "Quản trị viên",
   permissions = ALL_ADMIN_PERMISSIONS,
-  isDirectMode = true,
+  isDirectMode = false,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
@@ -287,7 +287,7 @@ export default function AdminShell({
           <span className={compact ? "sr-only" : ""}>Xem trang web</span>
         </a>
 
-        {!isDirectMode && userEmail ? (
+        {!isDirectMode ? (
           <button
             type="button"
             disabled={signingOut}

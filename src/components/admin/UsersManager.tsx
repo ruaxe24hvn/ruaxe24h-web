@@ -208,7 +208,7 @@ export default function UsersManager({
         <div className="flex flex-wrap items-center gap-2.5">
           <Link href="/admin/login?mode=signin" className={ADMIN_BTN_SECONDARY}>
             <LogIn className="size-4 text-accent" aria-hidden="true" />
-            Đăng nhập bằng tài khoản
+            Đổi tài khoản đăng nhập
           </Link>
           <button type="button" onClick={openNew} className="btn-cta">
             <Plus className="size-4" aria-hidden="true" />
